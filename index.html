@@ -1198,7 +1198,7 @@ function defaultSave(){
     total: 0,
     album: {},
     best: {},
-    unlocked: { home:true, zone:false, vault:false, market:false, orbit:false, power:false, neon:false, wreck:true, greenhouse:false, dunes:false },
+    unlocked: { home:true, zone:false, vault:false, market:false, orbit:false, power:false, neon:false, wreck:false, greenhouse:false, dunes:false },
     weekly: { key:'', mapIdx:-1, tries:0, cleared:false, best:0 },
     upg: { shell:0, scent:0, noise:0 },
     skin: 'basic',
@@ -1554,7 +1554,12 @@ function ensureWeekly(){
   if (!save.weekly || save.weekly.key !== base.key){
     save.weekly = { key:base.key, mapIdx:base.mapIdx, tries:0, cleared:false, best:0 };
   }
-  if (!(save.weekly.mapIdx >= 0)) save.weekly.mapIdx = base.mapIdx;
+  if (!(save.weekly.mapIdx >= 0) || !MAPS[save.weekly.mapIdx] || !isMapOwned(MAPS[save.weekly.mapIdx].id)){
+    save.weekly.mapIdx = base.mapIdx;
+    save.weekly.tries = 0;
+    save.weekly.cleared = false;
+    save.weekly.best = 0;
+  }
   return weeklyConfig(save.weekly.mapIdx);
 }
 
@@ -1563,7 +1568,12 @@ function ensureDaily(){
   if (!save.daily || save.daily.date !== base.date){
     save.daily = { date: base.date, mapIdx: base.mapIdx, tries:0, cleared:false, best:0 };
   }
-  if (!(save.daily.mapIdx >= 0)) save.daily.mapIdx = base.mapIdx;
+  if (!(save.daily.mapIdx >= 0) || !MAPS[save.daily.mapIdx] || !isMapOwned(MAPS[save.daily.mapIdx].id)){
+    save.daily.mapIdx = base.mapIdx;
+    save.daily.tries = 0;
+    save.daily.cleared = false;
+    save.daily.best = 0;
+  }
   return dailyConfig(save.daily.mapIdx);
 }
 
@@ -3757,8 +3767,10 @@ function endRun(kind){
   bubbles = [];
 
   const sorted = player.carry.slice().sort((a,b)=> b.s - a.s);
-  const comboExtra = run.comboBonus || 0;
-  const total = sorted.reduce((a,f)=> a+f.s, 0) + comboExtra;
+  const totalGoods = sorted.reduce((a,f)=> a+f.s, 0);
+  // 连击奖励只在“确实带出了有价值货物”时计入；空手 / 只拿道具不结算连击分。
+  const comboExtra = totalGoods > 0 ? (run.comboBonus || 0) : 0;
+  const total = totalGoods + comboExtra;
   let keepBudget = total, kept = [], dropped = [];
 
   if (kind === 'caught'){
@@ -3775,7 +3787,8 @@ function endRun(kind){
     kept = sorted;
     sfx('win');
   }
-  const keptVal = kept.reduce((a,f)=> a+f.s, 0) + (kind === 'extract' ? comboExtra : 0);
+  const goodsVal = kept.reduce((a,f)=> a+f.s, 0);
+  const keptVal = goodsVal + (kind === 'extract' ? comboExtra : 0);
 
   const isPractice = run.mode === 'practice';
   const isDaily = run.mode === 'daily';
@@ -3825,7 +3838,7 @@ function endRun(kind){
       save.total = (save.total||0) + weeklyBonus;
       save.stats.weekly = (save.stats.weekly||0) + 1;
     }
-  } else if (!isDaily && !isPractice && !isWeekly && kind === 'extract' && keptVal > 0){
+  } else if (!isDaily && !isPractice && !isWeekly && kind === 'extract' && goodsVal > 0){
     const nextMap = MAPS.slice(run.mapIdx+1).find(m => !m.hidden && !m.shopOnly);
     if (nextMap && !save.unlocked[nextMap.id]){
       save.unlocked[nextMap.id] = true;
@@ -3848,13 +3861,13 @@ function endRun(kind){
     save.stats.boxes = (save.stats.boxes||0) + (run.boxes||0);
     save.stats.gadgets = (save.stats.gadgets||0) + (run.gadgetsUsed||0);
     save.stats.best = Math.max(save.stats.best||0, keptVal);
-    if (kind === 'extract' && keptVal > 0) save.stats.escapes = (save.stats.escapes||0) + 1;
+    if (kind === 'extract' && goodsVal > 0) save.stats.escapes = (save.stats.escapes||0) + 1;
     else if (kind === 'caught') save.stats.caught = (save.stats.caught||0) + 1;
     if (run.hero) save.stats.heroes[run.hero.id] = (save.stats.heroes[run.hero.id]||0) + 1;
 
     const wk = ensureWeek();
     wk.boxes = (wk.boxes||0) + (run.boxes||0);
-    if (kind === 'extract' && keptVal > 0) wk.escapes = (wk.escapes||0) + 1;
+    if (kind === 'extract' && goodsVal > 0) wk.escapes = (wk.escapes||0) + 1;
     if (dailyFirstClear) wk.daily = (wk.daily||0) + 1;
     if (contractDoneFlag) wk.contracts = (wk.contracts||0) + 1;
   }
@@ -3863,13 +3876,14 @@ function endRun(kind){
     const tk = ensureTasks();
     tk.progress.boxes = (tk.progress.boxes||0) + (run.boxes||0);
     tk.progress.gadgets = (tk.progress.gadgets||0) + (run.gadgetsUsed||0);
-    if (kind === 'extract' && keptVal > 0) tk.progress.escapes = (tk.progress.escapes||0) + 1;
+    if (kind === 'extract' && goodsVal > 0) tk.progress.escapes = (tk.progress.escapes||0) + 1;
     if (dailyFirstClear) tk.progress.daily = (tk.progress.daily||0) + 1;
     recordHistory(kind, keptVal, total);
   }
 
-  const rk = (isDaily || isPractice || isWeekly) ? null : applyRank(kind, keptVal, run.boxes, MAPS[run.mapIdx].diff);
+  const rk = (isDaily || isPractice || isWeekly) ? null : applyRank(kind, goodsVal, run.boxes, MAPS[run.mapIdx].diff);
   const newAch = isPractice ? [] : checkAchievements();
+  run.goodsVal = goodsVal;
   run.dailyPass = dailyPass;
   run.dailyBonus = dailyBonus;
   run.dailyFirstClear = dailyFirstClear;
@@ -6693,7 +6707,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
     return;
   }
   const ok = kind === 'extract';
-  const empty = ok && keptVal <= 0;
+  const empty = ok && (run.goodsVal || 0) <= 0;
   const daily = run.mode === 'daily';
   const weekly = run.mode === 'weekly';
   const dailyPass = !!run.dailyPass;
@@ -6768,7 +6782,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
     (empty && !daily && !weekly ? '<div class="hintline">空手撤离：不计段位分，也不解锁下一张地图；带出有价值的货再走才算有效撤离。</div>' : '') +
     (daily && !dailyPass && ok ? '<div class="hintline">今日挑战不结算 RP；达到目标分数才可领取首通奖励。</div>' : '') +
     (weekly && !weeklyPass && ok ? '<div class="hintline">周常行动不结算 RP；达到目标分数才可领取本周首通奖励。</div>' : '') +
-    ((run.comboBest || 0) >= 2 ? '<div class="hintline">最高连击 x' + run.comboBest + ' · 连击加成 +' + (run.comboBonus||0) + ' 分（已计入带出价值）。</div>' : '') +
+    ((run.comboBest || 0) >= 2 && (run.goodsVal || 0) > 0 ? '<div class="hintline">最高连击 x' + run.comboBest + ' · 连击加成 +' + (run.comboBonus||0) + ' 分（已计入带出价值）。</div>' : '') +
     (ok ? '' : '<div class="hintline">被发现后只保住 ' + Math.round(run.lossRatio*100) + '% 的货（龟壳加固可提升保留比例）' +
       (dropped.length ? '，丢掉了 ' + dropped.length + ' 件' : '') + '。</div>') +
     (unlockedNew ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:#ffd76a">🎉 解锁新地图：' + unlockedNew + '</div>' : '') +
