@@ -3825,7 +3825,7 @@ function endRun(kind){
       save.total = (save.total||0) + weeklyBonus;
       save.stats.weekly = (save.stats.weekly||0) + 1;
     }
-  } else if (!isPractice && !isWeekly && kind === 'extract' && keptVal > 0){
+  } else if (!isDaily && !isPractice && !isWeekly && kind === 'extract' && keptVal > 0){
     const nextMap = MAPS.slice(run.mapIdx+1).find(m => !m.hidden && !m.shopOnly);
     if (nextMap && !save.unlocked[nextMap.id]){
       save.unlocked[nextMap.id] = true;
