@@ -52,10 +52,20 @@ html,body{height:100%;overflow:hidden;background:#071115;color:var(--txt);
 .slot .k{position:absolute;top:3px;left:5px;font-size:9px;color:var(--dim);letter-spacing:.5px}
 .slot .nm{font-size:9px;color:var(--dim);position:absolute;bottom:3px;white-space:nowrap}
 .slot.active{border-color:var(--acc);box-shadow:0 0 0 2px rgba(94,224,192,.25) inset}
+.hud-right{display:flex;align-items:flex-end;gap:10px}
 .ammo{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .ammo-ico{font-size:22px}
 .ammo-num{font-size:22px;font-weight:700;letter-spacing:1px}
 .ammo-num small{font-size:12px;color:var(--dim);font-weight:400}
+.ability{position:relative;width:62px;height:62px;border-radius:14px;background:rgba(15,25,49,.95);border:2px solid var(--line);
+  color:#eef3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:inherit;cursor:pointer;
+  box-shadow:0 0 0 1px rgba(141,243,255,.12) inset;transition:transform .1s,background .1s}
+.ability:hover{background:rgba(30,48,82,.95);transform:translateY(-1px)}
+.ability .ab-key{position:absolute;top:2px;left:5px;font-size:8px;font-weight:900;color:#8df3ff;letter-spacing:.5px}
+.ability .ab-ico{font-size:20px;line-height:1}
+.ability small{font-size:8.5px;color:#9fb0c4;white-space:nowrap}
+.ability.cooling{opacity:.55;filter:saturate(.7)}
+.ability.cooling small{color:#ffcf5c}
 
 #prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(8,20,24,.9);
   border:1px solid var(--line);border-radius:12px;padding:8px 16px;font-size:13px;letter-spacing:.5px;display:none;white-space:nowrap}
@@ -321,6 +331,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .hero-card.on{background:#26307a;border-color:#ffd93d;box-shadow:3px 3px 0 #ffd93d}
 .hud-hero{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10px;font-weight:800;color:#cfe0ff;letter-spacing:.4px}
 .hud-hero i{display:block;width:7px;height:7px;border-radius:50%;border:1.5px solid #0a0d24;flex:0 0 7px}
+.hud-contract{margin-top:4px;font-size:9px;line-height:1.35;color:#ffd76a;letter-spacing:.2px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero-check{position:absolute;top:-7px;right:-6px;width:17px;height:17px;border-radius:50%;background:#ffd93d;
   border:2px solid #0a0d24;color:#0a0d24;font-size:9px;font-weight:900;display:grid;place-items:center;line-height:1}
 .hero-top{display:flex;align-items:center;gap:5px}
@@ -330,6 +341,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .hero-name{display:block;font-size:11.5px;font-weight:900;line-height:1.15;white-space:nowrap;letter-spacing:.3px}
 .hero-tag{display:inline-block;margin-top:2px;font-size:8px;font-style:normal;font-weight:900;color:#0a0d24;
   background:var(--hc,#8df3ff);border:1.5px solid #0a0d24;border-radius:5px;padding:0 4px;letter-spacing:.2px}
+.hero-act{margin-top:4px;font-size:8.5px;line-height:1.35;color:#9fb0d4;border-top:1px dashed rgba(255,255,255,.12);padding-top:3px}
 .hero-perk{margin-top:5px;font-size:8.5px;line-height:1.4;color:#b9c6ee;min-height:24px}
 .mapcard.needhero{filter:brightness(.86) saturate(.85)}
 .mapcard.needhero::before{background:#6a7bb5}
@@ -371,6 +383,11 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .mapmod .mc-desc{font-size:11.5px;line-height:1.5;min-height:34px}
 .mapmod .mc-foot{margin-top:8px}
 .mapmod .mapcard.wide{grid-column:1/-1}
+.mapmod .mapgrid.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mapmod .mapgrid.six .mapcard{padding:10px 10px 8px}
+.mapmod .mapgrid.six .mc-name{font-size:14.5px;margin:3px 0}
+.mapmod .mapgrid.six .mc-desc{font-size:10px;line-height:1.4;min-height:42px}
+.mapmod .mapgrid.six .mc-foot{margin-top:6px}
 @media (max-width: 900px){
   .ach-grid{grid-template-columns:1fr}
   .ops-stats{grid-template-columns:repeat(3,1fr)}
@@ -380,7 +397,10 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
   .heromod{flex:1 1 100%;margin:10px 0 0;max-width:none;align-self:stretch}
   .dash{display:block}
   .rail{margin-bottom:12px}
-  .mapmod .mapgrid{grid-template-columns:1fr}
+  .mapmod .mapgrid,.mapmod .mapgrid.six{grid-template-columns:1fr}
+  .mapmod .mapgrid.six .mapcard{padding:12px 12px 9px}
+  .mapmod .mapgrid.six .mc-name{font-size:17px;margin:4px 0}
+  .mapmod .mapgrid.six .mc-desc{font-size:11.5px;line-height:1.5;min-height:34px}
   .mapmod .mapcard.wide{grid-column:auto}
   .mod-no{font-size:8.5px}
 }
@@ -419,6 +439,30 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .ops-stats div{background:rgba(255,255,255,.045);border:1.5px solid rgba(141,243,255,.16);border-radius:9px;padding:7px 4px;text-align:center}
 .ops-stats b{display:block;font-size:16px;color:#ffe27a;line-height:1.25;font-weight:900}
 .ops-stats small{display:block;margin-top:2px;font-size:9px;color:#8fa8ab;letter-spacing:.6px}
+.onboard-strip{display:flex;align-items:center;gap:9px;margin-top:9px;padding:8px 9px;background:rgba(141,243,255,.07);
+  border:2px dashed rgba(141,243,255,.38);border-radius:10px;cursor:pointer;transition:transform .12s,background .12s}
+.onboard-strip:hover{transform:translate(-1px,-1px);background:rgba(141,243,255,.12)}
+.os-ico{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;font-size:14px;background:#8df3ff;border:2px solid #0a0d24;border-radius:7px;box-shadow:2px 2px 0 #0a0d24}
+.os-main{flex:1;min-width:0}.os-main b{display:block;font-size:11px;color:#8df3ff}.os-main small{display:block;font-size:9px;color:#c9d4f2;line-height:1.35}
+.os-go{flex:0 0 auto;font-size:9px;font-weight:800;color:#8df3ff;white-space:nowrap}
+.ops-tabs{display:flex;gap:7px;margin:4px 0 14px;flex-wrap:wrap}
+.ops-tab{font-family:inherit;font-size:11px;font-weight:800;color:#aebbe0;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:9px;padding:7px 12px;cursor:pointer}
+.ops-tab.on{color:#0a0d24;background:#ffd93d;border-color:#0a0d24;box-shadow:3px 3px 0 #0a0d24}
+.streak-card{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 11px;background:rgba(255,154,143,.06);border:2px solid rgba(255,154,143,.25);border-radius:12px}
+.streak-fire{width:31px;height:31px;display:grid;place-items:center;font-size:17px;background:#ff9a8f;border:2px solid #0a0d24;border-radius:8px;box-shadow:2px 2px 0 #0a0d24}
+.streak-info{flex:1;min-width:0}.streak-info b{display:block;font-size:11px;color:#ffb3a8}.streak-info small{display:block;font-size:9px;color:#c9d4f2;line-height:1.35}
+.streak-reward{font-size:10px;color:#ffd93d;font-weight:800;white-space:nowrap}
+.wgoals{display:grid;gap:8px;margin:12px 0}
+.wgoal{padding:8px 9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:9px}
+.wg-top{display:flex;justify-content:space-between;font-size:10px;color:#c9d4f2;margin-bottom:5px}
+.wg-top b{color:#ffd93d}
+.wbar{height:7px;background:#0a0f2a;border:1px solid #26305c;border-radius:999px;overflow:hidden}.wbar i{display:block;height:100%;background:linear-gradient(90deg,#8df3ff,#ffd93d);border-radius:999px}
+.contract-res{margin:2px 0 14px;padding:12px 14px;background:rgba(199,156,255,.08);border:2px solid rgba(199,156,255,.32);border-radius:13px}
+.contract-res.on{border-color:rgba(255,217,61,.55);background:rgba(255,217,61,.08)}
+.tut-step{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.tut-step:last-of-type{border-bottom:0}
+.tut-num{flex:0 0 auto;width:31px;height:31px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#0a0d24;background:#8df3ff;border:2px solid #0a0d24;border-radius:8px;box-shadow:2px 2px 0 #0a0d24}
+.tut-step b{display:block;font-size:12px;color:#eef3ff}.tut-step small{display:block;margin-top:3px;font-size:10px;color:#a9b8dc;line-height:1.45}
 .ach-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 9px}
 .ach-head h3{font-size:13px;letter-spacing:1px;color:#8df3ff;margin:0}
 .ach-head span{font-size:10px;color:#8fa8ab}
@@ -503,6 +547,8 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
   #touch .tbtns{bottom:14px;right:10px;gap:8px}
   .tbtn{width:56px;height:56px;font-size:11px}
   .tbtn.big{width:74px;height:74px;font-size:12px}
+  #tability{background:rgba(141,243,255,.14);border-color:rgba(141,243,255,.55)}
+  #tbreaker{background:rgba(199,156,255,.14);border-color:rgba(199,156,255,.55)}
   #stick{left:12px;bottom:14px}
   #prompt{bottom:186px;font-size:12px;padding:6px 12px;max-width:92vw;white-space:normal;text-align:center}
   .keyhint{display:none}
@@ -634,6 +680,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
       <div class="stat-big"><span class="gold" id="hLoot">0</span> <span style="font-size:12px;color:#7f9698">分</span></div>
       <div class="stat-line" id="hBox" style="margin-top:4px">开箱 0</div>
       <div class="hud-hero" id="hHero"></div>
+      <div class="hud-contract" id="hContract"></div>
     </div>
     <div class="alertbox">
       <div class="alert-head"><span>警觉度</span><b id="hPhase">安静</b><span id="hVal">0 / 100</span></div>
@@ -646,9 +693,14 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
   <div id="toast"></div>
   <div class="hud-bottom">
     <div class="slots" id="slots"></div>
-    <div class="ammo"><span class="ammo-ico">🫧</span><span class="ammo-num" id="hAmmo">8<small>/8</small></span></div>
+    <div class="hud-right">
+      <button class="ability" id="abilityBtn" type="button">
+        <span class="ab-key">Q</span><span class="ab-ico" id="abilityIco">✨</span><small id="abilityCd">技能</small>
+      </button>
+      <div class="ammo"><span class="ammo-ico">🫧</span><span class="ammo-num" id="hAmmo">8<small>/8</small></span></div>
+    </div>
   </div>
-  <div class="keyhint">WASD 移动 · 长按 <b>E</b> 开箱 · 左键/<b>空格</b> 泡泡 · <b>1/2/3</b> 道具 · <b>Esc</b> 暂停</div>
+  <div class="keyhint">WASD 移动 · 长按 <b>E</b> 开箱 · 左键/<b>空格</b> 泡泡 · <b>Q</b> 技能 · <b>F</b> 拉闸 · <b>1/2/3</b> 道具 · <b>Esc</b> 暂停</div>
 </div>
 
 <div id="touch">
@@ -656,6 +708,8 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
   <div class="tbtns">
     <div class="trow" id="tgad"></div>
     <div class="trow">
+      <div class="tbtn" id="tability">技能</div>
+      <div class="tbtn" id="tbreaker">拉闸</div>
       <div class="tbtn" id="topen">开箱</div>
       <div class="tbtn big" id="tshoot">泡泡</div>
     </div>
@@ -755,6 +809,7 @@ const THEMES = {
   vault: { floor:'#cfd7de', floor2:'#c5cdd5', line:'#b7c0c9', wall:'#9dabb9', wallTop:'#bfcbd6', wallEdge:'#6f7f8d', veg:'#9fb8b2', veg2:'#87a49e', water:'#a8c2c8', noise:'#dfe6ea', dark:'rgba(8,14,22,.14)' },
   market:{ floor:'#dfeaf1', floor2:'#d3e1ea', line:'#c2d3de', wall:'#7d97a8', wallTop:'#93adbd', wallEdge:'#5b7180', veg:'#a8c8cf', veg2:'#8fb4bd', water:'#9fc6d6', noise:'#eef6fa', dark:'rgba(16,36,54,.16)' },
   orbit: { floor:'#39425a', floor2:'#333c52', line:'#2b3347', wall:'#5d6b88', wallTop:'#74829f', wallEdge:'#3d4861', veg:'#5f7386', veg2:'#4e6174', water:'#4e6a86', noise:'#4a5470', dark:'rgba(4,8,18,.2)' },
+  power: { floor:'#332b39', floor2:'#2c2532', line:'#27202d', wall:'#55465d', wallTop:'#6f5e77', wallEdge:'#33293a', veg:'#6d5b6e', veg2:'#58475b', water:'#4d4059', noise:'#3d3145', dark:'rgba(3,3,10,.26)' },
 };
 
 /* ===================== 工具 ===================== */
@@ -815,7 +870,7 @@ function defaultSave(){
     total: 0,
     album: {},
     best: {},
-    unlocked: { home:true, zone:false, vault:false, market:false, orbit:false },
+    unlocked: { home:true, zone:false, vault:false, market:false, orbit:false, power:false },
     upg: { shell:0, scent:0, noise:0 },
     skin: 'basic',
     hero: '',
@@ -823,30 +878,39 @@ function defaultSave(){
     runs: 0,
     rank: { rp: 0, peak: 0, wins: 0, losses: 0, matches: 0, streak: 0 },
     daily: { date:'', mapIdx:-1, tries:0, cleared:false, best:0 },
-    stats: { boxes:0, escapes:0, caught:0, best:0, gadgets:0, daily:0, heroes:{} },
+    dailyStreak: 0,
+    dailyLast: '',
+    week: { key:'', daily:0, contracts:0, escapes:0, boxes:0, claimed:false },
+    stats: { boxes:0, escapes:0, caught:0, best:0, gadgets:0, daily:0, contracts:0, events:0, heroes:{} },
     ach: {},
+    onboarded: false,
   };
+}
+function normalizeSave(s){
+  if (!s || typeof s !== 'object') return defaultSave();
+  const d = defaultSave();
+  const merged = Object.assign(d, s, {
+    album: Object.assign({}, s.album||{}),
+    best: Object.assign({}, s.best||{}),
+    unlocked: Object.assign({}, d.unlocked, s.unlocked||{}),
+    upg: Object.assign({}, d.upg, s.upg||{}),
+    rank: Object.assign({}, d.rank, s.rank||{}),
+    daily: Object.assign({}, d.daily, s.daily||{}),
+    week: Object.assign({}, d.week, s.week||{}),
+    stats: Object.assign({}, d.stats, s.stats||{}, {
+      heroes: Object.assign({}, d.stats.heroes, (s.stats && s.stats.heroes) || {}),
+    }),
+    ach: Object.assign({}, s.ach||{}),
+  });
+  merged.onboarded = (s.onboarded !== undefined) ? !!s.onboarded : ((s.runs||0) > 0);
+  if (!s.total) merged.total = s.points || 0;
+  return merged;
 }
 function loadSave(){
   try{
     const raw = localStorage.getItem(saveKey());
     if (!raw) return defaultSave();
-    const s = JSON.parse(raw);
-    const d = defaultSave();
-    const merged = Object.assign(d, s, {
-      album: Object.assign({}, s.album||{}),
-      best: Object.assign({}, s.best||{}),
-      unlocked: Object.assign({}, d.unlocked, s.unlocked||{}),
-      upg: Object.assign({}, d.upg, s.upg||{}),
-      rank: Object.assign({}, d.rank, s.rank||{}),
-      daily: Object.assign({}, d.daily, s.daily||{}),
-      stats: Object.assign({}, d.stats, s.stats||{}, {
-        heroes: Object.assign({}, d.stats.heroes, (s.stats && s.stats.heroes) || {}),
-      }),
-      ach: Object.assign({}, s.ach||{}),
-    });
-    if (!s.total) merged.total = s.points || 0;
-    return merged;
+    return normalizeSave(JSON.parse(raw));
   }catch(e){ return defaultSave(); }
 }
 function persist(){
@@ -1029,6 +1093,10 @@ const MAPS = [
     desc:'结霜的货架和整片冰面，踩上去会滑。通风管能穿墙换位，巡逻犬会循着味道追过来。冷冻柜里有冰鲜好货。', glow:'#7fd4e8', tip:'❄️ 冰面会打滑，通风管能穿墙；巡逻犬闻到味道会追。' },
   { id:'orbit', name:'轨道货站', tag:'绝密区', tagCls:'hard', diff:5, w:48, h:30, theme:'orbit', seed:7717, build:buildOrbit,
     desc:'传送带把货和人一起推走，炮塔与无人机交叉巡逻。轨道保险箱锁着星尘龟粮，得先找到权限卡。', glow:'#8fa6ff', tip:'🚚 传送带会推着你走，别被送进炮塔的视线。' },
+  { id:'power', name:'断电货仓', tag:'绝密区', tagCls:'hard', diff:6, w:48, h:30, theme:'power', seed:9109, build:buildPower,
+    desc:'全仓断电，只有头灯照出一小圈。找到墙上的电闸按 F 拉闸，可让电子眼和炮塔短暂离线，但黑暗不会退。', glow:'#c79cff', tip:'🔌 靠近电闸按 F：电子警戒离线 15 秒，黑暗仍在。' },
+  { id:'practice', name:'训练舱', tag:'训练', tagCls:'', diff:1, w:28, h:20, theme:'vault', seed:505, build:buildPractice, hidden:true,
+    desc:'新手训练场，不结算积分与段位。开一个箱子，走到撤离点，就算毕业。', glow:'#8df3ff' },
 ];
 
 const DAILY_MODS = [
@@ -1050,7 +1118,7 @@ function dailyConfig(forceMapIdx){
   const dn = dayNumber();
   let mapIdx = (typeof forceMapIdx === 'number' && forceMapIdx >= 0 && MAPS[forceMapIdx]) ? forceMapIdx : -1;
   if (mapIdx < 0){
-    const unlocked = MAPS.map((m,i)=> save.unlocked[m.id] ? i : -1).filter(i=> i >= 0);
+    const unlocked = MAPS.map((m,i)=> (!m.hidden && save.unlocked[m.id]) ? i : -1).filter(i=> i >= 0);
     const pool = unlocked.length ? unlocked : [0];
     mapIdx = pool[dn % pool.length];
   }
@@ -1078,6 +1146,115 @@ function ensureDaily(){
   return dailyConfig(save.daily.mapIdx);
 }
 
+const CONTRACTS = [
+  { id:'boxes', ico:'📦', n:'撬箱合同', short:'开箱',
+    desc: (d)=> '本局撬开至少 ' + (3+d) + ' 个箱子', target: (d)=> 3+d },
+  { id:'haul', ico:'💰', n:'带货合同', short:'带出',
+    desc: (d)=> '带出至少 ' + (80+d*35) + ' 分并成功撤离', target: (d)=> 80+d*35 },
+  { id:'stealth', ico:'🤫', n:'静默合同', short:'零警报',
+    desc: ()=> '带货撤离，且全程不触发警报', target: ()=> 0 },
+  { id:'gadget', ico:'🧰', n:'道具合同', short:'道具',
+    desc: ()=> '本局使用至少 2 件道具并成功撤离', target: ()=> 2 },
+];
+function makeContract(diff){
+  const c = CONTRACTS[Math.floor(Math.random()*CONTRACTS.length)];
+  return {
+    id: c.id, ico: c.ico, n: c.n, short: c.short,
+    d: c.desc(diff), target: c.target(diff),
+    reward: 35 + diff * 10,
+  };
+}
+function contractDone(c, kind, keptVal){
+  if (!c || kind !== 'extract' || keptVal <= 0) return false;
+  if (c.id === 'boxes') return run.boxes >= c.target;
+  if (c.id === 'haul') return keptVal >= c.target;
+  if (c.id === 'stealth') return (run.alarms||0) === 0;
+  if (c.id === 'gadget') return (run.gadgetsUsed||0) >= c.target;
+  return false;
+}
+
+function dayKeyOffset(off){
+  const d = new Date();
+  d.setDate(d.getDate() + off);
+  const p = n => (n < 10 ? '0' : '') + n;
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+function bumpDailyStreak(){
+  const today = dayKey();
+  if (save.dailyLast === today) return;
+  save.dailyStreak = (save.dailyLast === dayKeyOffset(-1)) ? (save.dailyStreak||0) + 1 : 1;
+  save.dailyLast = today;
+}
+function weekKey(){
+  const d = new Date();
+  const day = d.getDay() || 7;
+  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day + 1);
+  const p = n => (n < 10 ? '0' : '') + n;
+  return monday.getFullYear() + '-' + p(monday.getMonth()+1) + '-' + p(monday.getDate());
+}
+function ensureWeek(){
+  const k = weekKey();
+  if (!save.week || save.week.key !== k){
+    save.week = { key:k, daily:0, contracts:0, escapes:0, boxes:0, claimed:false };
+  }
+  return save.week;
+}
+const WEEK_GOALS = [
+  { id:'daily', n:'每日挑战通关', target:3 },
+  { id:'contracts', n:'完成普通局悬赏', target:2 },
+  { id:'escapes', n:'有效撤离', target:3 },
+];
+function weekReady(w){
+  w = w || ensureWeek();
+  return WEEK_GOALS.every(g => (w[g.id]||0) >= g.target);
+}
+
+const RANDOM_EVENTS = [
+  { id:'airdrop', ico:'📦', n:'空投落地', d:'地图随机位置落下一个可开的传说空投箱' },
+  { id:'surge', ico:'🚨', n:'警报潮', d:'15 秒内警觉上涨速度提高 45%' },
+  { id:'patrol', ico:'🐕', n:'巡逻增援', d:'复制一队巡逻单位加入路线' },
+];
+function makeEvent(){
+  return RANDOM_EVENTS[Math.floor(Math.random()*RANDOM_EVENTS.length)];
+}
+
+function updateRunEvents(dt){
+  if (!M || state !== 'play' || run.mode !== 'normal') return;
+  if (run.surgeT > 0) run.surgeT = Math.max(0, run.surgeT - dt);
+  if (!run.event || run.eventDone || run.t < run.eventAt) return;
+  run.eventDone = true;
+  const e = run.event;
+  if (e.id === 'airdrop'){
+    const rnd = mulberry32(9001 + run.mapIdx * 271 + Math.floor(run.t*10));
+    const p = trySpot(M, rnd, 220);
+    if (p){
+      addBox(M, p.x, p.y, 'air');
+      const b = M.boxes[M.boxes.length-1];
+      b.locked = false; b.event = true; b.glow = 1;
+      toast('📦 空投落地：传说空投箱已出现，抢在巡逻到之前开掉它', 'gold');
+      sfx('gold');
+    } else {
+      run.surgeT = 15;
+      toast('🚨 空投落点被堵住，反而触发警报潮：15 秒警觉 +45%', 'bad');
+    }
+  } else if (e.id === 'surge'){
+    run.surgeT = 15;
+    toast('🚨 警报潮：15 秒内警觉上涨速度 +45%', 'bad');
+    sfx('alarm');
+  } else if (e.id === 'patrol'){
+    const u = M.units.find(x => x.wps && x.wps.length > 1);
+    if (u){
+      addUnit(M, u.type, u.wps.map(p => ({ x:p.x, y:p.y })));
+      toast('🐕 巡逻增援：一支巡逻队加入了原有路线', 'bad');
+      sfx('alarm');
+    } else {
+      run.surgeT = 15;
+      toast('🚨 增援改成警报潮：15 秒警觉 +45%', 'bad');
+    }
+  }
+  save.stats.events = (save.stats.events||0) + 1;
+}
+
 function baseMap(def){
   const m = {
     id: def.id, w: def.w, h: def.h,
@@ -1086,7 +1263,7 @@ function baseMap(def){
     deco: [], boxes: [], units: [], eyes: [], lasers: [], items: [],
     smokes: [], parts: [], texts: [], lights: [],
     exit: { x:0, y:0 }, start: { x:0, y:0 },
-    doors: [], darkZones: [], hasCard: false, empT: 0,
+    doors: [], darkZones: [], hasCard: false, empT: 0, breakers: [],
     vents: [], flows: new Map(), dogT: 0,
   };
   for (let y=0; y<def.h; y++){
@@ -1524,6 +1701,84 @@ function buildOrbit(def){
   return m;
 }
 
+function buildPower(def){
+  const m = baseMap(def);
+  const rnd = mulberry32(def.seed);
+  m.exit = { x: 3.2*T, y: 15*T };
+  m.start = { x: 5.6*T, y: 15*T };
+  makeClear(m, 3, 15, 3);
+  makeClear(m, 6, 15, 3);
+
+  // 三条纵向隔墙，留出绕行门
+  fillT(m, 11, 1, 1, def.h-2, 1);
+  m.tiles[tileIdx(m, 11, 8)] = 0; m.tiles[tileIdx(m, 11, 9)] = 0;
+  m.tiles[tileIdx(m, 11, 20)] = 0; m.tiles[tileIdx(m, 11, 21)] = 0;
+  fillT(m, 28, 1, 1, def.h-2, 1);
+  m.tiles[tileIdx(m, 28, 6)] = 0; m.tiles[tileIdx(m, 28, 7)] = 0;
+  m.tiles[tileIdx(m, 28, 23)] = 0; m.tiles[tileIdx(m, 28, 24)] = 0;
+  fillT(m, 38, 1, 1, 11, 1);
+  fillT(m, 38, 18, 1, 11, 1);
+
+  // 横向设备带
+  fillT(m, 12, 4, 15, 1, 1);
+  fillT(m, 29, 4, 8, 1, 1);
+  fillT(m, 12, 25, 15, 1, 1);
+  fillT(m, 29, 25, 8, 1, 1);
+
+  // 全图黑暗
+  m.darkZones.push({ x:0, y:0, w:def.w*T, h:def.h*T });
+  m.breakers.push({ x: 13*T, y: 6.5*T, used:false }, { x: 34*T, y: 23*T, used:false });
+
+  const list = ['orb','orb','conf','conf','armor','cold','lab','freezer','ration','data','conf'];
+  list.forEach(kind => { const p = trySpot(m, rnd, 160); if (p) addBox(m, p.x, p.y, kind); });
+  addBox(m, 40*T, 8*T, 'air');
+
+  addEye(m, 'camera', 20*T, 3*T, 90*D2R, { range: 330 });
+  addEye(m, 'camera', 34*T, 13*T, 90*D2R, { range: 330 });
+  addEye(m, 'turret', 18*T, 21*T, 0*D2R, { range: 255, fov: 46*D2R });
+  addEye(m, 'turret', 43*T, 17*T, 180*D2R, { range: 255, fov: 46*D2R });
+
+  addUnit(m, 'elite', [
+    { x: 16*T, y: 12*T }, { x: 25*T, y: 12*T }, { x: 25*T, y: 19*T }, { x: 16*T, y: 19*T },
+  ]);
+  addUnit(m, 'dog', [
+    { x: 30*T, y: 9*T }, { x: 36*T, y: 9*T }, { x: 36*T, y: 21*T }, { x: 30*T, y: 21*T },
+  ]);
+  addUnit(m, 'drone', [
+    { x: 21*T, y: 14*T }, { x: 26*T, y: 14*T }, { x: 26*T, y: 18*T }, { x: 21*T, y: 18*T },
+  ]);
+
+  addLaser(m, 12*T, 17*T, 27*T, 17*T);
+  addItem(m, 7*T, 4*T, 'gadget', 'cloak');
+  addItem(m, 20*T, 22*T, 'gadget', 'emp');
+  addItem(m, 33*T, 8*T, 'card');
+  addItem(m, 41*T, 23*T, 'ammo');
+  addItem(m, 18*T, 6*T, 'ammo');
+
+  for (let i=0;i<130;i++){
+    m.deco.push({ x:rnd()*m.w*T, y:rnd()*m.h*T, r:1+rnd()*2, a:.05+rnd()*.10, t:rnd()>.8?1:0 });
+  }
+  return m;
+}
+
+function buildPractice(def){
+  const m = baseMap(def);
+  m.exit = { x: 3.2*T, y: 10*T };
+  m.start = { x: 7.5*T, y: 10*T };
+  makeClear(m, 3, 10, 3);
+  makeClear(m, 8, 10, 3);
+  fillT(m, 14, 5, 1, 10, 1);
+  m.tiles[tileIdx(m,14,9)] = 0; m.tiles[tileIdx(m,14,10)] = 0;
+  addBox(m, 11*T, 7*T, 'wood');
+  addBox(m, 19*T, 13*T, 'supply');
+  addItem(m, 9*T, 4*T, 'ammo');
+  addEye(m, 'camera', 21*T, 4*T, 120*D2R, { range: 210, fov: 50*D2R });
+  addUnit(m, 'hamster', [
+    { x: 21*T, y: 16*T }, { x: 24*T, y: 16*T }, { x: 24*T, y: 12*T }, { x: 21*T, y: 12*T },
+  ]);
+  return m;
+}
+
 /* ===================== 运行状态 ===================== */
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
@@ -1535,6 +1790,7 @@ const cam = { x: 0, y: 0, zoom: 1 };
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
 let state = 'menu';     // menu | play | pause | end
+let opsTab = 'daily';
 let M = null;           // 当前地图
 let mapIdx = 0;
 let bubbles = [];
@@ -1547,12 +1803,15 @@ const player = {
   carry:[], gadgets:[], ammo:8, cd:0, aim:0,
   cloakT:0, quiet:0, luck:false, openBox:null, extractP:0, trapFlash:0,
   svx:0, svy:0, ventCd:0, gripT:0, scoutT:0, ventLock:0,
+  abilityCd:0, dashT:0, shieldT:0,
 };
 
 const run = {
   mapIdx:0, t:0, alert:0, peak:0, boxes:0, ended:false,
   seen:false, lossRatio:0.5, alertMul:1, scent:false, shake:0,
-  pressed:false, gadgetsUsed:0, bubbleHits:0, alarms:0,
+  pressed:false, gadgetsUsed:0, bubbleHits:0, alarms:0, bubbleShots:0,
+  abilityUses:0, contract:null, event:null, eventDone:true, eventAt:0,
+  surgeT:0, mode:'normal', daily:null,
 };
 
 const SHELL_KEEP = [0.5, 0.43, 0.36, 0.29, 0.23];
@@ -1561,12 +1820,15 @@ const SHELL_KEEP = [0.5, 0.43, 0.36, 0.29, 0.23];
 const HEROES = [
   { id:'touchi', name:'偷吃乌龟', tag:'摸金专精', short:'开箱 +25%', color:'#8df3ff',
     perk:'开箱速度 +25%<br>15% 概率出货高一档',
+    act:{ id:'sniff', n:'嗅探', ico:'👃', cd:22, dur:6, d:'6 秒标记全场箱子与巡逻' },
     mods:{ open:1.25, luck:0.15 } },
   { id:'chegan', name:'车干乌龟', tag:'机动专精', short:'移速 +12% · 撤离 -30%', color:'#ffd93d',
     perk:'移速 +12%<br>撤离 -30% · 泡泡 +2',
+    act:{ id:'dash', n:'冲刺', ico:'⚡', cd:12, dur:2, d:'2 秒移速翻倍' },
     mods:{ speed:1.12, extract:0.7, ammo:2 } },
   { id:'liangshao', name:'粱绍龟', tag:'硬壳专精', short:'被抓多留 15%', color:'#b8ff7a',
     perk:'被抓多留 15% 货<br>警觉衰减+25%·移速-5%',
+    act:{ id:'shield', n:'硬化', ico:'🛡️', cd:20, dur:4, d:'4 秒内被发现不长警觉' },
     mods:{ keep:0.15, decay:1.25, speed:0.95 } },
 ];
 const HERO_MODS_DEFAULT = { open:1, speed:1, extract:1, ammo:0, keep:0, decay:1, luck:0 };
@@ -1650,6 +1912,8 @@ window.addEventListener('keydown', e => {
   input.keys[e.code] = true;
   if (e.code === 'KeyE') input.open = true;
   if (e.code === 'Space') input.shoot = true;
+  if (e.code === 'KeyQ') useAbility();
+  if (e.code === 'KeyF') useBreaker();
   if (e.code === 'Digit1') useGadget(0);
   if (e.code === 'Digit2') useGadget(1);
   if (e.code === 'Digit3') useGadget(2);
@@ -1674,6 +1938,8 @@ cv.addEventListener('mousemove', e => {
 cv.addEventListener('mousedown', e => {
   if (e.button === 0){ input.shoot = true; audio(); }
 });
+const abilityBtn = $('abilityBtn');
+if (abilityBtn) abilityBtn.addEventListener('click', e => { e.preventDefault(); useAbility(); });
 window.addEventListener('mouseup', () => { input.shoot = false; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -1704,7 +1970,9 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
   stick.addEventListener('pointerup', end);
   stick.addEventListener('pointercancel', end);
 
-  const shootBtn = $('tshoot'), openBtn = $('topen');
+  const shootBtn = $('tshoot'), openBtn = $('topen'), abilityBtn = $('tability'), breakerBtn = $('tbreaker');
+  if (abilityBtn) abilityBtn.addEventListener('pointerdown', e => { e.preventDefault(); useAbility(); });
+  if (breakerBtn) breakerBtn.addEventListener('pointerdown', e => { e.preventDefault(); useBreaker(); });
   shootBtn.addEventListener('pointerdown', e => { e.preventDefault(); input.shoot = true; audio(); });
   shootBtn.addEventListener('pointerup', e => { e.preventDefault(); input.shoot = false; });
   shootBtn.addEventListener('pointercancel', () => { input.shoot = false; });
@@ -1773,7 +2041,9 @@ function startRun(idx, opts){
   player._noiseCd = 0; player._lockMsg = -99;
 
   run.t = 0; run.alert = 0; run.peak = 0; run.boxes = 0; run.ended = false;
-  run.seen = false; run.shake = 0; run.gadgetsUsed = 0; run.bubbleHits = 0; run.alarms = 0; run.iceTip = false;
+  run.seen = false; run.shake = 0; run.gadgetsUsed = 0; run.bubbleHits = 0; run.alarms = 0;
+  run.iceTip = false; run.bubbleShots = 0; run.abilityUses = 0; run.contract = null; run.event = null; run.eventDone = true; run.eventAt = 0; run.surgeT = 0;
+  player.abilityCd = 0; player.dashT = 0; player.shieldT = 0;
   run.mapIdx = idx;
   const hero = heroById(save.hero);
   run.hero = hero;
@@ -1784,8 +2054,12 @@ function startRun(idx, opts){
   run.lossRatio = Math.min(0.92, (SHELL_KEEP[save.upg.shell] || 0.5) + (run.mods.keep || 0));
   run.alertMul = NOISE_MUL[save.upg.noise] || 1;
   run.scent = (save.upg.scent || 0) > 0;
-  run.mode = daily ? 'daily' : 'normal';
+  run.mode = opts.practice ? 'practice' : (daily ? 'daily' : 'normal');
   run.daily = daily;
+  run.contract = run.mode === 'normal' ? makeContract(MAPS[idx].diff) : null;
+  run.event = run.mode === 'normal' ? makeEvent() : null;
+  run.eventDone = !run.event;
+  run.eventAt = run.event ? 30 + Math.random()*32 : 0;
   if (daily){
     save.daily.tries = (save.daily.tries || 0) + 1;
     const has = id => daily.mods.some(m => m.id === id);
@@ -1800,7 +2074,7 @@ function startRun(idx, opts){
       run.peak = 30;
     }
   }
-  save.runs = (save.runs||0) + 1;
+  if (run.mode !== 'practice') save.runs = (save.runs||0) + 1;
 
   state = 'play';
   overlay.classList.remove('on');
@@ -1810,6 +2084,8 @@ function startRun(idx, opts){
 
   toast('🎯 任务：偷龟粮，不伤龟。开箱摸食，见好就收。', 'gold');
   if (daily) toast('📅 今日挑战 · ' + MAPS[idx].name + ' · 目标 ' + daily.goal + ' 分 · ' + daily.mods.map(m=>m.n).join(' / '), 'gold');
+  if (run.contract) toast('📋 悬赏：' + run.contract.n + ' · ' + run.contract.d + ' · 额外 +' + run.contract.reward + ' 分', 'gold');
+  if (run.mode === 'practice') toast('🎓 训练场：跟着提示走，开一个箱子再撤回撤离点。', 'gold');
   if (hero){
     toast('🐢 英雄：' + hero.name + ' · ' + hero.short, 'gold');
     const hh = document.getElementById('hHero');
@@ -1865,6 +2141,37 @@ function nearestBox(){
     if (d < bd){ bd = d; best = b; }
   }
   return best;
+}
+function nearestBreaker(){
+  if (!M || !M.breakers) return null;
+  let best = null, bd = 58;
+  for (const b of M.breakers){
+    if (b.used) continue;
+    const d = dist(player.x, player.y, b.x, b.y);
+    if (d < bd){ bd = d; best = b; }
+  }
+  return best;
+}
+function useBreaker(){
+  if (state !== 'play' || !M) return;
+  const b = nearestBreaker();
+  if (!b){
+    toast('附近没有可拉的电闸', 'bad');
+    return;
+  }
+  b.used = true;
+  M.empT = 15;
+  for (const e of M.eyes) e.disabled = 16;
+  run.breakersUsed = (run.breakersUsed || 0) + 1;
+  toast('🔌 拉闸成功：电子眼与炮塔离线 15 秒，但黑暗不会退', 'gold');
+  for (let i=0;i<18;i++){
+    M.parts.push({
+      x:b.x, y:b.y, vx:(Math.random()*2-1)*110, vy:(Math.random()*2-1)*110,
+      r:2+Math.random()*3, t:.35+Math.random()*.3, c:'#c79cff',
+    });
+  }
+  floatText(b.x, b.y-24, '电路离线', '#c79cff');
+  sfx('pop');
 }
 function openBox(b){
   const def = BOX[b.kind];
@@ -1983,6 +2290,7 @@ function fireBubble(){
   if (state !== 'play') return;
   if (player.cd > 0 || player.ammo <= 0) return;
   player.ammo--; player.cd = CFG.bubble.cd;
+  run.bubbleShots = (run.bubbleShots || 0) + 1;
   const ang = player.aim;
   bubbles.push({
     x: player.x + Math.cos(ang)*18, y: player.y + Math.sin(ang)*18,
@@ -1999,17 +2307,47 @@ function fireBubble(){
   updateSlots();
 }
 
+function useAbility(){
+  if (state !== 'play' || !M) return;
+  const h = heroById(save.hero);
+  if (!h || !h.act) return;
+  if (player.abilityCd > 0){
+    toast('技能冷却中：' + Math.ceil(player.abilityCd) + ' 秒', 'bad');
+    return;
+  }
+  const a = h.act;
+  player.abilityCd = a.cd;
+  run.abilityUses = (run.abilityUses || 0) + 1;
+  if (a.id === 'sniff'){
+    player.scoutT = Math.max(player.scoutT, a.dur);
+    toast('👃 嗅探：' + a.dur + ' 秒内标记箱子与巡逻', 'gold');
+  } else if (a.id === 'dash'){
+    player.dashT = a.dur;
+    toast('⚡ 冲刺：' + a.dur + ' 秒移速翻倍', 'gold');
+  } else if (a.id === 'shield'){
+    player.shieldT = a.dur;
+    toast('🛡️ 硬化：' + a.dur + ' 秒内被发现不长警觉', 'gold');
+  }
+  floatText(player.x, player.y - 30, a.n, h.color);
+  sfx('pop');
+  updateAbilityHUD();
+}
+
 /* ===================== 主循环更新 ===================== */
 function update(dt){
   if (!M || state !== 'play') return;
   run.t += dt;
   if (run.shake > 0) run.shake -= dt;
   if (M.empT > 0) M.empT -= dt;
+  updateRunEvents(dt);
 
   player.cd = Math.max(0, player.cd - dt);
   player.cloakT = Math.max(0, player.cloakT - dt);
   player.gripT = Math.max(0, player.gripT - dt);
   player.scoutT = Math.max(0, player.scoutT - dt);
+  player.abilityCd = Math.max(0, player.abilityCd - dt);
+  player.dashT = Math.max(0, player.dashT - dt);
+  player.shieldT = Math.max(0, player.shieldT - dt);
   player.trapFlash = Math.max(0, player.trapFlash - dt);
   player.anim += dt * (2 + player.speed/60);
 
@@ -2081,7 +2419,7 @@ function updatePlayer(dt){
   const waterMul = tile === 2 ? 0.62 : 1;
   const pressMul = run.pressed ? 0.66 : 1;
   const mul = opening ? 0 : waterMul * pressMul;
-  const speed = CFG.player.speed * mul * ((run.mods && run.mods.speed) || 1);
+  const speed = CFG.player.speed * mul * ((run.mods && run.mods.speed) || 1) * (player.dashT > 0 ? 2 : 1);
   const ice = tile === 7 && player.gripT <= 0;
   const flow = tile === 9 && player.gripT <= 0
     ? M.flows.get(Math.floor(player.y/T) * M.w + Math.floor(player.x/T)) : null;
@@ -2349,9 +2687,12 @@ function updateDetection(dt){
   run.seen = seen;
   run.pressed = pressed;
   if (seen){
-    const pat = 1 + carryValue()/280;
-    run.alert += CFG.alert.seenRate * dt * pat * run.alertMul;
-    player.trapFlash = Math.min(0.8, player.trapFlash + dt*2);
+    if (player.shieldT <= 0){
+      const pat = 1 + carryValue()/280;
+      const surge = run.surgeT > 0 ? 1.45 : 1;
+      run.alert += CFG.alert.seenRate * dt * pat * run.alertMul * surge;
+      player.trapFlash = Math.min(0.8, player.trapFlash + dt*2);
+    }
   }
 }
 
@@ -2428,18 +2769,25 @@ function endRun(kind){
   }
   const keptVal = kept.reduce((a,f)=> a+f.s, 0);
 
-  // 图鉴 & 分数
-  for (const f of kept){
-    save.album[f.key] = (save.album[f.key]||0) + 1;
-  }
-  save.points = (save.points||0) + keptVal;
-  save.total = (save.total||0) + keptVal;
-  const mapId = MAPS[run.mapIdx].id;
-  save.best[mapId] = Math.max(save.best[mapId]||0, keptVal);
-
+  const isPractice = run.mode === 'practice';
   const isDaily = run.mode === 'daily';
   let unlockedNew = null;
-  let dailyPass = false, dailyBonus = 0;
+  let dailyPass = false, dailyBonus = 0, dailyFirstClear = false;
+  let contractDoneFlag = false, contractBonus = 0;
+
+  // 图鉴 & 分数（训练场不结算）
+  if (!isPractice){
+    for (const f of kept){
+      save.album[f.key] = (save.album[f.key]||0) + 1;
+    }
+    save.points = (save.points||0) + keptVal;
+    save.total = (save.total||0) + keptVal;
+    const mapId = MAPS[run.mapIdx].id;
+    save.best[mapId] = Math.max(save.best[mapId]||0, keptVal);
+  } else {
+    save.onboarded = true;
+  }
+
   if (isDaily){
     const goal = run.daily ? run.daily.goal : 60;
     dailyPass = kind === 'extract' && keptVal > 0 && keptVal >= goal;
@@ -2447,29 +2795,55 @@ function endRun(kind){
       save.daily.best = Math.max(save.daily.best || 0, keptVal);
       if (dailyPass && !save.daily.cleared){
         save.daily.cleared = true;
+        dailyFirstClear = true;
         dailyBonus = run.daily.reward;
         save.points = (save.points||0) + dailyBonus;
         save.total = (save.total||0) + dailyBonus;
         save.stats.daily = (save.stats.daily||0) + 1;
+        bumpDailyStreak();
       }
     }
-  } else if (kind === 'extract' && keptVal > 0 && run.mapIdx < MAPS.length-1){
-    const nxt = MAPS[run.mapIdx+1].id;
-    if (!save.unlocked[nxt]){ save.unlocked[nxt] = true; unlockedNew = MAPS[run.mapIdx+1].name; }
+  } else if (!isPractice && kind === 'extract' && keptVal > 0){
+    const nextMap = MAPS.slice(run.mapIdx+1).find(m => !m.hidden);
+    if (nextMap && !save.unlocked[nextMap.id]){
+      save.unlocked[nextMap.id] = true;
+      unlockedNew = nextMap.name;
+    }
   }
 
-  // 生涯统计（每日挑战也算，但不影响 RP / 胜率）
-  save.stats.boxes = (save.stats.boxes||0) + (run.boxes||0);
-  save.stats.gadgets = (save.stats.gadgets||0) + (run.gadgetsUsed||0);
-  save.stats.best = Math.max(save.stats.best||0, keptVal);
-  if (kind === 'extract' && keptVal > 0) save.stats.escapes = (save.stats.escapes||0) + 1;
-  else if (kind === 'caught') save.stats.caught = (save.stats.caught||0) + 1;
-  if (run.hero) save.stats.heroes[run.hero.id] = (save.stats.heroes[run.hero.id]||0) + 1;
+  if (!isPractice && run.mode === 'normal' && run.contract){
+    contractDoneFlag = contractDone(run.contract, kind, keptVal);
+    if (contractDoneFlag){
+      contractBonus = run.contract.reward;
+      save.points = (save.points||0) + contractBonus;
+      save.total = (save.total||0) + contractBonus;
+      save.stats.contracts = (save.stats.contracts||0) + 1;
+    }
+  }
 
-  const rk = isDaily ? null : applyRank(kind, keptVal, run.boxes, MAPS[run.mapIdx].diff);
-  const newAch = checkAchievements();
+  // 生涯统计（每日挑战也计入，但不影响 RP / 胜率；训练场不计）
+  if (!isPractice){
+    save.stats.boxes = (save.stats.boxes||0) + (run.boxes||0);
+    save.stats.gadgets = (save.stats.gadgets||0) + (run.gadgetsUsed||0);
+    save.stats.best = Math.max(save.stats.best||0, keptVal);
+    if (kind === 'extract' && keptVal > 0) save.stats.escapes = (save.stats.escapes||0) + 1;
+    else if (kind === 'caught') save.stats.caught = (save.stats.caught||0) + 1;
+    if (run.hero) save.stats.heroes[run.hero.id] = (save.stats.heroes[run.hero.id]||0) + 1;
+
+    const wk = ensureWeek();
+    wk.boxes = (wk.boxes||0) + (run.boxes||0);
+    if (kind === 'extract' && keptVal > 0) wk.escapes = (wk.escapes||0) + 1;
+    if (dailyFirstClear) wk.daily = (wk.daily||0) + 1;
+    if (contractDoneFlag) wk.contracts = (wk.contracts||0) + 1;
+  }
+
+  const rk = (isDaily || isPractice) ? null : applyRank(kind, keptVal, run.boxes, MAPS[run.mapIdx].diff);
+  const newAch = isPractice ? [] : checkAchievements();
   run.dailyPass = dailyPass;
   run.dailyBonus = dailyBonus;
+  run.dailyFirstClear = dailyFirstClear;
+  run.contractDone = contractDoneFlag;
+  run.contractBonus = contractBonus;
   run.newAch = newAch;
   persist();
   hud.classList.remove('on');
@@ -2484,6 +2858,8 @@ function togglePause(){
       '<h2>已暂停</h2><div class="h2sub">偷吃乌龟 2026 · 潜入 · 撬箱 · 摸粮 · 开溜</div>' +
       '<div class="row"><div class="l">携赃<small>本局已摸到的价值</small></div><div class="r">' + carryValue() + ' 分</div></div>' +
       (run.mode === 'daily' ? '<div class="row"><div class="l">今日挑战<small>' + (run.daily ? run.daily.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.daily ? run.daily.goal : 0) + ' 分</div></div>' : '') +
+      (run.contract ? '<div class="row"><div class="l">悬赏<small>' + run.contract.d + '</small></div><div class="r">+' + run.contract.reward + ' 分</div></div>' : '') +
+      (run.event ? '<div class="row"><div class="l">局内事件<small>' + run.event.d + '</small></div><div class="r">' + (run.eventDone ? '已触发' : '待触发') + '</div></div>' : '') +
       '<div class="row"><div class="l">开箱<small>本局已开</small></div><div class="r">' + run.boxes + '</div></div>' +
       '<div class="row"><div class="l">警觉<small>满格就会被遣返</small></div><div class="r">' + Math.round(run.alert) + ' / 100</div></div>' +
       '<div class="acts" style="margin-top:18px"><button class="btn prim" id="bResume">继续偷吃</button>' +
@@ -2548,11 +2924,30 @@ function updateHUD(){
   elAmmo.innerHTML = player.ammo + '<small>/' + (player.ammoMax || CFG.bubble.ammoMax) + '</small>';
   const ha2 = $('hAmmo2');
   if (ha2) ha2.textContent = player.ammo;
+  const hc = $('hContract');
+  if (hc){
+    if (run.contract){
+      const c = run.contract;
+      let prog = '';
+      if (c.id === 'boxes') prog = run.boxes + '/' + c.target;
+      else if (c.id === 'haul') prog = carryValue() + '/' + c.target;
+      else if (c.id === 'stealth') prog = '警报 ' + run.alarms;
+      else if (c.id === 'gadget') prog = run.gadgetsUsed + '/' + c.target;
+      hc.textContent = '📋 ' + c.short + ' ' + prog;
+    } else if (run.mode === 'practice') hc.textContent = '🎓 训练场';
+    else if (run.mode === 'daily') hc.textContent = '📅 目标 ' + (run.daily ? run.daily.goal : 0) + ' 分';
+    else hc.textContent = '';
+  }
+  updateAbilityHUD();
 
   // 提示
   if (state === 'play'){
-    const nb = nearestBox();
-    if (nb){
+    const nbr = nearestBreaker();
+    if (nbr){
+      elPrompt.innerHTML = (IS_TOUCH ? '点按「拉闸」' : '按 <span class="key">F</span>') + ' 拉闸 <span style="color:#c79cff">· 电子警戒离线 15 秒</span>';
+      elPrompt.classList.add('on');
+    } else if (nearestBox()){
+      const nb = nearestBox();
       const def = BOX[nb.kind];
       if (nb.locked && !M.hasCard){
         elPrompt.innerHTML = '🔒 ' + def.n + ' <span style="color:#ffb3a8">需要权限卡 / 破壳锤</span>';
@@ -2575,6 +2970,24 @@ function updateHUD(){
   }
 
   if (frameNo % 4 === 0) drawMini();
+}
+
+function updateAbilityHUD(){
+  const btn = $('abilityBtn');
+  if (!btn) return;
+  const h = heroById(save.hero);
+  const a = h && h.act ? h.act : null;
+  const ico = $('abilityIco'), cd = $('abilityCd');
+  if (!a){ btn.style.display = 'none'; return; }
+  btn.style.display = '';
+  if (ico) ico.textContent = a.ico;
+  if (player.abilityCd > 0){
+    btn.classList.add('cooling');
+    if (cd) cd.textContent = Math.ceil(player.abilityCd) + 's';
+  } else {
+    btn.classList.remove('cooling');
+    if (cd) cd.textContent = a.n;
+  }
 }
 
 /* ===================== 小地图 ===================== */
@@ -3140,6 +3553,26 @@ function drawLasers(){
   }
 }
 function VH_H(){ return VW.h; }
+
+function drawBreakers(){
+  if (!M || !M.breakers || !M.breakers.length) return;
+  const g = cam.zoom;
+  for (const b of M.breakers){
+    const sx = SX(b.x), sy = SY(b.y);
+    const pulse = 1 + Math.sin(performance.now()/260 + b.x)*0.06;
+    const r = 12*g*pulse;
+    ctx.fillStyle = b.used ? 'rgba(90,80,100,.25)' : 'rgba(199,156,255,.22)';
+    ctx.beginPath(); ctx.arc(sx, sy, r*2.2, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = b.used ? '#453d50' : '#c79cff';
+    ctx.strokeStyle = '#120c1c'; ctx.lineWidth = 3*g;
+    ctx.beginPath(); ctx.roundRect(sx-r, sy-r, r*2, r*2, 6*g); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1b1424';
+    ctx.font = 'bold ' + Math.round(17*g) + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(b.used ? '×' : '⚡', sx, sy+1);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+}
 
 /* ===================== 暗区 ===================== */
 function drawDarkness(){
@@ -3720,6 +4153,7 @@ function render(){
   drawCones();
   drawUnits();
   drawDarkness();
+  drawBreakers();
   drawScoutMark();
   drawAimOverlay();
   drawBubbles();
@@ -3852,6 +4286,12 @@ const ACHIEVEMENTS = [
     test:()=> (save.upg.shell||0) >= UPG.shell.max },
   { id:'daily_5',     ico:'📅', n:'每日打卡',   d:'累计完成 5 次今日挑战', pts:60,
     test:()=> (save.stats.daily||0) >= 5 },
+  { id:'contract_1',  ico:'📋', n:'接单成功',   d:'第一次完成普通局悬赏合同', pts:40,
+    test:()=> (save.stats.contracts||0) >= 1 },
+  { id:'event_5',     ico:'⚡', n:'现场记者',   d:'累计触发 5 次局内随机事件', pts:40,
+    test:()=> (save.stats.events||0) >= 5 },
+  { id:'weekly_1',    ico:'🗓', n:'本周结算',   d:'第一次领取周挑战奖励', pts:60,
+    test:()=> !!(save.week && save.week.claimed) },
 ];
 
 function checkAchievements(){
@@ -4156,14 +4596,15 @@ if (lgMascotEl) lgMascotEl.innerHTML = MASCOT_SVG;
 
 function menuHTML(){
   const noHero = !heroById(save.hero);
-  const cards = MAPS.map((m, i) => {
+  const playable = MAPS.map((m, i) => ({ m, i })).filter(x => !x.m.hidden);
+  const cards = playable.map(({ m, i }, j) => {
     const locked = !save.unlocked[m.id];
     const best = save.best[m.id] || 0;
-    const dots = [1,2,3,4,5].map(d =>
+    const dots = [1,2,3,4,5,6].map(d =>
       '<span class="dot' + (d <= m.diff ? ' f' : '') + '"></span>').join('');
-    return '<div class="mapcard' + (locked ? ' locked' : '') + (!locked && noHero ? ' needhero' : '') + (i === MAPS.length - 1 ? ' wide' : '') + '" ' +
+    return '<div class="mapcard' + (locked ? ' locked' : '') + (!locked && noHero ? ' needhero' : '') + (playable.length === 5 && j === playable.length - 1 ? ' wide' : '') + '" ' +
       (locked ? '' : 'data-map="' + i + '"') + ' style="--c:' + m.glow + '">' +
-      '<div class="mc-top"><div class="mc-idx">0' + (i + 1) + '</div>' +
+      '<div class="mc-top"><div class="mc-idx">' + String(i + 1).padStart(2, '0') + '</div>' +
       '<div class="mc-tag ' + m.tagCls + '">' + m.tag + '</div></div>' +
       '<div class="mc-name">' + m.name + '</div>' +
       '<div class="mc-desc">' + m.desc + '</div>' +
@@ -4198,7 +4639,9 @@ function menuHTML(){
       '<div class="hero-top"><span class="hero-ico">' + heroIcon(h) + '</span>' +
         '<span class="hero-meta"><b class="hero-name">' + h.name + '</b>' +
         '<i class="hero-tag" style="--hc:' + h.color + '">' + h.tag + '</i></span></div>' +
-      '<div class="hero-perk">' + h.perk + '</div></button>';
+      '<div class="hero-perk">' + h.perk + '</div>' +
+      (h.act ? '<div class="hero-act">Q ' + h.act.ico + ' ' + h.act.n + ' · ' + h.act.d + '</div>' : '') +
+      '</button>';
   }).join('');
 
   return '<div class="brand"><div class="mascot-box">' + MASCOT_SVG + '</div>' +
@@ -4206,6 +4649,7 @@ function menuHTML(){
       '<div class="yr">2026</div></div></div>' +
       '<section class="module heromod">' + mh('① 英雄选择', '', noHero ? '先选 1 位' : '已选 ' + heroById(save.hero).name) +
         '<div class="hero-grid">' + heroCards + '</div>' +
+        (!save.onboarded ? '<div class="onboard-strip" data-act="tutorial"><div class="os-ico">🎓</div><div class="os-main"><b>新龟上手 · 30 秒</b><small>三步学会：选英雄 → 开一个箱子 → 走到撤离点。训练场不扣分。</small></div><span class="os-go">开始训练 →</span></div>' : '') +
       '</section></div>' +
     '<div class="dash">' +
       '<aside class="rail">' +
@@ -4247,7 +4691,7 @@ function menuHTML(){
       '</aside>' +
       '<section class="module mapmod">' +
         mh('② 地图选择', 'green', noHero ? '<span style="color:#ffd93d">先选英雄 · 再选地图</span>' : heroById(save.hero).name + ' 已就绪 · 选地图') +
-        '<div class="mapgrid">' + cards + '</div>' +
+        '<div class="mapgrid' + (playable.length > 5 ? ' six' : '') + '">' + cards + '</div>' +
       '</section>' +
     '</div>' +
     '<div class="menu-foot">' +
@@ -4295,11 +4739,23 @@ function backBtn(){
   return '<div class="acts" style="margin-top:18px"><button class="btn prim" data-act="back">返回大厅</button></div>';
 }
 
-function openPanel(kind, note){
+function openTutorial(){ openPanel('tutorial'); }
+function openPanel(kind, note, tab){
+  if (kind === 'ops' && tab) opsTab = tab;
   const noteHTML = note ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:#5ee0c0">' + note + '</div>' : '';
   let body = '';
 
-  if (kind === 'account'){
+  if (kind === 'tutorial'){
+    body = '<h2>新龟上手</h2><div class="h2sub">三步走完，训练舱不结算积分，也不会掉段位</div>' + noteHTML +
+      '<div class="tut-step"><span class="tut-num">01</span><div><b>先选英雄</b><small>偷吃乌龟适合新手；车干乌龟跑得快；粱绍龟被抓时少掉货。大厅英雄卡点一下即可。</small></div></div>' +
+      '<div class="tut-step"><span class="tut-num">02</span><div><b>靠近木箱，按住 E</b><small>长按开箱，进度满就出货。箱子越高级，涨的警觉越多；看到“警觉”条快满就先撤。</small></div></div>' +
+      '<div class="tut-step"><span class="tut-num">03</span><div><b>站上撤离点，等读条走完</b><small>撤离点在地图边缘的绿色光圈。带货撤离才算有效；空手走人不加分。</small></div></div>' +
+      '<div class="hintline" style="margin-top:12px">训练舱里有 2 个箱子和 1 个慢巡逻；开一个箱子再撤离，就算毕业。毕业前不写任何生涯统计。</div>' +
+      '<div class="acts" style="margin-top:18px"><button class="btn prim" data-act="startPractice">进入训练舱</button>' +
+      '<button class="btn ghost" data-act="skipTutorial">我会了，直接逛</button></div>';
+    screen.innerHTML = '<div class="panel">' + body + '</div>';
+    return;
+  } else if (kind === 'account'){
     const r = rankInfo(save.rank.rp);
     const wins = save.rank.wins || 0, losses = save.rank.losses || 0;
     const wr = (wins + losses) ? Math.round(wins / (wins + losses) * 100) : 0;
@@ -4328,8 +4784,10 @@ function openPanel(kind, note){
         (currentAccount
           ? '<button class="btn prim" data-act="switchacc">切换账号</button><button class="btn ghost" data-act="logout">退出登录</button>'
           : '<button class="btn prim" data-act="toLogin">登录 / 注册</button>') +
+        '<button class="btn" data-act="exportSave">导出存档</button><button class="btn" data-act="importSave">导入存档</button>' +
         '<button class="btn" data-act="back">返回大厅</button>' +
-      '</div>';
+      '</div>' +
+      '<div class="hintline" style="margin-top:8px">导出为 JSON 文件；导入会覆盖当前账号的本地存档，建议先导出备份。</div>';
   } else if (kind === 'info'){
     body = '<h2>玩法说明</h2><div class="h2sub">偷龟粮，不伤龟 · 单局 1～3 分钟</div>' + noteHTML +
       '<div class="row"><div class="l">① 潜入<small>避开视野锥、摄像头和激光，抹布堆 / 水草 / 帐篷里站定不动可以藏身</small></div><div class="r">WASD 移动</div></div>' +
@@ -4379,12 +4837,17 @@ function openPanel(kind, note){
   } else if (kind === 'ops'){
     const daily = ensureDaily();
     const dm = MAPS[daily.mapIdx];
-    const stt = save.stats || { boxes:0, escapes:0, caught:0, best:0, gadgets:0, daily:0, heroes:{} };
+    const stt = save.stats || { boxes:0, escapes:0, caught:0, best:0, gadgets:0, daily:0, contracts:0, events:0, heroes:{} };
     const albumGot = Object.keys(FOODS).filter(k => (save.album[k]||0) > 0).length;
     const achGot = ACHIEVEMENTS.filter(a => save.ach && save.ach[a.id]).length;
     const noHero = !heroById(save.hero);
-    body = '<h2>行动档案</h2><div class="h2sub">每日挑战 · 生涯记录 · 成就徽章</div>' + noteHTML +
-      '<div class="ops-daily">' +
+    const wk = ensureWeek();
+    const ready = weekReady(wk);
+    const tab = opsTab || 'daily';
+    const tabBtn = (id, ico, n) => '<button class="ops-tab' + (tab===id?' on':'') + '" data-act="opsTab" data-tab="' + id + '">' + ico + ' ' + n + '</button>';
+    let tabBody = '';
+    if (tab === 'daily'){
+      tabBody = '<div class="ops-daily">' +
         '<div class="od-head"><span class="od-tag">📅 今日挑战</span><span class="od-date">' + daily.date + '</span></div>' +
         '<div class="od-title">' + dm.name + ' <span class="pill">难度 ' + dm.diff + '</span></div>' +
         '<div class="od-mods">' + daily.mods.map(m => '<span class="chip sm" title="' + m.d + '">' + m.ico + ' ' + m.n + '</span>').join('') + '</div>' +
@@ -4395,26 +4858,57 @@ function openPanel(kind, note){
           '</div><button class="btn prim" data-act="dailyStart"' + (noHero ? ' style="opacity:.55"' : '') + '>' +
           (save.daily.cleared ? '再挑战' : '开始挑战') + '</button></div>' +
         (noHero ? '<div class="hintline" style="margin-top:8px">先在大厅选择英雄，才能开始挑战。</div>' : '') +
-      '</div>' +
-      '<div class="ops-stats">' +
+        '</div>' +
+        '<div class="streak-card"><div class="streak-fire">🔥</div><div class="streak-info"><b>连续打卡 ' + (save.dailyStreak||0) + ' 天</b>' +
+          '<small>每天首次通关今日挑战 +1 天；断一天从 1 重新开始。只记每日，不补签。</small></div>' +
+          '<div class="streak-reward">' + ((save.dailyStreak||0) >= 7 ? '本周全勤' : '下一档 ' + (7-(save.dailyStreak||0)) + ' 天') + '</div></div>' +
+        '<div class="hintline" style="margin-top:12px">每日挑战不计 RP、不影响胜率；首通积分与连续打卡仅记录在档案里。</div>';
+    } else if (tab === 'week'){
+      const wbar = (id, n, target) => {
+        const v = Math.min(target, wk[id]||0), pct = Math.round(v/target*100);
+        return '<div class="wgoal"><div class="wg-top"><span>' + n + '</span><b>' + v + ' / ' + target + '</b></div>' +
+          '<div class="wbar"><i style="width:' + pct + '%"></i></div></div>';
+      };
+      tabBody = '<div class="ops-week">' +
+        '<div class="od-head"><span class="od-tag">🗓 本周挑战</span><span class="od-date">' + wk.key + ' 起</span></div>' +
+        '<div class="od-title">周目标 · 三个小目标全完成 <span class="pill">+150 积分</span></div>' +
+        '<div class="od-mods"><span class="chip sm">每天 0 点重置</span><span class="chip sm">只算普通局 / 每日挑战</span></div>' +
+        '<div class="wgoals">' + WEEK_GOALS.map(g => wbar(g.id, g.n, g.target)).join('') + '</div>' +
+        '<div class="od-foot"><div class="od-state">' + (wk.claimed ? '✔ 本周奖励已领取。下周继续。' : ready ? '✔ 目标完成，可以领奖了。' : '完成三个目标后领取本周奖励。') + '</div>' +
+          (wk.claimed ? '<span class="mc-best">已领取</span>' : '<button class="btn prim" data-act="claimWeek"' + (ready?'':' style="opacity:.5"') + '>领取 +150</button>') + '</div>' +
+        '<div class="hintline" style="margin-top:12px">周挑战不替代每日挑战；本周累计开箱 ' + (wk.boxes||0) + ' 个，有效撤离 ' + (wk.escapes||0) + ' 次。</div></div>';
+    } else if (tab === 'ach'){
+      tabBody = '<div class="ach-head"><h3>成就徽章</h3><span>' + achGot + ' / ' + ACHIEVEMENTS.length + ' 已解锁</span></div>' +
+        '<div class="ach-grid">' + ACHIEVEMENTS.map(a => {
+          const on = !!(save.ach && save.ach[a.id]);
+          return '<div class="ach-card' + (on ? ' on' : '') + '">' +
+            '<div class="ach-ico">' + a.ico + '</div>' +
+            '<div class="ach-info"><b>' + a.n + '</b><small>' + a.d + '</small></div>' +
+            '<span class="ach-pts">' + (on ? '✔ 已解锁' : '+' + a.pts + ' 分') + '</span>' +
+          '</div>';
+        }).join('') + '</div>' +
+        '<div class="hintline" style="margin-top:12px">成就在每局结算与龟壳升级时自动检查；每日挑战照常计入生涯统计，但不影响 RP 与胜率。</div>';
+    } else {
+      tabBody = '<div class="ops-stats">' +
         '<div><b>' + (stt.boxes||0) + '</b><small>累计开箱</small></div>' +
         '<div><b>' + (stt.escapes||0) + '</b><small>有效撤离</small></div>' +
         '<div><b>' + (stt.caught||0) + '</b><small>被遣返</small></div>' +
         '<div><b>' + (stt.best||0) + '</b><small>最佳单局</small></div>' +
         '<div><b>' + (stt.daily||0) + '</b><small>每日通关</small></div>' +
         '<div><b>' + albumGot + '</b><small>图鉴种类</small></div>' +
-      '</div>' +
-      '<div class="ach-head"><h3>成就徽章</h3><span>' + achGot + ' / ' + ACHIEVEMENTS.length + ' 已解锁</span></div>' +
-      '<div class="ach-grid">' + ACHIEVEMENTS.map(a => {
-        const on = !!(save.ach && save.ach[a.id]);
-        return '<div class="ach-card' + (on ? ' on' : '') + '">' +
-          '<div class="ach-ico">' + a.ico + '</div>' +
-          '<div class="ach-info"><b>' + a.n + '</b><small>' + a.d + '</small></div>' +
-          '<span class="ach-pts">' + (on ? '✔ 已解锁' : '+' + a.pts + ' 分') + '</span>' +
-        '</div>';
-      }).join('') + '</div>' +
-      '<div class="hintline" style="margin-top:12px">成就在每局结算与龟壳升级时自动检查；每日挑战照常计入生涯统计，但不影响 RP 与胜率。</div>' +
-      backBtn();
+        '<div><b>' + (stt.contracts||0) + '</b><small>完成悬赏</small></div>' +
+        '<div><b>' + (stt.events||0) + '</b><small>触发事件</small></div>' +
+        '</div>' +
+        '<div class="row"><div class="l">当前段位<small>RP 只由普通局结算</small></div><div class="r">' + rankInfo(save.rank.rp).name + ' · ' + (save.rank.rp||0) + ' RP</div></div>' +
+        '<div class="row"><div class="l">生涯对局<small>普通局的总场次与胜率</small></div><div class="r">' + (save.rank.matches||0) + ' 场</div></div>' +
+        '<div class="row"><div class="l">连续打卡<small>每日挑战首通</small></div><div class="r">' + (save.dailyStreak||0) + ' 天</div></div>' +
+        '<div class="hintline" style="margin-top:12px">训练场不写入任何生涯统计；每日挑战与周挑战也单独记录，不混进普通局 RP。</div>';
+    }
+    body = '<h2>行动档案</h2><div class="h2sub">每日 / 本周 / 成就 / 生涯</div>' + noteHTML +
+      '<div class="ops-tabs">' + tabBtn('daily','📅','每日') + tabBtn('week','🗓','本周') + tabBtn('ach','🏅','成就') + tabBtn('career','📊','生涯') + '</div>' +
+      tabBody + '<div class="acts" style="margin-top:16px">' + backBtn() + '</div>';
+    screen.innerHTML = '<div class="panel">' + body + '</div>';
+    return;
   }
 
   screen.innerHTML = '<div class="panel">' + body + '</div>';
@@ -4423,6 +4917,23 @@ function openPanel(kind, note){
 /* ===================== 结算 ===================== */
 function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
   const m = MAPS[run.mapIdx];
+  if (run.mode === 'practice'){
+    overlay.classList.remove('menu-mode');
+    screen.innerHTML = '<div class="panel">' +
+      '<div class="res-head"><div class="res-badge">🎓</div><div><div class="res-title ok">训练完成</div>' +
+      '<div class="res-sub">训练舱 · 不结算积分 / 段位</div></div></div>' +
+      '<div class="res-grid">' +
+        '<div class="res-cell"><div class="k">开箱</div><div class="v gold">' + run.boxes + '</div></div>' +
+        '<div class="res-cell"><div class="k">带出</div><div class="v">' + keptVal + '</div></div>' +
+        '<div class="res-cell"><div class="k">触发警报</div><div class="v">' + run.alarms + '</div></div>' +
+        '<div class="res-cell"><div class="k">用时</div><div class="v">' + fmtTime(run.t) + '</div></div>' +
+      '</div>' +
+      '<div class="hintline">✔ 你已经走完“选英雄 → 开箱 → 撤离”。训练舱不写生涯统计，也不影响 RP；现在去正式地图带货吧。</div>' +
+      '<div class="acts"><button class="btn prim" data-act="again">再练一次</button>' +
+      '<button class="btn" data-act="back">返回大厅</button></div></div>';
+    overlay.classList.add('on');
+    return;
+  }
   const ok = kind === 'extract';
   const empty = ok && keptVal <= 0;
   const daily = run.mode === 'daily';
@@ -4456,7 +4967,15 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
         : (ok ? '本次带出 ' + keptVal + ' 分，未达到 ' + dailyGoal + ' 分目标。' : '被遣返，今日挑战未完成。')) +
       '</div>' +
       '<div class="dr-sub">今日最佳 ' + (save.daily.best||0) + ' 分 · 已尝试 ' + (save.daily.tries||0) + ' 次' +
-        (save.daily.cleared ? ' · 今日已通关' : '') + '</div></div>') : '';
+        (save.daily.cleared ? ' · 今日已通关' : '') + ' · 连续 ' + (save.dailyStreak||0) + ' 天' +
+        (run.dailyFirstClear ? '（今天 +1）' : '') + '</div></div>') : '';
+  const contractRes = (run.mode === 'normal' && run.contract) ? ('<div class="contract-res ' + (run.contractDone ? 'on' : 'off') + '">' +
+      '<div class="dr-top"><b>📋 ' + run.contract.n + '</b><span>' + run.contract.d + '</span></div>' +
+      '<div class="dr-main">' + (run.contractDone
+        ? '✔ 合同完成！额外 <b>+' + run.contractBonus + ' 积分</b> 已入账。'
+        : '合同未完成：本局未满足条件，下次注意目标。') + '</div></div>') : '';
+  const eventRes = (run.mode === 'normal' && run.event) ? ('<div class="hintline">' +
+      (run.eventDone ? '⚡ 局内事件已触发：' : '⚡ 局内事件未触发：') + run.event.ico + ' ' + run.event.n + ' · ' + run.event.d + '</div>') : '';
   const achRes = (run.newAch && run.newAch.length) ? ('<div class="ach-pop"><b>🏆 新成就解锁</b>' +
       run.newAch.map(a => '<span><i>' + a.ico + '</i>' + a.n + '<em>+' + a.pts + '</em></span>').join('') + '</div>') : '';
   screen.innerHTML = '<div class="panel">' +
@@ -4468,7 +4987,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       '<div class="res-cell"><div class="k">本局总摸到</div><div class="v">' + total + '</div></div>' +
       '<div class="res-cell"><div class="k">开箱数</div><div class="v">' + run.boxes + '</div></div>' +
       '<div class="res-cell"><div class="k">峰值警觉</div><div class="v">' + Math.round(run.peak) + '</div></div>' +
-    '</div>' + rankRow + dailyRes + achRes +
+    '</div>' + rankRow + dailyRes + contractRes + eventRes + achRes +
     (rk && !rk.zero && rkA && rkB && rkA.name !== rkB.name
       ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:' + (rk.delta >= 0 ? '#ffd76a' : '#ff9a8f') + '">' +
         (rk.delta >= 0 ? '🎉 晋级：' : '⚠️ 掉段：') + rkB.name + ' → ' + rkA.name + '</div>' : '') +
@@ -4489,6 +5008,49 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
     '</div>' +
     '</div>';
   overlay.classList.add('on');
+}
+
+function exportSave(){
+  const payload = {
+    app: 'TCG2026', version: 1, exportedAt: new Date().toISOString(),
+    account: currentAccount || 'guest', save,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'TCG2026-save-' + dayKey() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('📤 存档已导出：' + a.download, 'gold');
+}
+function importSave(){
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json';
+  input.onchange = () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try{
+        const parsed = JSON.parse(String(fr.result || ''));
+        const incoming = parsed && parsed.save ? parsed.save : parsed;
+        if (!incoming || typeof incoming !== 'object' || typeof incoming.points !== 'number' || !incoming.rank){
+          toast('导入失败：不是有效的 TCG2026 存档', 'bad');
+          return;
+        }
+        if (!confirm('导入会覆盖当前账号的本地存档，确定继续？')) return;
+        save = normalizeSave(incoming);
+        persist();
+        showMenu();
+        toast('📥 存档已导入：' + (save.points||0) + ' 积分 · ' + rankInfo(save.rank.rp).name, 'gold');
+      } catch(e){
+        toast('导入失败：JSON 解析错误', 'bad');
+      }
+    };
+    fr.readAsText(file);
+  };
+  input.click();
 }
 
 /* ===================== 交互绑定 ===================== */
@@ -4537,6 +5099,26 @@ screen.addEventListener('click', e => {
   else if (act === 'album') openPanel('album');
   else if (act === 'album2') openPanel('album');
   else if (act === 'ops') openPanel('ops');
+  else if (act === 'opsTab'){ opsTab = el.dataset.tab || 'daily'; openPanel('ops'); }
+  else if (act === 'tutorial') openPanel('tutorial');
+  else if (act === 'startPractice'){
+    if (!save.hero || !heroById(save.hero)){ toast('先在上方英雄卡选一位，再进训练舱', 'gold'); return; }
+    const pi = MAPS.findIndex(m => m.id === 'practice'); if (pi >= 0) startRun(pi, { practice:true });
+  }
+  else if (act === 'skipTutorial'){ save.onboarded = true; persist(); showMenu(); toast('已跳过引导，随时在玩法说明里回看。', 'gold'); }
+  else if (act === 'exportSave') exportSave();
+  else if (act === 'importSave') importSave();
+  else if (act === 'claimWeek'){
+    const wk = ensureWeek();
+    if (!wk.claimed && weekReady(wk)){
+      wk.claimed = true;
+      save.points = (save.points||0) + 150;
+      save.total = (save.total||0) + 150;
+      checkAchievements();
+      persist();
+      openPanel('ops', '✅ 本周奖励 +150 积分已入账', 'week');
+    }
+  }
   else if (act === 'dailyStart'){ const cfg = ensureDaily(); startRun(cfg.mapIdx, { daily:true }); }
   else if (act === 'upg') openPanel('upg');
   else if (act === 'skin') openPanel('skin');
@@ -4546,7 +5128,7 @@ screen.addEventListener('click', e => {
   else if (act === 'toLogin'){ showLogin(); }
   else if (act === 'bindAcc'){ showLogin('bind'); }
   else if (act === 'back') showMenu();
-  else if (act === 'again') startRun(run.mapIdx, run.mode === 'daily' ? { daily:true } : null);
+  else if (act === 'again') startRun(run.mapIdx, run.mode === 'daily' ? { daily:true } : (run.mode === 'practice' ? { practice:true } : null));
   else if (act === 'mute'){
     save.muted = !save.muted;
     persist();
@@ -4596,7 +5178,7 @@ window.__TCG = {
   get save(){ return save; },
   startRun, endRun, useGadget, openBox, fireBubble, showMenu, openPanel,
   showLogin, showSplash, accountRegister, accountLogin, accountBind, findAccount, enterGuest, logoutAccount, hasSession,
-  HEROES, heroById, selectHero,
+  HEROES, heroById, selectHero, useAbility, useBreaker, ensureWeek, ensureDaily, openTutorial, exportSave, importSave, persist,
 };
 })();
 </script>
