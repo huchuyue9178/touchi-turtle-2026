@@ -469,7 +469,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .set-lab{min-width:0}.set-lab b{display:block;font-size:11.5px;color:#eef3ff}.set-lab small{display:block;margin-top:2px;font-size:9.5px;color:#9fb0d4;line-height:1.35}
 .set-toggle{font-family:inherit;font-size:10px;font-weight:800;border:2px solid #2b3564;background:#0d1433;color:#9fb0d4;border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
 .set-toggle.on{color:#0a0d24;background:#8df3ff;border-color:#0a0d24;box-shadow:2px 2px 0 #0a0d24}
-.set-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.set-presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .set-preset{font-family:inherit;text-align:left;border:2px solid #2b3564;background:#0d1433;color:#eef3ff;border-radius:9px;padding:7px 6px;cursor:pointer;line-height:1.2}
 .set-preset b{display:block;font-size:11px}.set-preset small{display:block;margin-top:2px;font-size:8px;color:#9fb0d4}
 .set-preset.on{background:#ffd93d;border-color:#0a0d24;color:#0a0d24;box-shadow:2px 2px 0 #0a0d24}.set-preset.on small{color:#4d3e0c}
@@ -618,6 +618,9 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
   #stick{width:104px;height:104px;bottom:10px}
   #knob{width:44px;height:44px;margin:-22px 0 0 -22px}
   #prompt{bottom:88px}
+}
+@media(max-width:760px){
+  .set-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -3101,6 +3104,7 @@ const PERF_PRESETS = {
   low:      { fps:30, dprCap:1,   res:.75, particles:.35, shadows:false, minimap:false, menuFx:false, deco:false },
   balanced: { fps:60, dprCap:1.5, res:.9,  particles:.8, shadows:true,  minimap:true,  menuFx:true,  deco:true },
   high:     { fps:60, dprCap:2,   res:1,   particles:1,  shadows:true,  minimap:true,  menuFx:true,  deco:true },
+  crystal:  { fps:120, dprCap:2.5, res:1,   particles:1,  shadows:true,  minimap:true,  menuFx:true,  deco:true },
 };
 const PERF = { fps:60, dprCap:2, res:1, particles:1, shadows:true, minimap:true, menuFx:true, deco:true, activePreset:'high', autoPreset:'' };
 function detectPerfPreset(){
@@ -3133,7 +3137,7 @@ function applySettings(){
     PERF.menuFx = p.menuFx; PERF.deco = p.deco;
   } else {
     PERF.activePreset = 'custom';
-    PERF.fps = st.fps === 30 || st.fps === 24 ? st.fps : 60;
+    PERF.fps = [24,30,60,120].includes(+st.fps) ? +st.fps : 60;
     PERF.res = st.resolution === .6 ? .6 : st.resolution === .7 ? .7 : st.resolution === .75 ? .75 : st.resolution === .85 ? .85 : st.resolution === .9 ? .9 : 1;
     PERF.dprCap = PERF.res <= .75 ? 1 : PERF.res <= .9 ? 1.4 : 2;
     PERF.particles = st.particles === false ? 0 : (st.particles === .35 ? .35 : st.particles === .8 ? .8 : 1);
@@ -4866,7 +4870,7 @@ function openPanel(kind, note, tab){
 
   if (kind === 'settings'){
     const st = save.settings || DEFAULT_SETTINGS;
-    const presetNames = { auto:'自动', ultra:'极简', low:'省电', balanced:'均衡', high:'高清', custom:'自定义' };
+    const presetNames = { auto:'自动', ultra:'极简', low:'省电', balanced:'均衡', high:'高清', crystal:'极清', custom:'自定义' };
     const active = st.quality === 'auto' ? (PERF.autoPreset || 'high') : (PERF.activePreset || 'high');
     const pName = presetNames[active] || '自定义';
     const toggle = (key) => {
@@ -4895,12 +4899,13 @@ function openPanel(kind, note, tab){
           '<div class="set-presets">' +
             presetBtn('auto','自动','按设备识别') + presetBtn('ultra','极简','最低画质') +
             presetBtn('low','省电','低端手机') + presetBtn('balanced','均衡','日常推荐') +
-            presetBtn('high','高清','高配设备') +
+            presetBtn('high','高清','高配设备') + presetBtn('crystal','极清','120帧') +
           '</div>' +
           '<div class="perf-note">当前：<b>' + (st.quality === 'auto' ? '自动识别 · ' + pName : pName) + '</b> · 目标 ' + PERF.fps + ' FPS · 渲染 ' + Math.round(PERF.res*100) + '% · 核心 ' + cores + ' / 内存 ' + mem + 'GB</div>' +
+          '<div class="perf-note" style="margin-top:4px">极清 120 需要 120Hz 高刷屏与高性能设备；60Hz 屏幕会按 60 帧运行。</div>' +
         '</div>' +
         '<div class="set-sec"><h3>自定义性能</h3>' +
-          '<div class="set-row"><div class="set-lab"><b>目标帧率</b><small>低端机建议 30；极简 24</small></div><div class="seg">' + opt('fps','60','60') + opt('fps','30','30') + opt('fps','24','24') + '</div></div>' +
+          '<div class="set-row"><div class="set-lab"><b>目标帧率</b><small>低端机建议 30；极简 24</small></div><div class="seg">' + opt('fps','120','120') + opt('fps','60','60') + opt('fps','30','30') + opt('fps','24','24') + '</div></div>' +
           '<div class="set-row"><div class="set-lab"><b>渲染分辨率</b><small>越低越省电，但画面会更模糊</small></div><div class="seg">' + opt('resolution','0.6','0.6') + opt('resolution','0.75','0.75') + opt('resolution','0.9','0.9') + opt('resolution','1','1.0') + '</div></div>' +
           '<div class="set-row"><div class="set-lab"><b>粒子特效</b><small>泡泡、拉闸、命中的火花</small></div>' + toggle('particles','粒子','✨') + '</div>' +
           '<div class="set-row"><div class="set-lab"><b>动态阴影</b><small>激光和部分光效的阴影</small></div>' + toggle('shadows','阴影','🌑') + '</div>' +
@@ -4908,7 +4913,7 @@ function openPanel(kind, note, tab){
           '<div class="set-row"><div class="set-lab"><b>星图背景动画</b><small>大厅行星与星点动画；关闭更省电</small></div>' + toggle('menuFx','动画','🌌') + '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="hintline" style="margin-top:12px">推荐：性能特别低的手机 / 平板选「极简」或「省电」；卡顿先降分辨率，再降帧率。设置会自动保存到当前账号。</div>' +
+      '<div class="hintline" style="margin-top:12px">推荐：性能特别低的手机 / 平板选「极简」或「省电」；卡顿先降分辨率，再降帧率。极清 120 建议只在 120Hz 高刷屏 + 高配设备上开启。设置会自动保存到当前账号。</div>' +
       '<div class="acts" style="margin-top:16px"><button class="btn" data-act="settingsReset">恢复自动</button><button class="btn prim" data-act="back">返回大厅</button></div>';
     screen.innerHTML = '<div class="panel set-wide">' + body + '</div>';
     return;
@@ -5342,13 +5347,21 @@ screen.addEventListener('input', e => {
 });
 
 /* ===================== 主循环 ===================== */
-let lastFrameTs = 0;
+let lastFrameTs = 0, frameCredit = 0;
 function loop(ts){
-  if (PERF.fps && lastFrameTs && ts - lastFrameTs < 1000 / PERF.fps - 1){
-    requestAnimationFrame(loop);
-    return;
-  }
+  const interval = PERF.fps ? 1000 / PERF.fps : 0;
+  if (!lastFrameTs){ lastFrameTs = ts; frameCredit = interval; }
+  const elapsed = Math.max(0, Math.min(ts - lastFrameTs, 100));
   lastFrameTs = ts;
+  if (interval){
+    // 按真实时间累计渲染预算，避免 144Hz / 120Hz 屏幕被简单的间隔判断压到低帧率
+    frameCredit = Math.min(frameCredit + elapsed, interval * 1.5);
+    if (frameCredit < interval - 0.75){
+      requestAnimationFrame(loop);
+      return;
+    }
+    frameCredit = Math.max(0, frameCredit - interval);
+  }
   if (!lastTs) lastTs = ts;
   let dt = (ts - lastTs) / 1000;
   lastTs = ts;
