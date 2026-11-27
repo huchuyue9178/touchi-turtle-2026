@@ -5110,14 +5110,14 @@ screen.addEventListener('click', e => {
   else if (act === 'importSave') importSave();
   else if (act === 'claimWeek'){
     const wk = ensureWeek();
-    if (!wk.claimed && weekReady(wk)){
-      wk.claimed = true;
-      save.points = (save.points||0) + 150;
-      save.total = (save.total||0) + 150;
-      checkAchievements();
-      persist();
-      openPanel('ops', '✅ 本周奖励 +150 积分已入账', 'week');
-    }
+    if (wk.claimed){ toast('本周奖励已经领过了，下周再来。', 'gold'); return; }
+    if (!weekReady(wk)){ toast('本周三个目标还没全部完成，先继续跑图。', 'bad'); return; }
+    wk.claimed = true;
+    save.points = (save.points||0) + 150;
+    save.total = (save.total||0) + 150;
+    checkAchievements();
+    persist();
+    openPanel('ops', '✅ 本周奖励 +150 积分已入账', 'week');
   }
   else if (act === 'dailyStart'){ const cfg = ensureDaily(); startRun(cfg.mapIdx, { daily:true }); }
   else if (act === 'upg') openPanel('upg');
