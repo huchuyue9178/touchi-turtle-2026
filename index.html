@@ -354,6 +354,16 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .brief-text b{color:#8df3ff}
 .brief-rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .chip.sm{font-size:10px;padding:3px 7px;box-shadow:2px 2px 0 #0a0d24;transform:none}
+.daily-strip{display:flex;align-items:center;gap:9px;margin-top:11px;padding:8px 9px;background:rgba(255,217,61,.08);
+  border:2px solid rgba(255,217,61,.36);border-radius:10px;cursor:pointer;transition:transform .12s,background .12s}
+.daily-strip:hover{transform:translate(-1px,-1px);background:rgba(255,217,61,.14)}
+.ds-ico{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;font-size:15px;background:#ffd93d;
+  border:2px solid #0a0d24;border-radius:8px;box-shadow:2px 2px 0 #0a0d24}
+.ds-main{flex:1;min-width:0}
+.ds-main b{display:block;font-size:11px;color:#ffe27a;letter-spacing:.5px;line-height:1.2}
+.ds-main small{display:block;margin-top:2px;font-size:9px;color:#c9d4f2;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-go{flex:0 0 auto;font-size:9.5px;font-weight:900;color:#0a0d24;background:#8df3ff;border:2px solid #0a0d24;
+  border-radius:6px;padding:3px 5px;box-shadow:2px 2px 0 #0a0d24;white-space:nowrap}
 .mapmod .mapgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
 .mapmod .mapcard{flex:none;max-width:none;padding:12px 12px 9px}
 .mapmod .mc-idx{font-size:13px;padding:1px 6px}
@@ -362,6 +372,10 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .mapmod .mc-foot{margin-top:8px}
 .mapmod .mapcard.wide{grid-column:1/-1}
 @media (max-width: 900px){
+  .ach-grid{grid-template-columns:1fr}
+  .ops-stats{grid-template-columns:repeat(3,1fr)}
+  .od-foot{flex-direction:column;align-items:stretch}
+  .od-foot .btn{width:100%}
   .brand{flex-wrap:wrap}
   .heromod{flex:1 1 100%;margin:10px 0 0;max-width:none;align-self:stretch}
   .dash{display:block}
@@ -389,6 +403,37 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 
 .panel{background:#121845;border:3px solid #0a0d24;border-radius:18px;padding:24px 26px;max-width:640px;width:100%;margin:0 auto;
   box-shadow:9px 9px 0 rgba(4,6,22,.55),0 0 0 1px rgba(140,160,255,.18)}
+.ops-daily{margin:2px 0 16px;padding:14px 15px 13px;background:linear-gradient(135deg,rgba(255,217,61,.10),rgba(141,243,255,.05));
+  border:2px solid rgba(255,217,61,.38);border-radius:14px;box-shadow:4px 4px 0 rgba(4,6,22,.4)}
+.od-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.od-tag{font-size:11px;font-weight:900;letter-spacing:.8px;color:#0a0d24;background:#ffd93d;border:2px solid #0a0d24;
+  border-radius:7px;padding:2px 7px;box-shadow:2px 2px 0 #0a0d24}
+.od-date{font-size:10px;color:#9fb0d4;letter-spacing:1px}
+.od-title{margin-top:10px;font-size:18px;font-weight:900;letter-spacing:1px;color:#fff3d0;text-shadow:0 2px 0 #0a0d24;display:flex;align-items:center;gap:8px}
+.od-mods{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.od-meta{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:10.5px;color:#b9c6ee}
+.od-meta b{color:#ffe27a}
+.od-foot{display:flex;align-items:center;gap:12px;margin-top:13px;padding-top:11px;border-top:1px dashed rgba(255,255,255,.12)}
+.od-state{flex:1;font-size:10px;line-height:1.5;color:#9fb0d4}
+.ops-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 18px}
+.ops-stats div{background:rgba(255,255,255,.045);border:1.5px solid rgba(141,243,255,.16);border-radius:9px;padding:7px 4px;text-align:center}
+.ops-stats b{display:block;font-size:16px;color:#ffe27a;line-height:1.25;font-weight:900}
+.ops-stats small{display:block;margin-top:2px;font-size:9px;color:#8fa8ab;letter-spacing:.6px}
+.ach-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 9px}
+.ach-head h3{font-size:13px;letter-spacing:1px;color:#8df3ff;margin:0}
+.ach-head span{font-size:10px;color:#8fa8ab}
+.ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ach-card{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1.5px solid rgba(255,255,255,.10);border-radius:10px;
+  background:rgba(255,255,255,.035);opacity:.52;min-height:54px}
+.ach-card.on{border-color:rgba(255,217,61,.55);background:rgba(255,217,61,.09);opacity:1;box-shadow:2px 2px 0 rgba(4,6,22,.4)}
+.ach-ico{flex:0 0 auto;width:31px;height:31px;display:grid;place-items:center;font-size:16px;background:#0f1638;
+  border:1.5px solid #0a0d24;border-radius:8px;box-shadow:2px 2px 0 #0a0d24}
+.ach-info{flex:1;min-width:0}
+.ach-info b{display:block;font-size:11.5px;line-height:1.25;color:#fff3d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ach-info small{display:block;margin-top:2px;font-size:8.8px;line-height:1.35;color:#8fa8ab}
+.ach-pts{flex:0 0 auto;font-size:8.5px;font-weight:900;color:#0a0d24;background:#ffd93d;border:1.5px solid #0a0d24;
+  border-radius:5px;padding:2px 4px;white-space:nowrap}
+.ach-card.on .ach-pts{background:#8df3ff}
 .panel h2{font-size:20px;letter-spacing:2px;margin-bottom:4px;color:#ffd93d;text-shadow:0 2px 0 #0a0d24}
 .panel .h2sub{font-size:11.5px;color:var(--dim);letter-spacing:.5px;margin-bottom:16px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
@@ -414,6 +459,22 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .res-cell .k{font-size:10.5px;color:var(--dim);letter-spacing:1px}
 .res-cell .v{font-size:19px;font-weight:700;margin-top:3px}
 .res-cell .v.gold{color:var(--gold)}
+.daily-res{margin:0 0 14px;padding:11px 13px;border:2px solid rgba(255,255,255,.14);border-radius:12px;
+  background:rgba(141,243,255,.06)}
+.daily-res.on{border-color:rgba(184,255,122,.55);background:rgba(184,255,122,.08)}
+.daily-res.off{border-color:rgba(255,154,143,.4);background:rgba(255,154,143,.06)}
+.dr-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:10px;color:#8fa8ab}
+.dr-top b{font-size:11.5px;color:#8df3ff;letter-spacing:.5px}
+.dr-main{margin-top:6px;font-size:13px;line-height:1.5;color:#e6ecff}
+.dr-main b{color:#ffe27a}
+.dr-sub{margin-top:5px;font-size:9.5px;color:#8fa8ab}
+.ach-pop{margin:0 0 14px;padding:10px 12px;border:2px solid rgba(255,217,61,.42);border-radius:12px;
+  background:rgba(255,217,61,.08);display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.ach-pop>b{font-size:10.5px;color:#ffe27a;letter-spacing:.5px;margin-right:2px}
+.ach-pop span{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#fff3d0;
+  background:rgba(10,13,36,.45);border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:3px 6px}
+.ach-pop i{font-style:normal}
+.ach-pop em{font-style:normal;font-weight:900;color:#0a0d24;background:#ffd93d;border-radius:4px;padding:0 3px}
 .lootline{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;max-height:132px;overflow:auto}
 .loot{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
 .loot.t3{border-color:rgba(255,215,106,.4);color:#ffe09a}
@@ -761,6 +822,9 @@ function defaultSave(){
     muted: false,
     runs: 0,
     rank: { rp: 0, peak: 0, wins: 0, losses: 0, matches: 0, streak: 0 },
+    daily: { date:'', mapIdx:-1, tries:0, cleared:false, best:0 },
+    stats: { boxes:0, escapes:0, caught:0, best:0, gadgets:0, daily:0, heroes:{} },
+    ach: {},
   };
 }
 function loadSave(){
@@ -775,6 +839,11 @@ function loadSave(){
       unlocked: Object.assign({}, d.unlocked, s.unlocked||{}),
       upg: Object.assign({}, d.upg, s.upg||{}),
       rank: Object.assign({}, d.rank, s.rank||{}),
+      daily: Object.assign({}, d.daily, s.daily||{}),
+      stats: Object.assign({}, d.stats, s.stats||{}, {
+        heroes: Object.assign({}, d.stats.heroes, (s.stats && s.stats.heroes) || {}),
+      }),
+      ach: Object.assign({}, s.ach||{}),
     });
     if (!s.total) merged.total = s.points || 0;
     return merged;
@@ -961,6 +1030,53 @@ const MAPS = [
   { id:'orbit', name:'轨道货站', tag:'绝密区', tagCls:'hard', diff:5, w:48, h:30, theme:'orbit', seed:7717, build:buildOrbit,
     desc:'传送带把货和人一起推走，炮塔与无人机交叉巡逻。轨道保险箱锁着星尘龟粮，得先找到权限卡。', glow:'#8fa6ff', tip:'🚚 传送带会推着你走，别被送进炮塔的视线。' },
 ];
+
+const DAILY_MODS = [
+  { id:'alert',  ico:'🚨', n:'高敏警报', d:'本局警觉增长 +30%' },
+  { id:'ammo',   ico:'🫧', n:'弹药减半', d:'本局泡泡枪弹药减半' },
+  { id:'extract', ico:'⏳', n:'撤离缓慢', d:'撤离读条时间 +50%' },
+  { id:'start',  ico:'👁️', n:'已被盯上', d:'开局警觉直接到 30' },
+];
+function dayNumber(){
+  const d = new Date();
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+}
+function dayKey(){
+  const d = new Date();
+  const p = n => (n < 10 ? '0' : '') + n;
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+function dailyConfig(forceMapIdx){
+  const dn = dayNumber();
+  let mapIdx = (typeof forceMapIdx === 'number' && forceMapIdx >= 0 && MAPS[forceMapIdx]) ? forceMapIdx : -1;
+  if (mapIdx < 0){
+    const unlocked = MAPS.map((m,i)=> save.unlocked[m.id] ? i : -1).filter(i=> i >= 0);
+    const pool = unlocked.length ? unlocked : [0];
+    mapIdx = pool[dn % pool.length];
+  }
+  const map = MAPS[mapIdx];
+  const rnd = mulberry32(dn * 3571 + mapIdx * 1319);
+  const pool = DAILY_MODS.slice();
+  const mods = [];
+  while (mods.length < 2 && pool.length){
+    const i = Math.floor(rnd() * pool.length);
+    mods.push(pool.splice(i, 1)[0]);
+  }
+  return {
+    date: dayKey(), dn, mapIdx, mods,
+    seed: map.seed + dn * 7919 + mapIdx * 131,
+    goal: 60 + map.diff * 20,
+    reward: 70 + map.diff * 10,
+  };
+}
+function ensureDaily(){
+  const base = dailyConfig();
+  if (!save.daily || save.daily.date !== base.date){
+    save.daily = { date: base.date, mapIdx: base.mapIdx, tries:0, cleared:false, best:0 };
+  }
+  if (!(save.daily.mapIdx >= 0)) save.daily.mapIdx = base.mapIdx;
+  return dailyConfig(save.daily.mapIdx);
+}
 
 function baseMap(def){
   const m = {
@@ -1627,7 +1743,8 @@ function hasLOS(x1,y1,x2,y2){
 }
 
 /* ===================== 一局开始 ===================== */
-function startRun(idx){
+function startRun(idx, opts){
+  opts = opts || {};
   if (!save.hero || !heroById(save.hero)){
     showMenu();
     toast('先选择英雄，再选择地图', 'gold');
@@ -1640,7 +1757,10 @@ function startRun(idx){
   upd.classList.remove('on','out');
   if (loginEl) loginEl.classList.remove('on');
   mapIdx = idx;
-  M = MAPS[idx].build(MAPS[idx]);
+  const daily = opts.daily ? ensureDaily() : null;
+  const mapDef = Object.assign({}, MAPS[idx]);
+  if (daily) mapDef.seed = daily.seed;
+  M = mapDef.build(mapDef);
   M.empT = 0; M.hasCard = false;
   bubbles = [];
 
@@ -1664,6 +1784,22 @@ function startRun(idx){
   run.lossRatio = Math.min(0.92, (SHELL_KEEP[save.upg.shell] || 0.5) + (run.mods.keep || 0));
   run.alertMul = NOISE_MUL[save.upg.noise] || 1;
   run.scent = (save.upg.scent || 0) > 0;
+  run.mode = daily ? 'daily' : 'normal';
+  run.daily = daily;
+  if (daily){
+    save.daily.tries = (save.daily.tries || 0) + 1;
+    const has = id => daily.mods.some(m => m.id === id);
+    if (has('alert')) run.alertMul *= 1.3;
+    if (has('extract')) run.extractTime *= 1.5;
+    if (has('ammo')){
+      player.ammoMax = Math.max(2, Math.round(player.ammoMax / 2));
+      player.ammo = Math.min(player.ammoMax, Math.max(1, Math.round(player.ammo / 2)));
+    }
+    if (has('start')){
+      run.alert = 30;
+      run.peak = 30;
+    }
+  }
   save.runs = (save.runs||0) + 1;
 
   state = 'play';
@@ -1673,6 +1809,7 @@ function startRun(idx){
   elToast.innerHTML = '';
 
   toast('🎯 任务：偷龟粮，不伤龟。开箱摸食，见好就收。', 'gold');
+  if (daily) toast('📅 今日挑战 · ' + MAPS[idx].name + ' · 目标 ' + daily.goal + ' 分 · ' + daily.mods.map(m=>m.n).join(' / '), 'gold');
   if (hero){
     toast('🐢 英雄：' + hero.name + ' · ' + hero.short, 'gold');
     const hh = document.getElementById('hHero');
@@ -2300,12 +2437,40 @@ function endRun(kind){
   const mapId = MAPS[run.mapIdx].id;
   save.best[mapId] = Math.max(save.best[mapId]||0, keptVal);
 
+  const isDaily = run.mode === 'daily';
   let unlockedNew = null;
-  if (kind === 'extract' && keptVal > 0 && run.mapIdx < MAPS.length-1){
+  let dailyPass = false, dailyBonus = 0;
+  if (isDaily){
+    const goal = run.daily ? run.daily.goal : 60;
+    dailyPass = kind === 'extract' && keptVal > 0 && keptVal >= goal;
+    if (run.daily){
+      save.daily.best = Math.max(save.daily.best || 0, keptVal);
+      if (dailyPass && !save.daily.cleared){
+        save.daily.cleared = true;
+        dailyBonus = run.daily.reward;
+        save.points = (save.points||0) + dailyBonus;
+        save.total = (save.total||0) + dailyBonus;
+        save.stats.daily = (save.stats.daily||0) + 1;
+      }
+    }
+  } else if (kind === 'extract' && keptVal > 0 && run.mapIdx < MAPS.length-1){
     const nxt = MAPS[run.mapIdx+1].id;
     if (!save.unlocked[nxt]){ save.unlocked[nxt] = true; unlockedNew = MAPS[run.mapIdx+1].name; }
   }
-  const rk = applyRank(kind, keptVal, run.boxes, MAPS[run.mapIdx].diff);
+
+  // 生涯统计（每日挑战也算，但不影响 RP / 胜率）
+  save.stats.boxes = (save.stats.boxes||0) + (run.boxes||0);
+  save.stats.gadgets = (save.stats.gadgets||0) + (run.gadgetsUsed||0);
+  save.stats.best = Math.max(save.stats.best||0, keptVal);
+  if (kind === 'extract' && keptVal > 0) save.stats.escapes = (save.stats.escapes||0) + 1;
+  else if (kind === 'caught') save.stats.caught = (save.stats.caught||0) + 1;
+  if (run.hero) save.stats.heroes[run.hero.id] = (save.stats.heroes[run.hero.id]||0) + 1;
+
+  const rk = isDaily ? null : applyRank(kind, keptVal, run.boxes, MAPS[run.mapIdx].diff);
+  const newAch = checkAchievements();
+  run.dailyPass = dailyPass;
+  run.dailyBonus = dailyBonus;
+  run.newAch = newAch;
   persist();
   hud.classList.remove('on');
   touchUI.classList.remove('on');
@@ -2318,6 +2483,7 @@ function togglePause(){
     screen.innerHTML = '<div class="panel">' +
       '<h2>已暂停</h2><div class="h2sub">偷吃乌龟 2026 · 潜入 · 撬箱 · 摸粮 · 开溜</div>' +
       '<div class="row"><div class="l">携赃<small>本局已摸到的价值</small></div><div class="r">' + carryValue() + ' 分</div></div>' +
+      (run.mode === 'daily' ? '<div class="row"><div class="l">今日挑战<small>' + (run.daily ? run.daily.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.daily ? run.daily.goal : 0) + ' 分</div></div>' : '') +
       '<div class="row"><div class="l">开箱<small>本局已开</small></div><div class="r">' + run.boxes + '</div></div>' +
       '<div class="row"><div class="l">警觉<small>满格就会被遣返</small></div><div class="r">' + Math.round(run.alert) + ' / 100</div></div>' +
       '<div class="acts" style="margin-top:18px"><button class="btn prim" id="bResume">继续偷吃</button>' +
@@ -3661,6 +3827,51 @@ const UPG = {
   noise: { n:'软脚垫', sub:'开箱警觉降低 10% / 20% / 30%', max:3, cost:[400,800,1200] },
 };
 
+const ACHIEVEMENTS = [
+  { id:'first_run',   ico:'🐣', n:'初次下潜',   d:'完成第一局（撤离或被遣返都算）', pts:20,
+    test:()=> (save.runs||0) >= 1 },
+  { id:'first_extract', ico:'🏁', n:'全身而退', d:'第一次带着货撤离', pts:30,
+    test:()=> (save.stats.escapes||0) >= 1 },
+  { id:'haul_200',    ico:'💰', n:'小有积蓄',   d:'单局带出价值达到 200', pts:40,
+    test:()=> (save.stats.best||0) >= 200 },
+  { id:'haul_500',    ico:'🏆', n:'江洋大盗',   d:'单局带出价值达到 500', pts:80,
+    test:()=> (save.stats.best||0) >= 500 },
+  { id:'boxes_50',    ico:'📦', n:'撬箱熟练工', d:'累计撬开 50 个箱子', pts:40,
+    test:()=> (save.stats.boxes||0) >= 50 },
+  { id:'album_8',     ico:'🍱', n:'美食家',     d:'食物图鉴收集 8 种', pts:40,
+    test:()=> Object.keys(FOODS).filter(k=> (save.album[k]||0) > 0).length >= 8 },
+  { id:'album_all',   ico:'📚', n:'全图鉴',     d:'食物图鉴收集全部种类', pts:100,
+    test:()=> Object.keys(FOODS).filter(k=> (save.album[k]||0) > 0).length >= Object.keys(FOODS).length },
+  { id:'rank_gold',   ico:'🥇', n:'黄金龟',     d:'段位达到黄金', pts:60,
+    test:()=> (save.rank.peak||0) >= 360 },
+  { id:'rank_diamond',ico:'💎', n:'钻石龟',     d:'段位达到钻石', pts:100,
+    test:()=> (save.rank.peak||0) >= 720 },
+  { id:'all_heroes',  ico:'🐢', n:'三龟同堂',   d:'三位英雄都完成过一局', pts:60,
+    test:()=> HEROES.every(h=> (save.stats.heroes[h.id]||0) > 0) },
+  { id:'shell_max',   ico:'🛡️', n:'铁壳',       d:'龟壳加固升到满级', pts:80,
+    test:()=> (save.upg.shell||0) >= UPG.shell.max },
+  { id:'daily_5',     ico:'📅', n:'每日打卡',   d:'累计完成 5 次今日挑战', pts:60,
+    test:()=> (save.stats.daily||0) >= 5 },
+];
+
+function checkAchievements(){
+  if (!save.ach) save.ach = {};
+  const list = [];
+  for (const a of ACHIEVEMENTS){
+    if (save.ach[a.id]) continue;
+    let ok = false;
+    try { ok = !!a.test(); } catch(e) { ok = false; }
+    if (ok){
+      save.ach[a.id] = Date.now();
+      save.points = (save.points||0) + a.pts;
+      save.total = (save.total||0) + a.pts;
+      list.push(a);
+    }
+  }
+  if (list.length) persist();
+  return list;
+}
+
 function fmtTime(s){
   const m = Math.floor(s/60), ss = Math.floor(s%60);
   return m + ':' + (ss<10?'0':'') + ss;
@@ -3967,6 +4178,8 @@ function menuHTML(){
   }).join('');
 
   const rk = rankInfo(save.rank ? save.rank.rp : 0);
+  const daily = ensureDaily();
+  const dmap = MAPS[daily.mapIdx];
   const st = save.rank || { rp:0, peak:0, wins:0, losses:0, matches:0 };
   const played = st.matches || ((st.wins || 0) + (st.losses || 0));
   const wrDen = (st.wins || 0) + (st.losses || 0);
@@ -4025,6 +4238,11 @@ function menuHTML(){
             '<span class="chip sm">站定撤离点全额带走</span>' +
             '<span class="chip sm">空手撤离不加分</span>' +
           '</div>' +
+          '<div class="daily-strip" data-act="ops">' +
+            '<div class="ds-ico">📅</div>' +
+            '<div class="ds-main"><b>今日挑战</b><small>' + dmap.name + ' · ' + daily.mods.map(m=>m.n).join(' · ') + '</small></div>' +
+            '<span class="ds-go">' + (save.daily.cleared ? '✔ 已通关' : '去挑战 →') + '</span>' +
+          '</div>' +
         '</section>' +
       '</aside>' +
       '<section class="module mapmod">' +
@@ -4037,6 +4255,7 @@ function menuHTML(){
       '<button class="btn" data-act="album">食物图鉴</button>' +
       '<button class="btn" data-act="upg">龟壳强化</button>' +
       '<button class="btn" data-act="skin">皮肤</button>' +
+      '<button class="btn" data-act="ops">行动档案</button>' +
       '<button class="btn ghost" data-act="mute">' + (save.muted ? '🔇 已静音' : '🔊 声音') + '</button>' +
       '<button class="acct-chip" data-act="account">' +
         '<span class="ac-av">' + (sessionMode === 'account' ? '👤' : '🐢') + '</span>' +
@@ -4119,6 +4338,7 @@ function openPanel(kind, note){
       '<div class="row"><div class="l">④ 用道具<small>降噪、幸运草、隐身、逃逸、破壳锤、烟雾、EMP、诱饵、防滑钉鞋、侦察蜂，随身最多 3 件</small></div><div class="r">1 / 2 / 3</div></div>' +
       '<div class="row"><div class="l">⑤ 撤离<small>站定撤离点 1.8 秒带走全部；只有带出货的撤离才加 RP 并解锁下一张，空手撤离不计分</small></div><div class="r">见好就收</div></div>' +
       '<div class="row"><div class="l">⑥ 特殊地形<small>极寒区的冰面会打滑、通风管能穿墙传送；轨道货站的传送带会推着人走；巡逻犬会循味道追人</small></div><div class="r">看脚下</div></div>' +
+      '<div class="row"><div class="l">⑦ 今日挑战<small>每天一张固定种子地图 + 两条规则变体；达标领首通积分，不影响 RP 与胜率</small></div><div class="r">行动档案</div></div>' +
       '<div class="hintline" style="margin-top:14px">声音也会暴露：开枪、开惊吓箱、踩到纸巾和积水都会引来巡逻。身上货越贵，警觉涨得越快。</div>' +
       backBtn();
   } else if (kind === 'album'){
@@ -4156,6 +4376,45 @@ function openPanel(kind, note){
           (owned ? s.n : s.n + ' · ' + s.need + ' 分解锁') + (cur ? ' ✔' : '') + '</div>';
       }).join('') + '</div>' +
       '<div class="hintline" style="margin-top:14px">战术龟戴头盔，雷达龟带雷达圈，机密龟有蓝光轮廓。</div>' + backBtn();
+  } else if (kind === 'ops'){
+    const daily = ensureDaily();
+    const dm = MAPS[daily.mapIdx];
+    const stt = save.stats || { boxes:0, escapes:0, caught:0, best:0, gadgets:0, daily:0, heroes:{} };
+    const albumGot = Object.keys(FOODS).filter(k => (save.album[k]||0) > 0).length;
+    const achGot = ACHIEVEMENTS.filter(a => save.ach && save.ach[a.id]).length;
+    const noHero = !heroById(save.hero);
+    body = '<h2>行动档案</h2><div class="h2sub">每日挑战 · 生涯记录 · 成就徽章</div>' + noteHTML +
+      '<div class="ops-daily">' +
+        '<div class="od-head"><span class="od-tag">📅 今日挑战</span><span class="od-date">' + daily.date + '</span></div>' +
+        '<div class="od-title">' + dm.name + ' <span class="pill">难度 ' + dm.diff + '</span></div>' +
+        '<div class="od-mods">' + daily.mods.map(m => '<span class="chip sm" title="' + m.d + '">' + m.ico + ' ' + m.n + '</span>').join('') + '</div>' +
+        '<div class="od-meta"><span>目标：带出 <b>' + daily.goal + '</b> 分</span><span>首通奖励：<b>+' + daily.reward + ' 积分</b></span>' +
+          '<span>今日最佳：<b>' + (save.daily.best||0) + '</b></span><span>尝试：<b>' + (save.daily.tries||0) + '</b> 次</span></div>' +
+        '<div class="od-foot"><div class="od-state">' +
+          (save.daily.cleared ? '✔ 今日已通关，可重复挑战，但不再重复领取首通奖励。' : '每天一张固定种子 + 两条规则变体，通关领取首通奖励。') +
+          '</div><button class="btn prim" data-act="dailyStart"' + (noHero ? ' style="opacity:.55"' : '') + '>' +
+          (save.daily.cleared ? '再挑战' : '开始挑战') + '</button></div>' +
+        (noHero ? '<div class="hintline" style="margin-top:8px">先在大厅选择英雄，才能开始挑战。</div>' : '') +
+      '</div>' +
+      '<div class="ops-stats">' +
+        '<div><b>' + (stt.boxes||0) + '</b><small>累计开箱</small></div>' +
+        '<div><b>' + (stt.escapes||0) + '</b><small>有效撤离</small></div>' +
+        '<div><b>' + (stt.caught||0) + '</b><small>被遣返</small></div>' +
+        '<div><b>' + (stt.best||0) + '</b><small>最佳单局</small></div>' +
+        '<div><b>' + (stt.daily||0) + '</b><small>每日通关</small></div>' +
+        '<div><b>' + albumGot + '</b><small>图鉴种类</small></div>' +
+      '</div>' +
+      '<div class="ach-head"><h3>成就徽章</h3><span>' + achGot + ' / ' + ACHIEVEMENTS.length + ' 已解锁</span></div>' +
+      '<div class="ach-grid">' + ACHIEVEMENTS.map(a => {
+        const on = !!(save.ach && save.ach[a.id]);
+        return '<div class="ach-card' + (on ? ' on' : '') + '">' +
+          '<div class="ach-ico">' + a.ico + '</div>' +
+          '<div class="ach-info"><b>' + a.n + '</b><small>' + a.d + '</small></div>' +
+          '<span class="ach-pts">' + (on ? '✔ 已解锁' : '+' + a.pts + ' 分') + '</span>' +
+        '</div>';
+      }).join('') + '</div>' +
+      '<div class="hintline" style="margin-top:12px">成就在每局结算与龟壳升级时自动检查；每日挑战照常计入生涯统计，但不影响 RP 与胜率。</div>' +
+      backBtn();
   }
 
   screen.innerHTML = '<div class="panel">' + body + '</div>';
@@ -4166,6 +4425,10 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
   const m = MAPS[run.mapIdx];
   const ok = kind === 'extract';
   const empty = ok && keptVal <= 0;
+  const daily = run.mode === 'daily';
+  const dailyPass = !!run.dailyPass;
+  const dailyGoal = run.daily ? run.daily.goal : 0;
+  const dailyReward = run.daily ? run.daily.reward : 0;
   const rkA = rk ? rankInfo(rk.after) : null;
   const rkB = rk ? rankInfo(rk.before) : null;
   const rankRow = rk ? ('<div class="rankbox">' +
@@ -4181,21 +4444,37 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
     dropped.map(f => '<span class="loot t' + lootTier(f.key) + ' dropped">' + f.n + ' +' + f.s + '</span>').join('');
 
   overlay.classList.remove('menu-mode');
+  const resTitle = daily
+    ? (dailyPass ? '今日挑战完成' : (ok ? '未达标撤离' : '挑战失败'))
+    : (empty ? '空手而归' : ok ? '带赃撤离' : '被逮住了');
+  const resCls = daily ? (dailyPass ? 'ok' : (ok ? 'empty' : 'bad')) : (empty ? 'empty' : ok ? 'ok' : 'bad');
+  const resBadge = daily ? (dailyPass ? '🏅' : '📅') : (empty ? '🐢' : ok ? '🏁' : '🚨');
+  const dailyRes = daily ? ('<div class="daily-res ' + (dailyPass ? 'on' : 'off') + '">' +
+      '<div class="dr-top"><b>📅 今日挑战</b><span>' + dailyGoal + ' 分目标 · 首通 +' + dailyReward + ' 积分</span></div>' +
+      '<div class="dr-main">' + (dailyPass
+        ? (run.dailyBonus > 0 ? '✔ 达标！首通奖励 <b>+' + run.dailyBonus + ' 积分</b> 已入账。' : '✔ 已达标。今日首通奖励此前已领取。')
+        : (ok ? '本次带出 ' + keptVal + ' 分，未达到 ' + dailyGoal + ' 分目标。' : '被遣返，今日挑战未完成。')) +
+      '</div>' +
+      '<div class="dr-sub">今日最佳 ' + (save.daily.best||0) + ' 分 · 已尝试 ' + (save.daily.tries||0) + ' 次' +
+        (save.daily.cleared ? ' · 今日已通关' : '') + '</div></div>') : '';
+  const achRes = (run.newAch && run.newAch.length) ? ('<div class="ach-pop"><b>🏆 新成就解锁</b>' +
+      run.newAch.map(a => '<span><i>' + a.ico + '</i>' + a.n + '<em>+' + a.pts + '</em></span>').join('') + '</div>') : '';
   screen.innerHTML = '<div class="panel">' +
-    '<div class="res-head"><div class="res-badge">' + (empty ? '🐢' : ok ? '🏁' : '🚨') + '</div>' +
-    '<div><div class="res-title ' + (empty ? 'empty' : ok ? 'ok' : 'bad') + '">' + (empty ? '空手而归' : ok ? '带赃撤离' : '被逮住了') + '</div>' +
+    '<div class="res-head"><div class="res-badge">' + resBadge + '</div>' +
+    '<div><div class="res-title ' + resCls + '">' + resTitle + '</div>' +
     '<div class="res-sub">' + m.name + ' · ' + (run.hero ? run.hero.name + ' · ' : '') + '用时 ' + fmtTime(run.t) + '</div></div></div>' +
     '<div class="res-grid">' +
       '<div class="res-cell"><div class="k">带出积分</div><div class="v gold">+' + keptVal + '</div></div>' +
       '<div class="res-cell"><div class="k">本局总摸到</div><div class="v">' + total + '</div></div>' +
       '<div class="res-cell"><div class="k">开箱数</div><div class="v">' + run.boxes + '</div></div>' +
       '<div class="res-cell"><div class="k">峰值警觉</div><div class="v">' + Math.round(run.peak) + '</div></div>' +
-    '</div>' + rankRow +
+    '</div>' + rankRow + dailyRes + achRes +
     (rk && !rk.zero && rkA && rkB && rkA.name !== rkB.name
       ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:' + (rk.delta >= 0 ? '#ffd76a' : '#ff9a8f') + '">' +
         (rk.delta >= 0 ? '🎉 晋级：' : '⚠️ 掉段：') + rkB.name + ' → ' + rkA.name + '</div>' : '') +
     (loot ? '<div class="lootline">' + loot + '</div>' : '<div class="hintline">这局什么都没摸到。</div>') +
-    (empty ? '<div class="hintline">空手撤离：不计段位分，也不解锁下一张地图；带出有价值的货再走才算有效撤离。</div>' : '') +
+    (empty && !daily ? '<div class="hintline">空手撤离：不计段位分，也不解锁下一张地图；带出有价值的货再走才算有效撤离。</div>' : '') +
+    (daily && !dailyPass && ok ? '<div class="hintline">今日挑战不结算 RP；达到目标分数才可领取首通奖励。</div>' : '') +
     (ok ? '' : '<div class="hintline">被发现后只保住 ' + Math.round(run.lossRatio*100) + '% 的货（龟壳加固可提升保留比例）' +
       (dropped.length ? '，丢掉了 ' + dropped.length + ' 件' : '') + '。</div>') +
     (unlockedNew ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:#ffd76a">🎉 解锁新地图：' + unlockedNew + '</div>' : '') +
@@ -4204,7 +4483,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       (ok ? '' : ' · 下一次试试看在拿到稀有货之后立刻撤离') +
     '</div>' +
     '<div class="acts">' +
-      '<button class="btn prim" data-act="again">再来一局</button>' +
+      '<button class="btn prim" data-act="again">' + (daily ? '再挑战' : '再来一局') + '</button>' +
       '<button class="btn" data-act="back">返回大厅</button>' +
       '<button class="btn ghost" data-act="album2">看看图鉴</button>' +
     '</div>' +
@@ -4240,7 +4519,9 @@ screen.addEventListener('click', e => {
     save.points -= cost;
     save.upg[k] = lv + 1;
     persist();
-    openPanel('upg', '✅ ' + u.n + ' 升级到 Lv ' + (lv+1));
+    const newAch = checkAchievements();
+    openPanel('upg', '✅ ' + u.n + ' 升级到 Lv ' + (lv+1) +
+      (newAch.length ? ' · 🏆 ' + newAch.map(a=>a.n).join('、') : ''));
     return;
   }
   if (el.dataset.skin){
@@ -4255,6 +4536,8 @@ screen.addEventListener('click', e => {
   if (act === 'info') openPanel('info');
   else if (act === 'album') openPanel('album');
   else if (act === 'album2') openPanel('album');
+  else if (act === 'ops') openPanel('ops');
+  else if (act === 'dailyStart'){ const cfg = ensureDaily(); startRun(cfg.mapIdx, { daily:true }); }
   else if (act === 'upg') openPanel('upg');
   else if (act === 'skin') openPanel('skin');
   else if (act === 'account') openPanel('account');
@@ -4263,7 +4546,7 @@ screen.addEventListener('click', e => {
   else if (act === 'toLogin'){ showLogin(); }
   else if (act === 'bindAcc'){ showLogin('bind'); }
   else if (act === 'back') showMenu();
-  else if (act === 'again') startRun(run.mapIdx);
+  else if (act === 'again') startRun(run.mapIdx, run.mode === 'daily' ? { daily:true } : null);
   else if (act === 'mute'){
     save.muted = !save.muted;
     persist();
