@@ -480,6 +480,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .set-range{display:flex;align-items:center;gap:7px;min-width:150px}
 .set-range input{width:110px;accent-color:#8df3ff}
 #volVal{font-size:10px;color:#ffd93d;min-width:30px;text-align:right}
+.perf-low .card-mini,.perf-low .alertbox,.perf-low .mini-wrap{backdrop-filter:none}
 .ops-tabs{display:flex;gap:7px;margin:4px 0 14px;flex-wrap:wrap}
 .ops-tab{font-family:inherit;font-size:11px;font-weight:800;color:#aebbe0;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:9px;padding:7px 12px;cursor:pointer}
 .ops-tab.on{color:#0a0d24;background:#ffd93d;border-color:#0a0d24;box-shadow:3px 3px 0 #0a0d24}
@@ -911,6 +912,7 @@ const DEFAULT_SETTINGS = {
   minimap: true,
   menuFx: true,
   deco: true,
+  detail: true,
   shake: true,
   volume: 0.72,
   vibrate: true,
@@ -1311,6 +1313,7 @@ function updateRunEvents(dt){
 function baseMap(def){
   const m = {
     id: def.id, w: def.w, h: def.h,
+    seed: def.seed, glow: def.glow || '#8df3ff',
     tiles: new Uint8Array(def.w * def.h),
     theme: THEMES[def.theme],
     deco: [], boxes: [], units: [], eyes: [], lasers: [], items: [],
@@ -3100,13 +3103,13 @@ function curSkin(){
 
 /* ===================== 尺寸 / 相机 ===================== */
 const PERF_PRESETS = {
-  ultra:    { fps:24, dprCap:1,   res:.60, particles:0,  shadows:false, minimap:false, menuFx:false, deco:false },
-  low:      { fps:30, dprCap:1,   res:.75, particles:.35, shadows:false, minimap:false, menuFx:false, deco:false },
-  balanced: { fps:60, dprCap:1.5, res:.9,  particles:.8, shadows:true,  minimap:true,  menuFx:true,  deco:true },
-  high:     { fps:60, dprCap:2,   res:1,   particles:1,  shadows:true,  minimap:true,  menuFx:true,  deco:true },
-  crystal:  { fps:120, dprCap:2.5, res:1,   particles:1,  shadows:true,  minimap:true,  menuFx:true,  deco:true },
+  ultra:    { fps:24, dprCap:1,   res:.60, particles:0,  shadows:false, minimap:false, menuFx:false, deco:false, detail:false, hudEvery:3 },
+  low:      { fps:30, dprCap:1,   res:.75, particles:.35, shadows:false, minimap:false, menuFx:false, deco:false, detail:false, hudEvery:2 },
+  balanced: { fps:60, dprCap:1.5, res:.9,  particles:.8, shadows:true,  minimap:true,  menuFx:true,  deco:true, detail:false, hudEvery:1 },
+  high:     { fps:60, dprCap:2,   res:1,   particles:1,  shadows:true,  minimap:true,  menuFx:true,  deco:true, detail:true,  hudEvery:1 },
+  crystal:  { fps:120, dprCap:2.5, res:1,   particles:1,  shadows:true,  minimap:true,  menuFx:true,  deco:true, detail:true,  hudEvery:1 },
 };
-const PERF = { fps:60, dprCap:2, res:1, particles:1, shadows:true, minimap:true, menuFx:true, deco:true, activePreset:'high', autoPreset:'' };
+const PERF = { fps:60, dprCap:2, res:1, particles:1, shadows:true, minimap:true, menuFx:true, deco:true, detail:true, hudEvery:1, activePreset:'high', autoPreset:'' };
 function detectPerfPreset(){
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 4;
@@ -3130,11 +3133,12 @@ function applySettings(){
   if (active !== 'custom'){
     const p = PERF_PRESETS[active] || PERF_PRESETS.high;
     st.fps = p.fps; st.resolution = p.res; st.particles = p.particles > 0;
-    st.shadows = p.shadows; st.minimap = p.minimap; st.menuFx = p.menuFx; st.deco = p.deco;
+    st.shadows = p.shadows; st.minimap = p.minimap; st.menuFx = p.menuFx; st.deco = p.deco; st.detail = p.detail;
+    PERF.hudEvery = p.hudEvery || 1;
     PERF.activePreset = active;
     PERF.fps = p.fps; PERF.res = p.res; PERF.dprCap = p.dprCap;
     PERF.particles = p.particles; PERF.shadows = p.shadows; PERF.minimap = p.minimap;
-    PERF.menuFx = p.menuFx; PERF.deco = p.deco;
+    PERF.menuFx = p.menuFx; PERF.deco = p.deco; PERF.detail = p.detail !== false;
   } else {
     PERF.activePreset = 'custom';
     PERF.fps = [24,30,60,120].includes(+st.fps) ? +st.fps : 60;
@@ -3145,9 +3149,12 @@ function applySettings(){
     PERF.minimap = st.minimap !== false;
     PERF.menuFx = st.menuFx !== false;
     PERF.deco = st.deco !== false;
+    PERF.detail = st.detail !== false;
+    PERF.hudEvery = PERF.fps <= 30 ? 2 : 1;
   }
   const mw = document.querySelector('.mini-wrap');
   if (mw) mw.style.display = PERF.minimap ? '' : 'none';
+  document.body.classList.toggle('perf-low', PERF.fps <= 30 || ['ultra','low'].includes(PERF.activePreset));
   resize();
 }
 let DPR = 1;
@@ -3353,6 +3360,273 @@ function drawFloor(){
   ctx.globalAlpha = 1;
 }
 
+
+/* ===================== 高清地图细节 ===================== */
+let detailLayer = null, detailLayerKey = '';
+function paintFloorDetail(c, tx, ty, t, x, y, s, g, mapId, th, accent){
+  if ([1,2,3,6,7,8,9].includes(t)) return;
+  const h = hash2(tx + 5, ty + 9), h2 = hash2(tx + 31, ty + 17);
+
+  // 通用：地板拼缝
+  if (h > .48){
+    c.strokeStyle = 'rgba(255,255,255,.10)';
+    c.lineWidth = 1*g;
+    c.beginPath();
+    c.moveTo(x + 2*g, y + s*(.32 + h*.18));
+    c.lineTo(x + s - 2*g, y + s*(.32 + h*.18));
+    c.stroke();
+  }
+
+  // 通用：划痕与碎屑
+  if (h2 > .70){
+    c.strokeStyle = 'rgba(0,0,0,.13)';
+    c.lineWidth = 1.2*g;
+    const sx = x + s*(.18 + h*.5), sy = y + s*(.28 + h2*.3);
+    c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + s*.24, sy + s*.10); c.stroke();
+  }
+  if (h < .09){
+    c.fillStyle = 'rgba(255,245,205,.32)';
+    c.fillRect(x + s*(.17 + h2*.5), y + s*(.22 + h*.5), 2.2*g, 1.8*g);
+    c.fillRect(x + s*(.34 + h2*.45), y + s*(.38 + h*.4), 1.6*g, 1.5*g);
+  }
+
+  // 高清档：地面贴纸、箭头、纸屑与检修标线
+  if (h > .87){
+    c.globalAlpha = .38;
+    c.strokeStyle = (mapId === 'vault' || mapId === 'market') ? 'rgba(38,58,78,.42)' : accent;
+    c.lineWidth = 2.2*g;
+    if (mapId === 'home'){
+      // 木地板拼花，不用科幻箭头
+      c.beginPath(); c.arc(x + s*.5, y + s*.5, s*.20, 0, Math.PI*2); c.stroke();
+    } else {
+      for (let i=0;i<2;i++){
+        c.beginPath();
+        c.moveTo(x + s*(.22 + i*.12), y + s*.58);
+        c.lineTo(x + s*(.42 + i*.12), y + s*.38);
+        c.lineTo(x + s*(.42 + i*.12), y + s*.62);
+        c.stroke();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  if (h2 < .025){
+    c.fillStyle = 'rgba(255,250,235,.55)';
+    c.fillRect(x + s*.22, y + s*.26, s*.26, s*.18);
+    c.fillStyle = 'rgba(0,0,0,.14)';
+    c.fillRect(x + s*.22, y + s*.42, s*.26, 1.5*g);
+  }
+  if (h > .92 && mapId !== 'home'){
+    // 小检修标记
+    c.strokeStyle = 'rgba(255,255,255,.24)';
+    c.lineWidth = 1*g;
+    c.beginPath(); c.moveTo(x + s*.16, y + s*.78); c.lineTo(x + s*.34, y + s*.78); c.stroke();
+    c.beginPath(); c.moveTo(x + s*.25, y + s*.70); c.lineTo(x + s*.25, y + s*.86); c.stroke();
+  }
+
+  if (mapId === 'home'){
+    // 木地板纹理
+    if (h > .28){
+      c.strokeStyle = 'rgba(0,0,0,.075)';
+      c.lineWidth = 1.2*g;
+      for (let i=0;i<2;i++){
+        const yy = y + s*(.22 + i*.24 + h*.08);
+        c.beginPath();
+        c.moveTo(x + 3*g, yy);
+        c.quadraticCurveTo(x + s*.5, yy + (h2-.5)*5*g, x + s - 3*g, yy + 1*g);
+        c.stroke();
+      }
+    }
+  } else if (mapId === 'zone'){
+    // 油渍、沙尘、危险条纹
+    if (h2 < .16){
+      c.fillStyle = 'rgba(20,25,34,.16)';
+      c.beginPath();
+      c.ellipse(x+s*.5, y+s*.6, s*.26, s*.12, h*.6, 0, Math.PI*2);
+      c.fill();
+    }
+    if (h > .62 && isWallT(tx, ty-1)){
+      c.globalAlpha = .32;
+      for (let i=0;i<4;i++){
+        c.fillStyle = i%2 ? '#d4ab4e' : '#202735';
+        c.fillRect(x + s*(.12 + i*.17), y + 4*g, s*.12, 4*g);
+      }
+      c.globalAlpha = 1;
+    }
+  } else if (mapId === 'vault'){
+    // 电路线与检修标记
+    if (h > .42){
+      c.strokeStyle = 'rgba(141,243,255,.28)';
+      c.lineWidth = 1.1*g;
+      const bx = x + s*.68, by = y + s*.2;
+      c.beginPath(); c.moveTo(bx, by); c.lineTo(bx, by + s*.25); c.lineTo(bx - s*.28, by + s*.25); c.stroke();
+      c.fillStyle = 'rgba(141,243,255,.42)';
+      c.beginPath(); c.arc(bx, by, 1.8*g, 0, Math.PI*2); c.fill();
+    }
+  } else if (mapId === 'market'){
+    // 冰霜裂纹与脚印
+    if (h2 > .52){
+      c.strokeStyle = 'rgba(255,255,255,.27)';
+      c.lineWidth = 1*g;
+      c.beginPath();
+      c.moveTo(x + s*.28, y + s*.18);
+      c.lineTo(x + s*.42, y + s*.38);
+      c.lineTo(x + s*.35, y + s*.58);
+      c.stroke();
+    }
+    if (h < .2){
+      c.fillStyle = 'rgba(190,230,245,.20)';
+      c.fillRect(x + s*.12, y + s*.72, s*.25, s*.06);
+    }
+  } else if (mapId === 'orbit'){
+    // 金属板缝与铆钉
+    if (h > .35){
+      c.strokeStyle = 'rgba(255,255,255,.17)';
+      c.lineWidth = 1*g;
+      c.strokeRect(x + s*.12, y + s*.12, s*.76, s*.76);
+      c.fillStyle = 'rgba(141,243,255,.32)';
+      for (let i=0;i<2;i++){
+        c.beginPath();
+        c.arc(x + s*(.18 + i*.64), y + s*.18, 1.4*g, 0, Math.PI*2);
+        c.fill();
+      }
+    }
+  } else if (mapId === 'power'){
+    // 电缆与警示斜线
+    if (h > .5){
+      c.strokeStyle = 'rgba(199,156,255,.16)';
+      c.lineWidth = 1.2*g;
+      c.beginPath();
+      c.moveTo(x, y + s*.2);
+      c.bezierCurveTo(x + s*.35, y + s*.12, x + s*.6, y + s*.42, x + s, y + s*.3);
+      c.stroke();
+    }
+    if (h2 > .74 && isWallT(tx, ty-1)){
+      c.strokeStyle = 'rgba(255,217,61,.25)';
+      c.lineWidth = 2*g;
+      c.beginPath(); c.moveTo(x + s*.15, y + s*.12); c.lineTo(x + s*.3, y + s*.3); c.stroke();
+    }
+  }
+
+  // 冷色顶灯在地面上的光池（只画一次，随后走静态缓存）
+  if (['vault','orbit','power'].includes(mapId) && tx % 7 === 2 && ty % 5 === 2){
+    const lg = c.createRadialGradient(x+s*.5, y+s*.5, 1, x+s*.5, y+s*.5, s*2.6);
+    lg.addColorStop(0, 'rgba(141,243,255,.055)');
+    lg.addColorStop(1, 'rgba(141,243,255,0)');
+    c.fillStyle = lg;
+    c.beginPath(); c.arc(x+s*.5, y+s*.5, s*2.6, 0, Math.PI*2); c.fill();
+  }
+}
+
+function buildFloorDetailLayer(){
+  const c = document.createElement('canvas');
+  c.width = M.w * T; c.height = M.h * T;
+  const d = c.getContext('2d');
+  for (let ty=0; ty<M.h; ty++){
+    for (let tx=0; tx<M.w; tx++){
+      const t = M.tiles[ty*M.w+tx];
+      paintFloorDetail(d, tx, ty, t, tx*T, ty*T, T, 1, M.id, M.theme, M.glow);
+    }
+  }
+  detailLayer = c;
+  detailLayerKey = M.id + '|' + (M.seed||0) + '|' + M.w + '|' + M.h + '|' + T;
+}
+
+function drawFloorDetail(){
+  if (!PERF.detail || !M) return;
+  const key = M.id + '|' + (M.seed||0) + '|' + M.w + '|' + M.h + '|' + T;
+  if (key !== detailLayerKey || !detailLayer) buildFloorDetailLayer();
+  ctx.save();
+  ctx.scale(cam.zoom, cam.zoom);
+  ctx.translate(-cam.x, -cam.y);
+  ctx.drawImage(detailLayer, 0, 0);
+  ctx.restore();
+}
+
+function drawWallDetail(tx, ty, x, y, s, g, up, left, right, down){
+  const h = hash2(tx + 41, ty + 23), h2 = hash2(tx + 73, ty + 7);
+  const id = M.id;
+
+  // 通风口 / 检修面板
+  if (h > .70 && !up){
+    ctx.fillStyle = 'rgba(8,13,26,.34)';
+    ctx.fillRect(x + s*.22, y + s*.28, s*.56, s*.20);
+    ctx.strokeStyle = 'rgba(255,255,255,.22)';
+    ctx.lineWidth = 1*g;
+    for (let i=0;i<4;i++){
+      ctx.beginPath();
+      ctx.moveTo(x + s*.26, y + s*(.31 + i*.04));
+      ctx.lineTo(x + s*.74, y + s*(.31 + i*.04));
+      ctx.stroke();
+    }
+  }
+
+  // 底部警示条
+  if (h2 > .58 && !down){
+    ctx.globalAlpha = .24;
+    for (let i=0;i<5;i++){
+      ctx.fillStyle = i%2 ? '#ffd93d' : '#202636';
+      ctx.fillRect(x + s*(.1 + i*.18), y + s*.80, s*.10, 3*g);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  if (id === 'vault' && h > .38){
+    ctx.strokeStyle = 'rgba(141,243,255,.20)';
+    ctx.lineWidth = 1.2*g;
+    ctx.beginPath();
+    ctx.moveTo(x + s*.1, y + s*.58);
+    ctx.lineTo(x + s*.38, y + s*.58);
+    ctx.lineTo(x + s*.46, y + s*.48);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(141,243,255,.28)';
+    ctx.beginPath(); ctx.arc(x + s*.1, y + s*.58, 1.5*g, 0, Math.PI*2); ctx.fill();
+  } else if (id === 'orbit' && h > .44){
+    ctx.fillStyle = 'rgba(141,243,255,.22)';
+    for (let i=0;i<3;i++){
+      ctx.beginPath();
+      ctx.arc(x + s*(.16 + i*.34), y + s*.16, 1.6*g, 0, Math.PI*2);
+      ctx.fill();
+    }
+  } else if (id === 'power' && h > .46){
+    ctx.strokeStyle = 'rgba(199,156,255,.22)';
+    ctx.lineWidth = 1.4*g;
+    ctx.beginPath();
+    ctx.moveTo(x + s*.2, y + s*.1);
+    ctx.quadraticCurveTo(x + s*.5, y + s*.3, x + s*.8, y + s*.1);
+    ctx.stroke();
+  } else if (id === 'home' && h > .25){
+    ctx.strokeStyle = 'rgba(0,0,0,.08)';
+    ctx.lineWidth = 1*g;
+    ctx.beginPath(); ctx.moveTo(x, y + s*.44); ctx.lineTo(x + s, y + s*.44); ctx.stroke();
+  }
+
+  // 墙上海报 / 编号牌
+  if (h2 > .78 && !up){
+    ctx.globalAlpha = .34;
+    ctx.fillStyle = M.glow;
+    ctx.fillRect(x + s*.18, y + s*.34, s*.34, s*.24);
+    ctx.globalAlpha = .60;
+    ctx.strokeStyle = 'rgba(8,13,26,.55)';
+    ctx.lineWidth = 1*g;
+    ctx.strokeRect(x + s*.20, y + s*.36, s*.30, s*.20);
+    for (let i=0;i<2;i++){
+      ctx.beginPath();
+      ctx.moveTo(x + s*.24, y + s*(.40 + i*.06));
+      ctx.lineTo(x + s*.46, y + s*(.40 + i*.06));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // 稀疏检修灯
+  if (h > .91 && !down){
+    ctx.fillStyle = 'rgba(255,217,61,.28)';
+    ctx.beginPath(); ctx.arc(x + s*.5, y + s*.16, 2.2*g, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,217,61,.16)';
+    ctx.beginPath(); ctx.arc(x + s*.5, y + s*.16, 5*g, 0, Math.PI*2); ctx.fill();
+  }
+}
+
 function isWallT(tx,ty){
   if (!M) return false;
   if (tx<0||ty<0||tx>=M.w||ty>=M.h) return true;
@@ -3424,6 +3698,7 @@ function drawWalls(){
     ctx.strokeStyle = 'rgba(0,0,0,.10)';
     ctx.lineWidth = 1;
     if (!up){ ctx.beginPath(); ctx.moveTo(x, y+s*0.20); ctx.lineTo(x+s, y+s*0.20); ctx.stroke(); }
+    if (PERF.detail) drawWallDetail(tx, ty, x, y, s, g, up, left, right, down);
   });
 
   // 门
@@ -4184,12 +4459,17 @@ function drawEffects(){
   ctx.globalAlpha = 1;
 }
 
+let vignetteGrad = null, vignetteKey = '';
 function drawVignette(){
   if (!PERF.deco) return;
-  const g = ctx.createRadialGradient(VW.w/2, VW.h/2, Math.min(VW.w,VW.h)*0.32, VW.w/2, VW.h/2, Math.max(VW.w,VW.h)*0.78);
-  g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(2,8,10,.62)');
-  ctx.fillStyle = g;
+  const vk = VW.w + 'x' + VH_H();
+  if (vignetteKey !== vk || !vignetteGrad){
+    vignetteGrad = ctx.createRadialGradient(VW.w/2, VW.h/2, Math.min(VW.w,VW.h)*0.32, VW.w/2, VW.h/2, Math.max(VW.w,VW.h)*0.78);
+    vignetteGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    vignetteGrad.addColorStop(1, 'rgba(2,8,10,.62)');
+    vignetteKey = vk;
+  }
+  ctx.fillStyle = vignetteGrad;
   ctx.fillRect(0,0,VW.w,VW.h);
 
   if (run.alert > 55){
@@ -4260,6 +4540,7 @@ function render(){
   ctx.translate(ox, oy);
 
   drawFloor();
+  drawFloorDetail();
   drawWalls();
   drawExit();
   drawItems();
@@ -4902,14 +5183,14 @@ function openPanel(kind, note, tab){
             presetBtn('high','高清','高配设备') + presetBtn('crystal','极清','120帧') +
           '</div>' +
           '<div class="perf-note">当前：<b>' + (st.quality === 'auto' ? '自动识别 · ' + pName : pName) + '</b> · 目标 ' + PERF.fps + ' FPS · 渲染 ' + Math.round(PERF.res*100) + '% · 核心 ' + cores + ' / 内存 ' + mem + 'GB</div>' +
-          '<div class="perf-note" style="margin-top:4px">极清 120 需要 120Hz 高刷屏与高性能设备；60Hz 屏幕会按 60 帧运行。</div>' +
+          '<div class="perf-note" style="margin-top:4px">高清 / 极清会额外绘制地图细节；极清 120 需要 120Hz 高刷屏与高性能设备，60Hz 屏幕按 60 帧运行。</div>' +
         '</div>' +
         '<div class="set-sec"><h3>自定义性能</h3>' +
           '<div class="set-row"><div class="set-lab"><b>目标帧率</b><small>低端机建议 30；极简 24</small></div><div class="seg">' + opt('fps','120','120') + opt('fps','60','60') + opt('fps','30','30') + opt('fps','24','24') + '</div></div>' +
           '<div class="set-row"><div class="set-lab"><b>渲染分辨率</b><small>越低越省电，但画面会更模糊</small></div><div class="seg">' + opt('resolution','0.6','0.6') + opt('resolution','0.75','0.75') + opt('resolution','0.9','0.9') + opt('resolution','1','1.0') + '</div></div>' +
           '<div class="set-row"><div class="set-lab"><b>粒子特效</b><small>泡泡、拉闸、命中的火花</small></div>' + toggle('particles','粒子','✨') + '</div>' +
           '<div class="set-row"><div class="set-lab"><b>动态阴影</b><small>激光和部分光效的阴影</small></div>' + toggle('shadows','阴影','🌑') + '</div>' +
-          '<div class="set-row"><div class="set-lab"><b>小地图</b><small>关闭可减少每 4 帧的地图绘制</small></div>' + toggle('minimap','地图','🗺️') + '</div>' +
+          '<div class="set-row"><div class="set-lab"><b>地图细节</b><small>墙面板、地面划痕、灯带与杂物；高清档默认开启</small></div>' + toggle('detail','细节','🧩') + '</div>' +
           '<div class="set-row"><div class="set-lab"><b>星图背景动画</b><small>大厅行星与星点动画；关闭更省电</small></div>' + toggle('menuFx','动画','🌌') + '</div>' +
         '</div>' +
       '</div>' +
@@ -5372,7 +5653,7 @@ function loop(ts){
   if (state === 'play'){
     update(dt);
     if (M) render();
-    if (M) updateHUD();
+    if (M && ((PERF.hudEvery || 1) === 1 || frameNo % (PERF.hudEvery || 1) === 1)) updateHUD();
   } else if (state === 'menu' || state === 'splash' || state === 'update' || state === 'login'){
     drawMenuBG(dt);
   } else if (M){
