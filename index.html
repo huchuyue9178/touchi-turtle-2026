@@ -25,7 +25,7 @@ html,body{height:100%;overflow:hidden;background:#071115;color:var(--txt);
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
 #hud.on{display:block}
-.keyhint{position:absolute;left:18px;bottom:88px;font-size:11px;color:rgba(215,238,234,.78);letter-spacing:.4px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.keyhint{position:absolute;left:18px;bottom:88px;font-size:11px;color:rgba(228,245,240,.92);letter-spacing:.4px;text-shadow:0 1px 4px rgba(0,0,0,.9);background:rgba(5,11,26,.62);border:1px solid rgba(141,243,255,.18);border-radius:7px;padding:4px 8px;backdrop-filter:blur(3px)}
 .keyhint b{color:#9ff0dd;font-weight:600}
 .hud-top{position:absolute;top:0;left:0;right:0;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;
   background:linear-gradient(180deg,rgba(4,12,16,.72),rgba(4,12,16,0));}
@@ -255,6 +255,18 @@ html,body{height:100%;overflow:hidden;background:#071115;color:var(--txt);
 .mascot-box{flex:0 0 auto;width:146px;margin-left:-6px}
 .mascot-box svg{width:100%;display:block;filter:drop-shadow(6px 8px 0 rgba(5,8,28,.5))}
 .brand-main{min-width:0;flex:1}
+ .brand.topbar{flex-wrap:wrap;align-items:flex-start;gap:16px;margin-bottom:10px}
+.brand.topbar .title-row{margin-bottom:0}
+.top-status{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;flex-wrap:wrap}
+.top-status .acct-chip{margin-left:0}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:38px;padding:6px 9px;
+  background:#1b2359;color:#eef3ff;border:2.5px solid #0a0d24;border-radius:10px;box-shadow:3px 3px 0 #0a0d24;
+  cursor:pointer;font-family:inherit;font-weight:800;font-size:10px;line-height:1;transition:transform .12s,box-shadow .12s,background .12s}
+.icon-btn:hover{transform:translate(-1px,-2px);box-shadow:4px 5px 0 #0a0d24;background:#26307a}
+.icon-btn span{font-size:16px;line-height:1}
+.icon-btn small{font-size:8.5px;letter-spacing:.3px;color:#c9d4f2}
+.icon-btn{position:relative}
+.icon-dot{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#ffd93d;border:2px solid #0a0d24}
 .title-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
 h1{display:inline-block;font-size:clamp(30px,5.2vw,54px);line-height:1.04;letter-spacing:2px;font-weight:900;color:#ffe27a;
   background:#2b3796;border:4px solid #0a0d24;border-radius:14px;padding:5px 16px 8px;
@@ -302,6 +314,9 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .mc-tag.mid{background:#ffb0d2}
 .mc-tag.hard{background:#ff7a6b;color:#2a0a0a}
 .mc-name{font-size:19px;font-weight:900;letter-spacing:.5px;margin:6px 0;color:#fff3d0}
+.mc-field{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 5px;font-size:8.5px;color:#a9c6d0}
+.mc-field span{background:rgba(141,243,255,.08);border:1px solid rgba(141,243,255,.2);border-radius:5px;padding:2px 4px}
+.mc-field em{font-style:normal;background:rgba(255,215,106,.09);border:1px solid rgba(255,215,106,.22);border-radius:5px;padding:2px 4px;color:#ffd76a}
 .mc-desc{font-size:12px;color:#ccd8ff;line-height:1.65;min-height:48px;position:relative;z-index:1}
 .mc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:11.5px;color:#8f9ecf}
 .mc-go{font-size:12px;font-weight:900;color:#0a0d24;background:#b8ff7a;border:2.5px solid #0a0d24;
@@ -323,6 +338,22 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .mod-no{margin-left:auto;font-size:9px;letter-spacing:1.4px;color:#7f8fbf;font-weight:800;white-space:nowrap}
 .heromod{flex:0 0 414px;margin-left:auto;align-self:center;padding:10px 12px 9px;box-shadow:5px 5px 0 #0a0d24}
 .heromod .mod-head{margin-bottom:8px}
+.rail .heromod{flex:0 0 auto;width:100%;margin:0;align-self:stretch;box-shadow:7px 7px 0 #0a0d24}
+.hero-grid.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.hero-grid.compact .hero-card{padding:6px 7px}
+.hero-grid.compact .hero-ico{flex-basis:28px;width:28px;height:28px}
+.hero-grid.compact .hero-name{font-size:11px}
+.hero-grid.compact .hero-perk,.hero-grid.compact .hero-act{display:none}
+.hero-grid.compact .hero-lock{display:none}
+.hero-sel-line{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:7px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.14);
+  font-size:9px;line-height:1.45;color:#b9c6ee;letter-spacing:.2px}
+.hero-sel-line b{color:#ffd93d;font-size:10px}
+.hero-sel-line .hero-key{color:#8df3ff;font-weight:800}
+.hero-sel-line.empty{color:#8fa8ab}
+.hero-card.hero-more{display:flex;align-items:center;gap:7px;background:rgba(141,243,255,.06);border-style:dashed;box-shadow:none}
+.hero-card.hero-more:hover{background:rgba(141,243,255,.12);transform:translate(-1px,-2px);box-shadow:3px 4px 0 #0a0d24}
+.hero-more .hero-ico{display:grid;place-items:center;font-size:18px;color:#8df3ff;font-weight:900}
+.hero-more .hero-name{font-size:10.5px;color:#8df3ff}
 .hero-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .hero-card{position:relative;text-align:left;font-family:inherit;color:#eef3ff;background:#1b2359;
   border:2.5px solid #0a0d24;border-radius:11px;padding:6px;box-shadow:3px 3px 0 #0a0d24;cursor:pointer;
@@ -331,6 +362,12 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .hero-card.on{background:#26307a;border-color:#ffd93d;box-shadow:3px 3px 0 #ffd93d}
 .hud-hero{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:10px;font-weight:800;color:#cfe0ff;letter-spacing:.4px}
 .hud-hero i{display:block;width:7px;height:7px;border-radius:50%;border:1.5px solid #0a0d24;flex:0 0 7px}
+.hud-weather{font-size:9px;line-height:1.35;color:#8fa8ab;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-weather b{color:#e8f4ff;font-weight:800}
+.hud-weather small{color:#8fa8ab}
+.hud-weather .ui-ico{width:.95em;height:.95em;margin:0 .15em;color:#8df3ff}
+.hud-combo{display:none;font-size:10px;font-weight:900;color:#ffd76a;margin-top:3px}
+.hud-combo .ui-ico{width:.95em;height:.95em;margin:0 .15em;color:#ffd76a}
 .hud-contract{margin-top:4px;font-size:9px;line-height:1.35;color:#ffd76a;letter-spacing:.2px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero-check{position:absolute;top:-7px;right:-6px;width:17px;height:17px;border-radius:50%;background:#ffd93d;
   border:2px solid #0a0d24;color:#0a0d24;font-size:9px;font-weight:900;display:grid;place-items:center;line-height:1}
@@ -376,6 +413,27 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .ds-main small{display:block;margin-top:2px;font-size:9px;color:#c9d4f2;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ds-go{flex:0 0 auto;font-size:9.5px;font-weight:900;color:#0a0d24;background:#8df3ff;border:2px solid #0a0d24;
   border-radius:6px;padding:3px 5px;box-shadow:2px 2px 0 #0a0d24;white-space:nowrap}
+.daily-mod{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.daily-mod:hover{transform:translate(-2px,-3px);box-shadow:9px 10px 0 #0a0d24}
+.daily-mod .daily-strip{margin-top:0}
+.foot-note{margin-left:auto;font-size:10px;color:#8fa8ab;letter-spacing:.4px;line-height:1.5;max-width:310px}
+.limit-banner{--c:#ff63d8;position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+  margin-top:10px;padding:12px 14px;border:3px solid #0a0d24;border-radius:14px;background:#1b2359;color:#eef3ff;
+  box-shadow:6px 6px 0 #0a0d24;cursor:pointer;overflow:hidden;transition:transform .12s,box-shadow .12s}
+.limit-banner::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;background:var(--c)}
+.limit-banner::after{content:'';position:absolute;right:-20px;top:18px;width:74px;height:74px;background:var(--c);opacity:.14;transform:rotate(45deg)}
+.limit-banner:hover{transform:translate(-2px,-3px);box-shadow:9px 10px 0 #0a0d24}
+.limit-banner.locked{opacity:.92;filter:grayscale(.25)}
+.lb-badge{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:82px}
+.lb-badge span{font-size:18px;font-weight:900;color:#0a0d24;background:var(--c);border:2.5px solid #0a0d24;border-radius:8px;padding:1px 8px;box-shadow:3px 3px 0 #0a0d24}
+.lb-badge b{font-size:9px;color:#ffd93d;letter-spacing:.6px}
+.lb-main{position:relative;z-index:1;min-width:0}
+.lb-main b{display:block;font-size:16px;color:#fff3d0;letter-spacing:.5px}
+.lb-main small{display:block;margin-top:3px;font-size:10.5px;color:#ccd8ff;line-height:1.45}
+.lb-foot{position:relative;z-index:1;display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.lb-go{font-size:10.5px;font-weight:900;color:#0a0d24;background:#b8ff7a;border:2.5px solid #0a0d24;border-radius:8px;padding:4px 8px;box-shadow:3px 3px 0 #0a0d24;white-space:nowrap}
+.lb-go.need{background:#ffd93d}
+.lb-best{font-size:9.5px;color:#8fa8ab;white-space:nowrap}
 .mapmod .mapgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
 .mapmod .mapcard{flex:none;max-width:none;padding:12px 12px 9px}
 .mapmod .mc-idx{font-size:13px;padding:1px 6px}
@@ -623,6 +681,211 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 @media(max-width:760px){
   .set-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* ---------- 乌龟币 / 商城 ---------- */
+.ac-coin{color:#ffd93d;font-weight:900;white-space:nowrap}
+.shopmod{cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.shopmod:hover{transform:translate(-2px,-3px);box-shadow:9px 10px 0 #0a0d24}
+.shop-mini{display:flex;align-items:center;gap:9px;padding:9px;border-radius:11px;
+  background:linear-gradient(135deg,rgba(255,217,61,.10),rgba(141,243,255,.05));
+  border:2px solid rgba(255,217,61,.32)}
+.shop-mini-coin{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-width:78px}
+.shop-mini-coin span{font-size:18px}.shop-mini-coin b{font-size:18px;color:#ffe27a;line-height:1}
+.shop-mini-coin small{display:block;font-size:8px;color:#8fa8ab;letter-spacing:.5px}
+.shop-mini-main{flex:1;min-width:0}.shop-mini-main b{display:block;font-size:11px;color:#8df3ff}
+.shop-mini-main small{display:block;margin-top:2px;font-size:8.8px;color:#c9d4f2;line-height:1.35}
+.shop-mini-go{flex:0 0 auto;font-size:9px;font-weight:900;color:#0a0d24;background:#ffd93d;
+  border:2px solid #0a0d24;border-radius:6px;padding:3px 5px;box-shadow:2px 2px 0 #0a0d24;white-space:nowrap}
+.hero-card.locked{opacity:.66;filter:grayscale(.25)}
+.hero-card.locked:hover{transform:none;box-shadow:3px 3px 0 #0a0d24}
+.hero-lock{position:absolute;top:-7px;right:-6px;width:18px;height:18px;border-radius:50%;background:#ffd93d;
+  border:2px solid #0a0d24;color:#0a0d24;font-size:10px;display:grid;place-items:center;box-shadow:2px 2px 0 #0a0d24}
+.shop-panel{max-width:900px;position:relative}
+.shop-balance{display:flex;align-items:center;gap:12px;padding:13px 15px;margin:0 0 13px;
+  border:2px solid rgba(255,217,61,.45);border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,217,61,.12),rgba(141,243,255,.04))}
+.shop-balance .sb-ico{font-size:30px;line-height:1}
+.shop-balance .sb-main{flex:1;min-width:0}.shop-balance b{display:block;font-size:25px;color:#ffe27a;line-height:1.1;letter-spacing:.5px}
+.shop-balance small{display:block;margin-top:3px;font-size:9.5px;color:#a9b8dc;line-height:1.35}
+.shop-balance .sb-note{font-size:9px;color:#8fa8ab;text-align:right;line-height:1.5}
+.shop-redeem{padding:12px 13px;margin:0 0 14px;border:2px dashed rgba(141,243,255,.30);border-radius:13px;
+  background:rgba(141,243,255,.045)}
+.shop-redeem h3{font-size:12px;letter-spacing:1px;color:#8df3ff;margin:0 0 8px}
+.shop-code{display:flex;gap:8px}
+.shop-code input{flex:1;min-width:0;background:#0d1433;color:#eef3ff;border:2px solid #2b3564;border-radius:9px;
+  padding:9px 10px;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:1px;outline:none}
+.shop-code input:focus{border-color:#8df3ff;box-shadow:3px 3px 0 #8df3ff}
+.shop-code .btn{flex:0 0 auto;padding:8px 13px;font-size:11px}
+.shop-code-hint{margin-top:7px;font-size:9px;color:#8fa8ab;line-height:1.55}
+.shop-code-hint b{color:#ffd93d}
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.shop-item{display:flex;flex-direction:column;min-height:132px;padding:11px 11px 9px;border:2px solid rgba(255,255,255,.12);
+  border-radius:12px;background:rgba(255,255,255,.035);position:relative;overflow:hidden}
+.shop-item.owned{border-color:rgba(184,255,122,.35);background:rgba(184,255,122,.055)}
+.shop-item-top{display:flex;align-items:flex-start;gap:9px}
+.shop-item-ico{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;font-size:21px;
+  background:#0f1638;border:2px solid #0a0d24;border-radius:10px;box-shadow:2px 2px 0 #0a0d24}
+.shop-item-main{flex:1;min-width:0}.shop-item-name{display:block;font-size:13px;font-weight:900;color:#fff3d0;line-height:1.2}
+.shop-item-tag{display:inline-block;margin-top:3px;font-size:8px;font-weight:900;color:#0a0d24;background:#8df3ff;
+  border:1.5px solid #0a0d24;border-radius:5px;padding:1px 4px}
+.shop-item-price{flex:0 0 auto;font-size:11px;font-weight:900;color:#0a0d24;background:#ffd93d;border:2px solid #0a0d24;
+  border-radius:7px;padding:3px 6px;box-shadow:2px 2px 0 #0a0d24;white-space:nowrap}
+.shop-item-desc{margin:9px 0 8px;font-size:9.5px;line-height:1.5;color:#a9b8dc;flex:1}
+.shop-item-foot{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.shop-owned{font-size:9px;font-weight:900;color:#b8ff7a;border:1.5px solid rgba(184,255,122,.45);border-radius:6px;padding:3px 6px}
+.shop-buy{border-radius:8px!important;padding:6px 9px!important;font-size:9.5px!important;box-shadow:3px 3px 0 #0a0d24!important}
+.shop-buy.confirm{background:#ff4f8b!important;color:#fff3d0!important}
+.shop-empty{padding:18px;text-align:center;color:#8fa8ab;font-size:11px;line-height:1.6;border:1.5px dashed rgba(255,255,255,.15);border-radius:10px}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .shop-balance .sb-note{display:none}
+  .shop-code{flex-wrap:wrap}.shop-code .btn{width:100%}
+  .shop-panel{padding:18px 16px}
+}
+
+/* ---------- 游戏中心：签到 / 任务 / 排行 ---------- */
+.hub-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hub-cell{position:relative;padding:8px 7px;border:2px solid rgba(255,255,255,.12);border-radius:9px;
+  background:rgba(255,255,255,.035);text-align:center;overflow:hidden}
+.hub-cell span{display:block;font-size:15px;line-height:1.1}
+.hub-cell b{display:block;margin-top:3px;font-size:10px;font-weight:900;color:#fff3d0}
+.hub-cell small{display:block;margin-top:2px;font-size:8px;color:#8fa8ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-cell.ready{border-color:rgba(255,217,61,.65);background:rgba(255,217,61,.08)}
+.hub-cell.ready::after{content:'NEW';position:absolute;top:2px;right:3px;font-size:7px;font-weight:900;
+  color:#0a0d24;background:#ffd93d;border-radius:3px;padding:1px 3px}
+.center-note{margin:0 0 12px;padding:8px 11px;border-left:3px solid #8df3ff;border-radius:0 7px 7px 0;
+  background:rgba(141,243,255,.06);font-size:9.5px;line-height:1.55;color:#b9c9ee}
+.checkin-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;
+  border:2px solid #0a0d24;border-radius:12px;background:#141a44;box-shadow:4px 4px 0 #0a0d24;margin-bottom:12px}
+.checkin-summary b{display:block;font-size:15px;font-weight:900;color:#fff3d0}
+.checkin-summary small{display:block;margin-top:3px;font-size:9.5px;color:#a9b8dc;line-height:1.45}
+.checkin-reward-big{flex:0 0 auto;font-size:27px;font-weight:900;color:#ffd93d;text-align:right;line-height:1}
+.checkin-reward-big small{display:block;margin-top:2px;font-size:9px;letter-spacing:1px;color:#8fa8ab}
+.checkin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:7px}
+.checkin-day{padding:8px 4px;border:2px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.03);text-align:center}
+.checkin-day b{display:block;font-size:9px;letter-spacing:1px;color:#8fa8ab}
+.checkin-day span{display:block;margin-top:3px;font-size:14px;font-weight:900;color:#eef3ff}
+.checkin-day small{display:block;margin-top:2px;font-size:8px;color:#8fa8ab}
+.checkin-day.got{border-color:rgba(184,255,122,.45);background:rgba(184,255,122,.07)}
+.checkin-day.got span{color:#b8ff7a}
+.checkin-day.cur{border-color:#ffd93d;background:rgba(255,217,61,.11);box-shadow:3px 3px 0 #0a0d24}
+.checkin-day.cur b,.checkin-day.cur small{color:#ffd93d}
+.checkin-actions{display:flex;justify-content:flex-end;margin-top:13px}
+.task-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 9px}
+.task-head b{font-size:13px;color:#fff3d0}
+.task-head span{font-size:10px;color:#8fa8ab}
+.task-list{display:flex;flex-direction:column;gap:8px}
+.task-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border:2px solid rgba(255,255,255,.12);
+  border-radius:10px;background:rgba(255,255,255,.035)}
+.task-row.done{border-color:rgba(184,255,122,.35);background:rgba(184,255,122,.055)}
+.task-ico{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;font-size:18px;
+  background:#0f1638;border:2px solid #0a0d24;border-radius:9px}
+.task-main{flex:1;min-width:0}
+.task-main b{display:block;font-size:12px;color:#fff3d0}
+.task-main small{display:block;margin-top:2px;font-size:9px;color:#9fb0dd;line-height:1.35}
+.task-bar{height:7px;margin-top:6px;border:1px solid #0a0d24;border-radius:99px;background:#0b1030;overflow:hidden}
+.task-bar i{display:block;height:100%;background:linear-gradient(90deg,#8df3ff,#ffd93d);border-radius:99px}
+.task-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:64px}
+.task-reward{font-size:9px;font-weight:900;color:#ffd93d;white-space:nowrap}
+.task-prog{font-size:9px;color:#8fa8ab;white-space:nowrap}
+.task-btn{padding:5px 8px!important;font-size:9px!important;border-radius:7px!important;box-shadow:2px 2px 0 #0a0d24!important}
+.board-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.board-head b{display:block;font-size:14px;color:#fff3d0}
+.board-head small{display:block;margin-top:3px;font-size:9px;color:#8fa8ab}
+.board-best{flex:0 0 auto;font-size:9px;font-weight:900;color:#0a0d24;background:#ffd93d;border:2px solid #0a0d24;
+  border-radius:6px;padding:3px 7px;box-shadow:2px 2px 0 #0a0d24;white-space:nowrap}
+.board-list,.hist-list{display:flex;flex-direction:column;gap:6px}
+.board-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid rgba(255,255,255,.10);
+  border-radius:9px;background:rgba(255,255,255,.025)}
+.board-row.first{border-color:rgba(255,217,61,.5);background:rgba(255,217,61,.07)}
+.board-no{flex:0 0 auto;width:30px;font-size:12px;font-weight:900;color:#8df3ff;text-align:center}
+.board-row.first .board-no{color:#ffd93d}
+.board-main{flex:1;min-width:0}
+.board-main b{display:block;font-size:11px;color:#fff3d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-main small{display:block;margin-top:2px;font-size:8.5px;color:#8fa8ab}
+.board-val{flex:0 0 auto;font-size:16px;font-weight:900;color:#ffd93d}
+.hist-head{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;padding-top:11px;border-top:1px dashed rgba(255,255,255,.12)}
+.hist-head b{font-size:12px;color:#fff3d0}.hist-head span{font-size:9px;color:#8fa8ab}
+.hist-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid rgba(255,255,255,.09);border-radius:8px;background:rgba(255,255,255,.025)}
+.hist-res{flex:0 0 auto;width:35px;text-align:center;font-size:8px;font-weight:900;border-radius:5px;padding:2px 0;border:1px solid rgba(255,255,255,.2)}
+.hist-res.ok{color:#b8ff7a;border-color:rgba(184,255,122,.4);background:rgba(184,255,122,.08)}
+.hist-res.bad{color:#ff9a8f;border-color:rgba(255,154,143,.4);background:rgba(255,154,143,.08)}
+.hist-res.empty{color:#ffd93d;border-color:rgba(255,217,61,.4);background:rgba(255,217,61,.08)}
+.hist-main{flex:1;min-width:0}
+.hist-main b{display:block;font-size:10px;color:#dfe8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-main small{display:block;margin-top:1px;font-size:8px;color:#8fa8ab}
+.hist-val{flex:0 0 auto;font-size:12px;font-weight:900;color:#ffd93d}
+.empty-line{padding:16px 12px;text-align:center;font-size:10px;color:#8fa8ab;border:1.5px dashed rgba(255,255,255,.14);border-radius:9px}
+.notice-card{padding:16px 17px;border:2px solid rgba(141,243,255,.24);border-radius:12px;background:rgba(141,243,255,.045)}
+.notice-kicker{font-size:9px;letter-spacing:2px;color:#8df3ff;font-weight:900}
+.notice-card h3{margin:6px 0 10px;font-size:16px;color:#fff3d0;letter-spacing:.5px}
+.notice-list{margin:0;padding-left:18px;color:#b9c9ee;font-size:10px;line-height:1.8}
+.notice-list li{margin-bottom:3px}
+@media(max-width:600px){
+  .hub-strip{gap:5px}.hub-cell{padding:7px 4px}.hub-cell small{font-size:7px}
+  .checkin-summary{padding:11px 12px}.checkin-reward-big{font-size:22px}
+  .checkin-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.checkin-day{padding:7px 3px}
+  .task-row{gap:7px;padding:8px}.task-ico{width:29px;height:29px;font-size:15px}
+  .task-side{min-width:52px}.task-reward{display:none}
+  .board-best{font-size:8px;padding:2px 5px}
+}
+
+/* ---------- 地图分页 / 周常 ---------- */
+.map-tabs{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.map-tabs button{font:800 9px/1 system-ui,sans-serif;color:#8fa8ab;background:rgba(255,255,255,.04);border:2px solid #2b376b;border-radius:7px;padding:5px 7px;cursor:pointer;white-space:nowrap}
+.map-tabs button:hover{color:#dcecff;background:rgba(141,243,255,.10)}
+.map-tabs button.on{color:#0a0d24;background:#8df3ff;border-color:#0a0d24;box-shadow:2px 2px 0 #0a0d24}
+.mapmod .mapgrid.weeklyonly{display:block}
+.mapcard.weeklycard{width:100%;min-height:132px;grid-column:1/-1;background:linear-gradient(135deg,rgba(201,166,255,.14),rgba(30,39,92,.94));cursor:pointer}
+.weeklycard .mc-desc{min-height:0;color:#d9cbff;margin-bottom:8px}
+.weekly-mods{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px}
+.weekly-mods span{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:800;color:#e9dcff;background:rgba(201,166,255,.12);border:1.5px solid rgba(201,166,255,.35);border-radius:6px;padding:3px 5px}
+.weekly-mods .ui-ico{width:.95em;height:.95em;color:#c9a6ff}
+.weekly-progress{margin:6px 0 10px;max-width:320px}
+.wp-label{display:flex;justify-content:space-between;font-size:9px;color:#9e8fc3;margin-bottom:3px}
+.wp-label b{color:#ffd76a}
+.wp-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.wp-bar i{display:block;height:100%;background:linear-gradient(90deg,#8df3ff,#c9a6ff);border-radius:3px}
+.weekly-note{font-size:9px;color:#9e8fc3;margin-top:8px;border-top:1px dashed rgba(201,166,255,.25);padding-top:6px}
+@media (max-width: 520px){ .map-tabs{justify-content:flex-start;margin-top:3px} .map-tabs button{font-size:8px;padding:4px 5px}
+  .hud-weather small{display:none} .hud-weather{font-size:8px;max-width:190px}
+  .hud-contract{display:none} .hud-combo{margin-top:2px} }
+/* ---------- 自定义线稿图标 ---------- */
+.ui-ico{display:inline-flex;align-items:center;justify-content:center;width:1.12em;height:1.12em;line-height:1;vertical-align:-.16em;flex:0 0 auto;margin:0 .08em;color:inherit}
+.ui-ico svg{display:block;width:100%;height:100%;overflow:visible}
+.ui-ico svg *{vector-effect:non-scaling-stroke}
+.ds-ico .ui-ico,.os-ico .ui-ico,.icon-coin .ui-ico,.mc-tag .ui-ico{color:#0a0d24}
+.icon-btn .ui-ico{vertical-align:0;margin:0}
+.ac-av .ui-ico,.rk-av .ui-ico{width:1.25em;height:1.25em}
+/* ---------- 主页移动端收拢 ---------- */
+@media (max-width: 760px){
+  .top-status{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,36px);gap:5px;width:100%;justify-content:stretch;align-items:center}
+  .top-status .acct-chip{width:100%;min-width:0;padding:5px 6px;gap:4px}
+  .top-status .acct-chip .ac-pt,.top-status .acct-chip .rk-badge{display:none}
+  .top-status .acct-chip .ac-name{max-width:62px;font-size:10.5px}
+  .top-status .acct-chip .ac-coin{font-size:10px}
+  .top-status .icon-btn{width:36px;height:36px;padding:0}
+  .top-status .icon-btn small{display:none}
+  .top-status .icon-btn span{font-size:16px}
+  .mapmod .mapgrid.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mapmod .mapgrid.six .mapcard{padding:9px 8px 7px}
+  .mapmod .mapgrid.six .mc-idx{font-size:11px;padding:1px 5px}
+  .mapmod .mapgrid.six .mc-tag{font-size:9px;padding:2px 5px}
+  .mapmod .mapgrid.six .mc-name{font-size:13px;margin:3px 0}
+  .mapmod .mapgrid.six .mc-desc{font-size:9.5px;line-height:1.4;min-height:44px}
+  .mapmod .mapgrid.six .mc-foot{font-size:9px;gap:4px;margin-top:6px}
+  .mapmod .mapgrid.six .mc-go{font-size:9px;padding:3px 5px}
+  .mapmod .mapgrid.six .mc-lock{font-size:9px}
+  .limit-banner{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}
+  .lb-badge{grid-column:1/-1;flex-direction:row;justify-self:start;min-width:0;gap:6px}
+  .lb-main b{font-size:14px}
+  .lb-main small{font-size:10px}
+  .lb-foot{grid-column:1/-1;justify-content:space-between}
+  .foot-note{margin-left:0;max-width:none}
+}
 </style>
 </head>
 <body>
@@ -719,7 +982,9 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
       <div class="stat-big"><span class="gold" id="hLoot">0</span> <span style="font-size:12px;color:#7f9698">分</span></div>
       <div class="stat-line" id="hBox" style="margin-top:4px">开箱 0</div>
       <div class="hud-hero" id="hHero"></div>
+      <div class="hud-weather" id="hWeather"></div>
       <div class="hud-contract" id="hContract"></div>
+      <div class="hud-combo" id="hCombo"></div>
     </div>
     <div class="alertbox">
       <div class="alert-head"><span>警觉度</span><b id="hPhase">安静</b><span id="hVal">0 / 100</span></div>
@@ -793,19 +1058,22 @@ const FOODS = {
   star:     { n:'星尘龟粮',      s:220, t:6, c:'#c9a6ff' },
   reactor:  { n:'反应堆果冻',    s:260, t:6, c:'#7ef0ff' },
   gold:     { n:'黄金龟粮',      s:320, t:6, c:'#ffd700' },
+  pearl:    { n:'沉船珍珠',      s:180, t:5, c:'#d8f6ff' },
+  moonmelon:{ n:'月面蜜瓜',      s:200, t:5, c:'#a6ff8f' },
+  amber:    { n:'琥珀龟粮',      s:150, t:4, c:'#ffb84d' },
 };
 
 const GADGETS = {
-  shell:  { n:'降噪贝壳', ico:'🐚', d:'接下来 3 次开箱不涨警觉' },
-  clover: { n:'幸运草',   ico:'🍀', d:'下一个箱子出货提升一档' },
-  cloak:  { n:'隐身水草', ico:'🌿', d:'8 秒内不被发现' },
-  escape: { n:'逃逸气泡', ico:'🫧', d:'立刻传送到撤离点' },
-  hammer: { n:'破壳锤',   ico:'🔨', d:'立刻破解一个锁箱' },
-  smoke:  { n:'烟雾弹',   ico:'💨', d:'6 秒遮蔽视线' },
-  emp:    { n:'EMP 弹',   ico:'⚡', d:'瘫痪附近电子设备 5 秒' },
-  bait:   { n:'全息诱饵', ico:'🎯', d:'把附近巡逻引走' },
-  spike:  { n:'防滑钉鞋', ico:'🥾', d:'12 秒内冰面不打滑、传送带推不动' },
-  scout:  { n:'侦察蜂',   ico:'🐝', d:'8 秒内透视标记所有箱子和巡逻' },
+  shell:  { n:'降噪贝壳', ico:'🐚', glyph:'贝', d:'接下来 3 次开箱不涨警觉' },
+  clover: { n:'幸运草',   ico:'🍀', glyph:'草', d:'下一个箱子出货提升一档' },
+  cloak:  { n:'隐身水草', ico:'🌿', glyph:'隐', d:'8 秒内不被发现' },
+  escape: { n:'逃逸气泡', ico:'🫧', glyph:'泡', d:'立刻传送到撤离点' },
+  hammer: { n:'破壳锤',   ico:'🔨', glyph:'锤', d:'立刻破解一个锁箱' },
+  smoke:  { n:'烟雾弹',   ico:'💨', glyph:'烟', d:'6 秒遮蔽视线' },
+  emp:    { n:'EMP 弹',   ico:'⚡', glyph:'E', d:'瘫痪附近电子设备 5 秒' },
+  bait:   { n:'全息诱饵', ico:'🎯', glyph:'饵', d:'把附近巡逻引走' },
+  spike:  { n:'防滑钉鞋', ico:'🥾', glyph:'钉', d:'12 秒内冰面不打滑、传送带推不动' },
+  scout:  { n:'侦察蜂',   ico:'🐝', glyph:'蜂', d:'8 秒内透视标记所有箱子和巡逻' },
 };
 const GADGET_POOL = ['shell','clover','cloak','escape','hammer','smoke','emp','bait','spike','scout'];
 
@@ -829,6 +1097,9 @@ const BOX = {
   air:    { n:'传说空投箱', alert:30, openT:1.7, c:'#e7bd55', locked:true, loot:LL(['shrimp',8],['meatbig',20],['cheese',16],['roe',16],['deluxe',16],['truffle',10],['reactor',5],['gold',1]) },
   freezer:{ n:'冷冻柜',     alert:14, openT:1.1, c:'#7fd4e8', loot:LL(['fishdry',6],['shrimp',16],['squid',14],['cheese',10],['roe',16],['icefish',20],['truffle',8],['deluxe',2]) },
   orb:    { n:'轨道保险箱', alert:26, openT:1.7, c:'#8fa6ff', locked:true, loot:LL(['shrimp',6],['squid',8],['meatbig',14],['cheese',10],['roe',14],['icefish',12],['truffle',10],['star',7],['reactor',5],['gold',2]) },
+  relic:  { n:'沉船遗物箱', alert:22, openT:1.3, c:'#3f7f8f', loot:LL(['junk',4],['fishdry',8],['crab',16],['squid',12],['roe',16],['pearl',18],['truffle',10],['deluxe',6],['gold',1]) },
+  moon:   { n:'月面培养箱', alert:18, openT:1.1, c:'#a7e8ff', loot:LL(['kelp',8],['crab',12],['cheese',14],['roe',12],['icefish',12],['moonmelon',20],['star',10],['reactor',6],['gold',2]) },
+  dune:   { n:'沙海封存箱', alert:20, openT:1.2, c:'#d9a45a', loot:LL(['junk',5],['fishdry',10],['shrimp',18],['meatbig',18],['amber',20],['truffle',10],['gold',2],['deluxe',4]) },
 };
 
 const UNIT_TYPES = {
@@ -849,6 +1120,10 @@ const THEMES = {
   market:{ floor:'#dfeaf1', floor2:'#d3e1ea', line:'#c2d3de', wall:'#7d97a8', wallTop:'#93adbd', wallEdge:'#5b7180', veg:'#a8c8cf', veg2:'#8fb4bd', water:'#9fc6d6', noise:'#eef6fa', dark:'rgba(16,36,54,.16)' },
   orbit: { floor:'#39425a', floor2:'#333c52', line:'#2b3347', wall:'#5d6b88', wallTop:'#74829f', wallEdge:'#3d4861', veg:'#5f7386', veg2:'#4e6174', water:'#4e6a86', noise:'#4a5470', dark:'rgba(4,8,18,.2)' },
   power: { floor:'#332b39', floor2:'#2c2532', line:'#27202d', wall:'#55465d', wallTop:'#6f5e77', wallEdge:'#33293a', veg:'#6d5b6e', veg2:'#58475b', water:'#4d4059', noise:'#3d3145', dark:'rgba(3,3,10,.26)' },
+  neon:  { floor:'#241638', floor2:'#2a1b42', line:'#4a2c68', wall:'#4b2b6c', wallTop:'#6e4c99', wallEdge:'#180d2a', veg:'#6d4f8e', veg2:'#594073', water:'#3b256a', noise:'#312049', dark:'rgba(9,3,22,.34)' },
+  wreck: { floor:'#20343a', floor2:'#1b2d33', line:'#315058', wall:'#3f5d5f', wallTop:'#5f8580', wallEdge:'#122327', veg:'#4f8d78', veg2:'#3e7564', water:'#2d6068', noise:'#36545a', dark:'rgba(4,14,18,.24)' },
+  greenhouse:{ floor:'#4e8579', floor2:'#477b70', line:'#376258', wall:'#6fa894', wallTop:'#8ccbb6', wallEdge:'#2b4c45', veg:'#76cf9b', veg2:'#5eb988', water:'#57bcc0', noise:'#5a8b7f', dark:'rgba(8,24,20,.20)' },
+  dunes: { floor:'#dfc08b', floor2:'#d5b47c', line:'#c4a26b', wall:'#a77b4d', wallTop:'#c49a67', wallEdge:'#745132', veg:'#c5a45d', veg2:'#ae8d4a', water:'#bfa05e', noise:'#e9cf9e', dark:'rgba(54,34,12,.14)' },
 };
 
 /* ===================== 工具 ===================== */
@@ -923,10 +1198,16 @@ function defaultSave(){
     total: 0,
     album: {},
     best: {},
-    unlocked: { home:true, zone:false, vault:false, market:false, orbit:false, power:false },
+    unlocked: { home:true, zone:false, vault:false, market:false, orbit:false, power:false, neon:false, wreck:true, greenhouse:false, dunes:false },
+    weekly: { key:'', mapIdx:-1, tries:0, cleared:false, best:0 },
     upg: { shell:0, scent:0, noise:0 },
     skin: 'basic',
     hero: '',
+    coins: 0,
+    usedCodes: [],
+    codeStamps: {},
+    ownedHeroes: { touchi:true, chegan:true, liangshao:true },
+    ownedBundles: {},
     muted: false,
     runs: 0,
     rank: { rp: 0, peak: 0, wins: 0, losses: 0, matches: 0, streak: 0 },
@@ -936,6 +1217,9 @@ function defaultSave(){
     week: { key:'', daily:0, contracts:0, escapes:0, boxes:0, claimed:false },
     stats: { boxes:0, escapes:0, caught:0, best:0, gadgets:0, daily:0, contracts:0, events:0, heroes:{} },
     ach: {},
+    checkin: { last:'', days:[] },
+    tasks: { date:'', progress:{ boxes:0, escapes:0, gadgets:0, daily:0 }, claimed:{} },
+    history: [],
     onboarded: false,
     settings: Object.assign({}, DEFAULT_SETTINGS),
   };
@@ -947,17 +1231,32 @@ function normalizeSave(s){
     album: Object.assign({}, s.album||{}),
     best: Object.assign({}, s.best||{}),
     unlocked: Object.assign({}, d.unlocked, s.unlocked||{}),
+    usedCodes: Array.isArray(s.usedCodes) ? s.usedCodes.slice() : [],
+    codeStamps: Object.assign({}, s.codeStamps||{}),
+    ownedHeroes: Object.assign({}, d.ownedHeroes, s.ownedHeroes||{}),
+    ownedBundles: Object.assign({}, d.ownedBundles, s.ownedBundles||{}),
     upg: Object.assign({}, d.upg, s.upg||{}),
     rank: Object.assign({}, d.rank, s.rank||{}),
     daily: Object.assign({}, d.daily, s.daily||{}),
+    weekly: Object.assign({}, d.weekly, s.weekly||{}),
     week: Object.assign({}, d.week, s.week||{}),
     stats: Object.assign({}, d.stats, s.stats||{}, {
       heroes: Object.assign({}, d.stats.heroes, (s.stats && s.stats.heroes) || {}),
     }),
     ach: Object.assign({}, s.ach||{}),
+    checkin: Object.assign({ last:'', days:[] }, s.checkin||{}, {
+      days: Array.isArray(s.checkin && s.checkin.days) ? s.checkin.days.slice(0, 7) : [],
+    }),
+    tasks: {
+      date: (s.tasks && s.tasks.date) || '',
+      progress: Object.assign({ boxes:0, escapes:0, gadgets:0, daily:0 }, (s.tasks && s.tasks.progress)||{}),
+      claimed: Object.assign({}, (s.tasks && s.tasks.claimed)||{}),
+    },
+    history: Array.isArray(s.history) ? s.history.slice(0, 20) : [],
     settings: Object.assign({}, d.settings, s.settings||{}),
   });
   merged.onboarded = (s.onboarded !== undefined) ? !!s.onboarded : ((s.runs||0) > 0);
+  merged.coins = Math.max(0, Math.floor(Number(s.coins) || 0));
   if (!s.total) merged.total = s.points || 0;
   return merged;
 }
@@ -1150,6 +1449,17 @@ const MAPS = [
     desc:'传送带把货和人一起推走，炮塔与无人机交叉巡逻。轨道保险箱锁着星尘龟粮，得先找到权限卡。', glow:'#8fa6ff', tip:'🚚 传送带会推着你走，别被送进炮塔的视线。' },
   { id:'power', name:'断电货仓', tag:'绝密区', tagCls:'hard', diff:6, w:48, h:30, theme:'power', seed:9109, build:buildPower,
     desc:'全仓断电，只有头灯照出一小圈。找到墙上的电闸按 F 拉闸，可让电子眼和炮塔短暂离线，但黑暗不会退。', glow:'#c79cff', tip:'🔌 靠近电闸按 F：电子警戒离线 15 秒，黑暗仍在。' },
+  { id:'neon', name:'霓虹码头', tag:'商城限定', tagCls:'hard', diff:5, w:48, h:30, theme:'neon', seed:3307, build:buildOrbit,
+    desc:'商城限定港区。传送带、霓虹灯牌和自动炮塔交错，箱流更密；必须先兑换通行证才能进入。', glow:'#ff63d8', shopOnly:true, tip:'🚚 传送带会推着你走；商城限定地图，不参与普通解锁。' },
+  { id:'wreck', name:'黑潮沉船', tag:'高危区', tagCls:'hard', diff:4, w:46, h:30, theme:'wreck', seed:5219, build:buildWreck,
+    desc:'锈蚀船体断成三段，涨潮的舱室会拖慢脚步，海藻丛能藏身。遗物箱里可能开出一整颗沉船珍珠。', glow:'#4fe0cf', weather:'rain',
+    field:{ speed:0.94, label:'潮水拖拽' }, tip:'潮湿舱室会拖慢移动；贴着海藻丛走，能躲开巡逻视线。' },
+  { id:'greenhouse', name:'月面温室', tag:'绝密区', tagCls:'hard', diff:5, w:44, h:28, theme:'greenhouse', seed:6823, build:buildGreenhouse,
+    desc:'低重力温室，藤架和水渠把视线切碎。跳跃落点更飘，培养箱里长着高价值月面蜜瓜；出口在温室另一端。', glow:'#9fef8d', weather:'clear',
+    field:{ speed:1.14, extract:1.08, label:'低重力' }, tip:'低重力让你跑得更快，也会滑得更远；水渠和藤架能断开视线。' },
+  { id:'dunes', name:'沙海遗迹', tag:'绝密区', tagCls:'hard', diff:6, w:48, h:30, theme:'dunes', seed:8431, build:buildDunes,
+    desc:'半埋的遗迹和流沙坑，风沙会压低头灯。封存箱里是琥珀龟粮；最深处有被沙暴掩住的传说箱。', glow:'#ffc46a', weather:'storm',
+    field:{ speed:0.92, alert:1.12, label:'流沙风沙' }, tip:'流沙会拖住脚步；风沙让警觉更容易上涨，尽量贴着墙走。' },
   { id:'practice', name:'训练舱', tag:'训练', tagCls:'', diff:1, w:28, h:20, theme:'vault', seed:505, build:buildPractice, hidden:true,
     desc:'新手训练场，不结算积分与段位。开一个箱子，走到撤离点，就算毕业。', glow:'#8df3ff' },
 ];
@@ -1160,6 +1470,24 @@ const DAILY_MODS = [
   { id:'extract', ico:'⏳', n:'撤离缓慢', d:'撤离读条时间 +50%' },
   { id:'start',  ico:'👁️', n:'已被盯上', d:'开局警觉直接到 30' },
 ];
+const WEATHERS = [
+  { id:'clear', n:'晴朗', ico:'☀', d:'能见度正常，无额外影响', speed:1, alert:1, extract:1, loot:1 },
+  { id:'rain',  n:'酸雨', ico:'🌧', d:'开箱警觉 +15%，移速 -8%', speed:0.92, alert:1.15, extract:1, loot:1 },
+  { id:'fog',   n:'浓雾', ico:'🌫', d:'移速 -12%，撤离读条 +20%', speed:0.88, alert:1, extract:1.2, loot:1 },
+  { id:'storm', n:'沙暴', ico:'🌪', d:'开箱价值 +15%，警觉 +20%', speed:0.94, alert:1.2, extract:1.05, loot:1.15 },
+];
+function makeWeather(mapDef, league){
+  if (mapDef && mapDef.weather){
+    return WEATHERS.find(w => w.id === mapDef.weather) || WEATHERS[0];
+  }
+  if (league && league.seed){
+    const rnd = mulberry32(league.seed + 4409);
+    return WEATHERS[Math.floor(rnd()*WEATHERS.length)];
+  }
+  // 普通排位局固定晴朗，避免天气随机影响 RP；天气机制主要出现在远征图 / 周常 / 每日。
+  return WEATHERS[0];
+}
+
 function dayNumber(){
   const d = new Date();
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
@@ -1192,6 +1520,44 @@ function dailyConfig(forceMapIdx){
     reward: 70 + map.diff * 10,
   };
 }
+const WEEKLY_MODS = [
+  { id:'alert', ico:'🚨', n:'高压巡查', d:'本局警觉增长 +35%' },
+  { id:'extract', ico:'📅', n:'延时撤离', d:'撤离读条时间 +50%' },
+  { id:'ammo', ico:'🫧', n:'定量弹药', d:'本局泡泡枪弹药减半' },
+  { id:'speed', ico:'💨', n:'逆风行军', d:'本局移速 -12%' },
+  { id:'loot', ico:'💰', n:'黑市溢价', d:'本局货物价值 +20%' },
+  { id:'start', ico:'👁️', n:'已被盯上', d:'开局警觉直接到 40' },
+];
+function weeklyConfig(forceMapIdx){
+  const wk = weekKey();
+  const weekNum = parseInt(wk.replace(/-/g, ''), 10) || 1;
+  let mapIdx = (typeof forceMapIdx === 'number' && forceMapIdx >= 0 && MAPS[forceMapIdx]) ? forceMapIdx : -1;
+  if (mapIdx < 0){
+    const pool = MAPS.map((m,i)=> (!m.hidden && !m.shopOnly) ? i : -1).filter(i=>i>=0);
+    const unlocked = pool.filter(i => save && save.unlocked && save.unlocked[MAPS[i].id]);
+    const use = unlocked.length ? unlocked : [0];
+    mapIdx = use[weekNum % use.length];
+  }
+  const map = MAPS[mapIdx];
+  const rnd = mulberry32(weekNum * 977 + mapIdx * 431);
+  const pool = WEEKLY_MODS.slice();
+  const mods = [];
+  while (mods.length < 3 && pool.length){
+    const i = Math.floor(rnd()*pool.length);
+    mods.push(pool.splice(i,1)[0]);
+  }
+  return { key:wk, weekNum, mapIdx, mods, seed:map.seed + weekNum * 7919 + mapIdx * 131,
+    goal: 120 + map.diff * 20, reward: 160 + map.diff * 15 };
+}
+function ensureWeekly(){
+  const base = weeklyConfig();
+  if (!save.weekly || save.weekly.key !== base.key){
+    save.weekly = { key:base.key, mapIdx:base.mapIdx, tries:0, cleared:false, best:0 };
+  }
+  if (!(save.weekly.mapIdx >= 0)) save.weekly.mapIdx = base.mapIdx;
+  return weeklyConfig(save.weekly.mapIdx);
+}
+
 function ensureDaily(){
   const base = dailyConfig();
   if (!save.daily || save.daily.date !== base.date){
@@ -1254,6 +1620,74 @@ function ensureWeek(){
   }
   return save.week;
 }
+
+/* ---------- 游戏中心：签到 / 每日任务 / 对局记录 ---------- */
+const CHECKIN_REWARDS = [40, 60, 80, 100, 140, 180, 300];
+const DAILY_TASKS = [
+  { id:'boxes',   ico:'📦', n:'撬箱练习', d:'今日累计开箱 5 个', target:5, reward:40 },
+  { id:'escapes', ico:'🏁', n:'带货回家', d:'今日成功带货撤离 1 次', target:1, reward:50 },
+  { id:'gadgets', ico:'🧰', n:'道具熟练', d:'今日使用 3 件道具', target:3, reward:40 },
+  { id:'daily',   ico:'📅', n:'今日挑战', d:'完成今日挑战 1 次', target:1, reward:60 },
+];
+function ensureCheckin(){
+  if (!save.checkin || typeof save.checkin !== 'object') save.checkin = { last:'', days:[] };
+  if (!Array.isArray(save.checkin.days)) save.checkin.days = [];
+  if (save.checkin.last && save.checkin.last !== dayKey() && save.checkin.last !== dayKeyOffset(-1)){
+    save.checkin.days = [];
+  }
+  if (save.checkin.days.length >= 7 && save.checkin.last !== dayKey()) save.checkin.days = [];
+  return save.checkin;
+}
+function claimCheckin(){
+  const c = ensureCheckin();
+  if (c.last === dayKey()) return { ok:false, msg:'今天已经签到过了，明天再来。' };
+  if (c.last !== dayKeyOffset(-1) || c.days.length >= 7) c.days = [];
+  const day = c.days.length + 1;
+  const reward = CHECKIN_REWARDS[day-1] || 40;
+  c.days.push(day);
+  c.last = dayKey();
+  save.points = (save.points||0) + reward;
+  save.stats.checkins = (save.stats.checkins||0) + 1;
+  persist();
+  return { ok:true, msg:'✅ 签到第 ' + day + ' 天：+' + reward + ' 积分' };
+}
+function ensureTasks(){
+  const d = dayKey();
+  if (!save.tasks || save.tasks.date !== d){
+    save.tasks = { date:d, progress:{ boxes:0, escapes:0, gadgets:0, daily:0 }, claimed:{} };
+  }
+  if (!save.tasks.progress) save.tasks.progress = { boxes:0, escapes:0, gadgets:0, daily:0 };
+  if (!save.tasks.claimed) save.tasks.claimed = {};
+  return save.tasks;
+}
+function taskCompleted(t, tk){
+  tk = tk || ensureTasks();
+  return (tk.progress[t.id]||0) >= t.target;
+}
+function claimTask(id){
+  const t = DAILY_TASKS.find(x => x.id === id);
+  const tk = ensureTasks();
+  if (!t) return { ok:false, msg:'任务不存在。' };
+  if (tk.claimed[t.id]) return { ok:false, msg:'这个任务今天已经领取过了。' };
+  if ((tk.progress[t.id]||0) < t.target) return { ok:false, msg:'任务还没完成，再下潜一局。' };
+  tk.claimed[t.id] = true;
+  save.points = (save.points||0) + t.reward;
+  save.stats.tasks = (save.stats.tasks||0) + 1;
+  persist();
+  return { ok:true, msg:'✅ 已领取「' + t.n + '」：+' + t.reward + ' 积分' };
+}
+function recordHistory(kind, keptVal, total){
+  const m = MAPS[run.mapIdx];
+  const h = {
+    at: Date.now(), date: dayKey(), map: m.id, hero: run.hero ? run.hero.id : '',
+    mode: run.mode, result: kind, val: keptVal || 0, total: total || 0,
+    boxes: run.boxes || 0, time: run.t || 0,
+  };
+  save.history = Array.isArray(save.history) ? save.history : [];
+  save.history.unshift(h);
+  if (save.history.length > 20) save.history.length = 20;
+}
+
 const WEEK_GOALS = [
   { id:'daily', n:'每日挑战通关', target:3 },
   { id:'contracts', n:'完成普通局悬赏', target:2 },
@@ -1817,6 +2251,215 @@ function buildPower(def){
   return m;
 }
 
+/* ---------- 黑潮沉船 ---------- */
+function buildWreck(def){
+  const m = baseMap(def);
+  const rnd = mulberry32(def.seed);
+  m.start = { x: 5*T, y: 8*T };
+  m.exit = { x: (def.w-4)*T, y: 22*T };
+  makeClear(m, 5, 8, 3);
+  makeClear(m, def.w-4, 22, 3);
+
+  // 三段船体隔舱，留出缺口
+  [14, 26, 36].forEach((bx)=>{
+    fillT(m, bx, 1, 1, def.h-2, 1);
+    [6, 15, 24].forEach(gy=>{
+      for (let dy=-1; dy<=1; dy++){
+        const yy = gy+dy;
+        if (yy>0 && yy<def.h-1) m.tiles[tileIdx(m,bx,yy)] = 0;
+      }
+    });
+  });
+  // 船体横梁
+  fillT(m, 15, 4, 10, 1, 1);
+  fillT(m, 27, 9, 8, 1, 1);
+  fillT(m, 16, 25, 9, 1, 1);
+  fillT(m, 37, 17, 7, 1, 1);
+
+  // 涨潮舱室
+  fillT(m, 15, 18, 10, 8, 2);
+  fillT(m, 27, 20, 7, 6, 2);
+  fillT(m, 37, 5, 7, 6, 2);
+  // 海藻藏身
+  fillT(m, 7, 18, 3, 3, 3);
+  fillT(m, 17, 10, 3, 3, 3);
+  fillT(m, 29, 6, 3, 3, 3);
+  fillT(m, 39, 25, 3, 3, 3);
+  fillT(m, 20, 25, 3, 2, 3);
+
+  // 穿舱通风口
+  addVent(m, 8, 25, 39, 4);
+  addVent(m, 34, 22, 10, 10);
+
+  // 箱子：遗物箱为主
+  const list = ['relic','relic','relic','relic','cold','cold','conf','conf','lab','freezer','orb'];
+  list.forEach(kind=>{ const p = trySpot(m, rnd, 150); if (p) addBox(m, p.x, p.y, kind); });
+  addBox(m, 39*T, 24*T, 'air');
+
+  // 警戒
+  addEye(m, 'camera', 20*T, 3.5*T, 90*D2R, { range: 320 });
+  addEye(m, 'camera', 32*T, 15*T, 180*D2R, { range: 300 });
+  addEye(m, 'turret', 41*T, 10*T, 180*D2R, { range: 250, fov: 46*D2R });
+  addUnit(m, 'dog', [
+    { x: 18*T, y: 11*T }, { x: 31*T, y: 11*T }, { x: 31*T, y: 24*T }, { x: 18*T, y: 24*T },
+  ]);
+  addUnit(m, 'elite', [
+    { x: 29*T, y: 3.5*T }, { x: 41*T, y: 3.5*T }, { x: 41*T, y: 16*T }, { x: 29*T, y: 16*T },
+  ]);
+  addUnit(m, 'drone', [
+    { x: 19*T, y: 7*T }, { x: 35*T, y: 7*T }, { x: 35*T, y: 19*T }, { x: 19*T, y: 19*T },
+  ]);
+
+  addItem(m, 6*T, 24*T, 'gadget', 'spike');
+  addItem(m, 19*T, 13*T, 'gadget', 'scout');
+  addItem(m, 30*T, 18*T, 'gadget', 'escape');
+  addItem(m, 10*T, 5*T, 'ammo');
+  addItem(m, 38*T, 14*T, 'ammo');
+  addItem(m, 24*T, 23*T, 'card');
+
+  for (let i=0;i<130;i++){
+    m.deco.push({ x:rnd()*m.w*T, y:rnd()*m.h*T, r:1+rnd()*2.4, a:.05+rnd()*.12, t:rnd()>.7?1:0 });
+  }
+  return m;
+}
+
+/* ---------- 月面温室 ---------- */
+function buildGreenhouse(def){
+  const m = baseMap(def);
+  const rnd = mulberry32(def.seed);
+  m.start = { x: 5*T, y: 14*T };
+  m.exit = { x: (def.w-4)*T, y: 14*T };
+  makeClear(m, 5, 14, 3);
+  makeClear(m, def.w-4, 14, 3);
+
+  // 玻璃隔断与门洞
+  [14, 28].forEach(bx=>{
+    fillT(m, bx, 1, 1, def.h-2, 1);
+    [6, 14, 22].forEach(gy=>{
+      for (let dy=-1; dy<=1; dy++){
+        const yy=gy+dy;
+        if (yy>0 && yy<def.h-1) m.tiles[tileIdx(m,bx,yy)] = 0;
+      }
+    });
+  });
+  // 横向种植架
+  fillT(m, 4, 6, 9, 1, 1);
+  fillT(m, 16, 5, 11, 1, 1);
+  fillT(m, 30, 7, 10, 1, 1);
+  fillT(m, 4, 21, 9, 1, 1);
+  fillT(m, 16, 23, 11, 1, 1);
+  fillT(m, 30, 20, 10, 1, 1);
+
+  // 水渠和种植床
+  fillT(m, 16, 9, 10, 2, 2);
+  fillT(m, 30, 13, 9, 2, 2);
+  fillT(m, 5, 10, 7, 2, 2);
+  fillT(m, 6, 16, 6, 3, 4);
+  fillT(m, 17, 16, 8, 3, 4);
+  fillT(m, 31, 22, 7, 3, 4);
+  fillT(m, 31, 4, 7, 2, 4);
+
+  // 通风口与低重力区
+  addVent(m, 9, 24, 37, 5);
+  addVent(m, 36, 12, 12, 18);
+  m.darkZones.push({ x: 29*T, y: 1*T, w: 13*T, h: 7*T });
+
+  const list = ['moon','moon','moon','moon','vine','vine','rare','rare','medic','cold','conf','data'];
+  list.forEach(kind=>{ const p = trySpot(m, rnd, 130); if (p) addBox(m, p.x, p.y, kind); });
+  addBox(m, 39*T, 25*T, 'air');
+
+  addEye(m, 'camera', 20*T, 2.5*T, 90*D2R, { range: 310 });
+  addEye(m, 'camera', 36*T, 17*T, 180*D2R, { range: 310 });
+  addUnit(m, 'drone', [
+    { x: 18*T, y: 12*T }, { x: 38*T, y: 12*T }, { x: 38*T, y: 25*T }, { x: 18*T, y: 25*T },
+  ]);
+  addUnit(m, 'guard', [
+    { x: 17*T, y: 3*T }, { x: 26*T, y: 3*T }, { x: 26*T, y: 11*T }, { x: 17*T, y: 11*T },
+  ]);
+  addUnit(m, 'gecko', [
+    { x: 30*T, y: 8*T }, { x: 42*T, y: 8*T }, { x: 42*T, y: 18*T }, { x: 30*T, y: 18*T },
+  ]);
+
+  addItem(m, 7*T, 8*T, 'gadget', 'clover');
+  addItem(m, 20*T, 19*T, 'gadget', 'scout');
+  addItem(m, 34*T, 24*T, 'gadget', 'shell');
+  addItem(m, 10*T, 12*T, 'ammo');
+  addItem(m, 38*T, 17*T, 'ammo');
+  addItem(m, 27*T, 25*T, 'card');
+
+  for (let i=0;i<120;i++){
+    m.deco.push({ x:rnd()*m.w*T, y:rnd()*m.h*T, r:1+rnd()*2, a:.05+rnd()*.12, t:rnd()>.55?1:0 });
+  }
+  return m;
+}
+
+/* ---------- 沙海遗迹 ---------- */
+function buildDunes(def){
+  const m = baseMap(def);
+  const rnd = mulberry32(def.seed);
+  m.start = { x: 4*T, y: 15*T };
+  m.exit = { x: (def.w-4)*T, y: 15*T };
+  makeClear(m, 4, 15, 3);
+  makeClear(m, def.w-4, 15, 3);
+
+  // 半埋遗迹：断墙与石柱
+  const blocks = [
+    [9,4,5,2], [18,7,2,5], [25,3,4,2], [32,8,2,5], [39,4,5,2],
+    [9,24,5,2], [18,20,2,5], [25,25,4,2], [32,21,2,5], [39,24,5,2],
+    [12,13,3,2], [29,12,4,2]
+  ];
+  blocks.forEach(b=>fillT(m, b[0], b[1], b[2], b[3], 1));
+
+  // 流沙坑（视为减速地形）
+  fillT(m, 14, 17, 5, 5, 2);
+  fillT(m, 28, 16, 6, 4, 2);
+  fillT(m, 36, 11, 4, 5, 2);
+  fillT(m, 5, 8, 4, 4, 2);
+  // 风沙响沙地
+  fillT(m, 15, 9, 7, 2, 4);
+  fillT(m, 30, 24, 7, 2, 4);
+  fillT(m, 6, 23, 5, 2, 4);
+
+  // 沙下通风道
+  addVent(m, 13, 6, 36, 25);
+  addVent(m, 35, 7, 12, 21);
+
+  const list = ['dune','dune','dune','dune','armor','armor','conf','conf','relief','relic','relic'];
+  list.forEach(kind=>{
+    if (kind === 'relief') kind = 'legend';
+    const p = trySpot(m, rnd, 150);
+    if (p) addBox(m, p.x, p.y, kind);
+  });
+  addBox(m, 41*T, 25*T, 'air');
+
+  // 遗迹警戒
+  addEye(m, 'turret', 27*T, 16*T, 0*D2R, { range: 265, fov: 48*D2R });
+  addEye(m, 'camera', 20*T, 3*T, 90*D2R, { range: 320 });
+  addEye(m, 'camera', 37*T, 21*T, 180*D2R, { range: 320 });
+  addUnit(m, 'dog', [
+    { x: 16*T, y: 12*T }, { x: 33*T, y: 12*T }, { x: 33*T, y: 22*T }, { x: 16*T, y: 22*T },
+  ]);
+  addUnit(m, 'elite', [
+    { x: 26*T, y: 6*T }, { x: 42*T, y: 6*T }, { x: 42*T, y: 18*T }, { x: 26*T, y: 18*T },
+  ]);
+  addUnit(m, 'musky', [
+    { x: 10*T, y: 18*T }, { x: 25*T, y: 18*T }, { x: 25*T, y: 26*T }, { x: 10*T, y: 26*T },
+  ]);
+
+  addLaser(m, 8*T, 6*T, 20*T, 6*T);
+  addItem(m, 8*T, 18*T, 'gadget', 'spike');
+  addItem(m, 22*T, 25*T, 'gadget', 'smoke');
+  addItem(m, 37*T, 14*T, 'gadget', 'bait');
+  addItem(m, 12*T, 12*T, 'ammo');
+  addItem(m, 41*T, 20*T, 'ammo');
+  addItem(m, 31*T, 6*T, 'card');
+
+  for (let i=0;i<140;i++){
+    m.deco.push({ x:rnd()*m.w*T, y:rnd()*m.h*T, r:1+rnd()*2.6, a:.04+rnd()*.10, t:rnd()>.65?1:0 });
+  }
+  return m;
+}
+
 function buildPractice(def){
   const m = baseMap(def);
   m.exit = { x: 3.2*T, y: 10*T };
@@ -1847,6 +2490,10 @@ const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
 let state = 'menu';     // menu | play | pause | end
 let opsTab = 'daily';
+let shopTab = 'maps';
+let shopConfirm = '';
+let centerTab = 'checkin';
+let mapPage = 0;
 let M = null;           // 当前地图
 let mapIdx = 0;
 let bubbles = [];
@@ -1867,7 +2514,8 @@ const run = {
   seen:false, lossRatio:0.5, alertMul:1, scent:false, shake:0,
   pressed:false, gadgetsUsed:0, bubbleHits:0, alarms:0, bubbleShots:0,
   abilityUses:0, contract:null, event:null, eventDone:true, eventAt:0,
-  surgeT:0, mode:'normal', daily:null,
+  surgeT:0, mode:'normal', daily:null, weekly:null, weather:null,
+  speedMul:1, lootMul:1, combo:0, comboT:0, comboBest:0, comboBonus:0, lastBoxT:-99,
 };
 
 const SHELL_KEEP = [0.5, 0.43, 0.36, 0.29, 0.23];
@@ -1886,16 +2534,127 @@ const HEROES = [
     perk:'被抓多留 15% 货<br>警觉衰减+25%·移速-5%',
     act:{ id:'shield', n:'硬化', ico:'🛡️', cd:20, dur:4, d:'4 秒内被发现不长警觉' },
     mods:{ keep:0.15, decay:1.25, speed:0.95 } },
+  { id:'leihui', name:'雷影龟', tag:'电磁专精', short:'EMP 离线 6 秒', color:'#c7a6ff',
+    perk:'移速 +8%<br>被抓多留 5% 货',
+    act:{ id:'emp', n:'EMP', ico:'⚡', cd:22, dur:6, d:'6 秒电子眼 / 炮塔 / 激光离线' },
+    mods:{ speed:1.08, keep:0.05 } },
+  { id:'tiebi', name:'铁壁龟', tag:'重装专精', short:'被抓多留 25%', color:'#ff9d5c',
+    perk:'被抓多留 25% 货<br>移速 -10% · 泡泡 +4',
+    act:{ id:'shield', n:'铁壁', ico:'🛡️', cd:20, dur:6, d:'6 秒内被发现不长警觉' },
+    mods:{ keep:0.25, speed:0.9, ammo:4 } },
 ];
 const HERO_MODS_DEFAULT = { open:1, speed:1, extract:1, ammo:0, keep:0, decay:1, luck:0 };
 function heroById(id){ return HEROES.find(h => h.id === id) || null; }
+function isHeroOwned(id){
+  const h = heroById(id);
+  return !!h && !!(save && save.ownedHeroes && save.ownedHeroes[id]);
+}
+
+/* ---------- 乌龟币商城 ---------- */
+// 官方码只保留哈希键，不在界面与源码中展示明文。
+function codeKey(raw){
+  const s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++){
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h ^= h >>> 13;
+  h = Math.imul(h, 0x5bd1e995);
+  h ^= h >>> 15;
+  return (h >>> 0).toString(36).toUpperCase();
+}
+function oneMonthAfter(ts){
+  const d = new Date(ts);
+  const day = d.getDate();
+  d.setMonth(d.getMonth() + 1);
+  if (d.getDate() < day) d.setDate(0);
+  return d.getTime();
+}
+const REDEEM_CODES = {
+  '19GZ1K3':  { coins: 648,  label: 'Hu Games 官方福利码' },
+  '1SWSNR1':  { coins: 6,    label: '乌龟币小额补给码' },
+  '1Z0Y3A9':  { coins: 6480, label: '乌龟币大额补给码' },
+};
+const SHOP_CATALOG = {
+  maps: [
+    { id:'map-zone',   kind:'map',   map:'zone',   cost:400,  name:'战区补给点通行证', tag:'进阶区', ico:'🪖', desc:'提前进入战区补给点：集装箱、摄像头与双线巡逻。' },
+    { id:'map-vault',  kind:'map',   map:'vault',  cost:550,  name:'机密实验舱通行证', tag:'高危区', ico:'🧪', desc:'提前进入机密实验舱：激光、炮塔与权限门，深处有传说龟粮。' },
+    { id:'map-market', kind:'map',   map:'market', cost:700,  name:'夜市冷库通行证',   tag:'极寒区', ico:'❄️', desc:'提前进入夜市冷库：冰面打滑，通风管能穿墙。' },
+    { id:'map-orbit',  kind:'map',   map:'orbit',  cost:900,  name:'轨道货站通行证',   tag:'绝密区', ico:'🛰️', desc:'提前进入轨道货站：传送带、炮塔与轨道保险箱。' },
+    { id:'map-power',  kind:'map',   map:'power',  cost:1100, name:'断电货仓通行证',   tag:'绝密区', ico:'🔌', desc:'提前进入断电货仓：全图黑暗，拉闸让电子警戒离线。' },
+    { id:'map-neon',   kind:'map',   map:'neon',   cost:1500, name:'霓虹码头通行证',   tag:'商城限定', ico:'🌃', desc:'商城限定港区：霓虹灯牌、传送带与密集箱流，不参与普通解锁。' },
+  ],
+  heroes: [
+    { id:'hero-leihui', kind:'hero', hero:'leihui', cost:1500, name:'雷影龟', tag:'电磁专精', ico:'⚡', desc:'EMP 让电子眼、炮塔与激光离线 6 秒；移速 +8%。' },
+    { id:'hero-tiebi',  kind:'hero', hero:'tiebi',  cost:1300, name:'铁壁龟', tag:'重装专精', ico:'🛡️', desc:'被抓多留 25% 货，泡泡 +4；移速 -10%。' },
+  ],
+  bundles: [
+    { id:'bundle-neon', kind:'bundle', cost:2400, name:'霓虹摸金组合包', tag:'组合包', ico:'🎁', desc:'霓虹码头通行证 + 雷影龟，比单买省 600 龟币。', maps:['neon'], heroes:['leihui'] },
+    { id:'bundle-heavy', kind:'bundle', cost:2000, name:'断电重装组合包', tag:'组合包', ico:'🧰', desc:'断电货仓通行证 + 铁壁龟，正面硬扛巡逻。', maps:['power'], heroes:['tiebi'] },
+    { id:'bundle-allmaps', kind:'bundle', cost:2800, name:'全图通行证', tag:'组合包', ico:'🗺️', desc:'一次解锁全部普通地图与霓虹码头，适合直接开荒。', maps:['zone','vault','market','orbit','power','neon'], heroes:[] },
+  ],
+};
+function shopItems(kind){ return SHOP_CATALOG[kind] || []; }
+function isMapOwned(id){ return !!(save && save.unlocked && save.unlocked[id]); }
+function isBundleOwned(id){ return !!(save && save.ownedBundles && save.ownedBundles[id]); }
+function bundleAllOwned(item){
+  return (item.maps||[]).every(isMapOwned) && (item.heroes||[]).every(isHeroOwned);
+}
+function shopItemOwned(item){
+  if (item.kind === 'map') return isMapOwned(item.map);
+  if (item.kind === 'hero') return isHeroOwned(item.hero);
+  return isBundleOwned(item.id) || bundleAllOwned(item);
+}
+function redeemCode(raw){
+  const code = codeKey(raw);
+  if (!code) return { ok:false, msg:'请输入兑换码。' };
+  const def = REDEEM_CODES[code];
+  if (!def) return { ok:false, msg:'兑换码无效，请检查后重试。' };
+  if (!save.codeStamps || typeof save.codeStamps !== 'object') save.codeStamps = {};
+  const last = Number(save.codeStamps[code] || 0);
+  if (last){
+    const until = oneMonthAfter(last);
+    if (Date.now() < until){
+      const days = Math.max(1, Math.ceil((until - Date.now()) / 86400000));
+      return { ok:false, msg:'该兑换码一个月内只能兑换一次，约 ' + days + ' 天后可再次使用。' };
+    }
+  }
+  save.codeStamps[code] = Date.now();
+  save.coins = (save.coins || 0) + def.coins;
+  persist();
+  return { ok:true, msg:'✅ ' + (def.label || '兑换成功') + '：+' + def.coins + ' 龟币' };
+}
+function buyShopItem(id){
+  const all = [].concat(SHOP_CATALOG.maps, SHOP_CATALOG.heroes, SHOP_CATALOG.bundles);
+  const item = all.find(x => x.id === id);
+  if (!item) return { ok:false, msg:'商品不存在。' };
+  if (shopItemOwned(item)) return { ok:false, msg:'这个商品已经拥有了。' };
+  if ((save.coins || 0) < item.cost) return { ok:false, msg:'龟币不够：还差 ' + (item.cost - (save.coins || 0)) + ' 龟币。' };
+  save.coins -= item.cost;
+  if (item.kind === 'map'){
+    save.unlocked[item.map] = true;
+  } else if (item.kind === 'hero'){
+    save.ownedHeroes[item.hero] = true;
+  } else {
+    save.ownedBundles[item.id] = true;
+    (item.maps||[]).forEach(id => { save.unlocked[id] = true; });
+    (item.heroes||[]).forEach(id => { save.ownedHeroes[id] = true; });
+  }
+  persist();
+  return { ok:true, msg:'✅ 已兑换「' + item.name + '」' + (item.kind === 'bundle' ? '，内容已入库。' : '。') };
+}
 function heroIcon(h){
   const c = h.color;
   const acc = h.id === 'chegan'
     ? '<path d="M43 39 l-7 10 h4 l-3 8 9 -12 h-5 z" fill="#ffd93d" stroke="#0a0d24" stroke-width="2.4" stroke-linejoin="round"/>'
     : (h.id === 'liangshao'
       ? '<path d="M41 39 l8 3 v6 c0 5 -8 9 -8 9 c0 0 -8 -4 -8 -9 v-6 z" fill="#b8ff7a" stroke="#0a0d24" stroke-width="2.4" stroke-linejoin="round"/>'
-      : '<rect x="38" y="40" width="12" height="13" rx="3" fill="#ffd93d" stroke="#0a0d24" stroke-width="2.4"/><path d="M40 44 h8" stroke="#0a0d24" stroke-width="2"/>');
+      : (h.id === 'leihui'
+        ? '<path d="M42 39 l-7 12 h7 l-3 8 10 -13 h-7 z" fill="#c7a6ff" stroke="#0a0d24" stroke-width="2.4" stroke-linejoin="round"/>'
+        : (h.id === 'tiebi'
+          ? '<path d="M41 39 l8 3 v6 c0 5 -8 9 -8 9 c0 0 -8 -4 -8 -9 v-6 z" fill="#ff9d5c" stroke="#0a0d24" stroke-width="2.4" stroke-linejoin="round"/><path d="M37 45 h8" stroke="#0a0d24" stroke-width="2"/>'
+          : '<rect x="38" y="40" width="12" height="13" rx="3" fill="#ffd93d" stroke="#0a0d24" stroke-width="2.4"/><path d="M40 44 h8" stroke="#0a0d24" stroke-width="2"/>')));
   return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
     '<circle cx="32" cy="32" r="29" fill="#111838" stroke="#0a0d24" stroke-width="4"/>' +
     '<ellipse cx="32" cy="33" rx="19" ry="16" fill="#7fd94f" stroke="#0a0d24" stroke-width="3"/>' +
@@ -1956,6 +2715,142 @@ function sfx(type){
 const $ = id => document.getElementById(id);
 const hud = $('hud'), overlay = $('overlay'), screen = $('screen'), splash = $('splash'), upd = $('upd'), loginEl = $('login');
 const elPrompt = $('prompt'), elToast = $('toast'), elSlots = $('slots');
+const UI_ICON = (d, a='') => '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</g>' +
+  (a ? '<g fill="currentColor" stroke="none" opacity=".18">' + a + '</g>' : '');
+const UI_ICONS = (() => {
+  const I = {
+    cart: UI_ICON('<path d="M3 4h2.2l2.2 10.5h9.8l2-7.2H6.4"/><path d="M9.5 14.5h8.4"/><circle cx="9.2" cy="19" r="1.4" fill="currentColor" stroke="none"/><circle cx="17.4" cy="19" r="1.4" fill="currentColor" stroke="none"/>'),
+    gamepad: UI_ICON('<path d="M7.2 8h9.6a4.2 4.2 0 0 1 4.2 4.2v4.1a2.6 2.6 0 0 1-4.5 1.8l-1.2-1.3H8.7l-1.2 1.3a2.6 2.6 0 0 1-4.5-1.8v-4.1A4.2 4.2 0 0 1 7.2 8z"/><path d="M7.2 11v4M5.2 13h4"/><circle cx="16.5" cy="11.2" r="1" fill="currentColor" stroke="none"/><circle cx="18.5" cy="13.5" r="1" fill="currentColor" stroke="none"/>'),
+    gear: UI_ICON('<path d="M4 6.5h16M4 12h16M4 17.5h16"/><circle cx="8" cy="6.5" r="2.1"/><circle cx="15.5" cy="12" r="2.1"/><circle cx="10" cy="17.5" r="2.1"/>'),
+    speaker: UI_ICON('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a5 5 0 0 1 0 6M18.4 6.6a8.5 8.5 0 0 1 0 10.8"/>'),
+    mute: UI_ICON('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/>'),
+    coin: UI_ICON('<path d="M12 3.6l7.2 4.2v8.4L12 20.4l-7.2-4.2V7.8z"/><path d="M12 7l3.6 5-3.6 5-3.6-5z"/>'),
+    shell: UI_ICON('<path d="M12 19.5c-4.8 0-8-3-8-7.2C4 7.7 7.4 4.5 12 4.5s8 3.2 8 7.8c0 4.2-3.2 7.2-8 7.2z"/><path d="M12 16.8c-2.8 0-4.5-1.8-4.5-4.2 0-2.3 1.9-4 4.5-4s4.5 1.7 4.5 4c0 2.4-1.7 4.2-4.5 4.2z"/><path d="M12 13.8c-1.2 0-2-.8-2-1.8 0-1 .9-1.8 2-1.8s2 .8 2 1.8c0 1-.8 1.8-2 1.8z"/>'),
+    calendar: UI_ICON('<rect x="4" y="6" width="16" height="14" rx="3"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/><circle cx="8" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1" fill="currentColor" stroke="none"/>'),
+    lock: UI_ICON('<rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none"/>'),
+    grad: UI_ICON('<path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v4c3 2 7 2 10 0v-4M20 10v5"/>'),
+    user: UI_ICON('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.4-4 4.3-6 7-6s5.6 2 7 6"/>'),
+    turtle: UI_ICON('<ellipse cx="11.5" cy="13" rx="6.6" ry="4.7"/><circle cx="19" cy="10.5" r="2.3"/><path d="M5 10l-1.8-2M5 16l-1.8 2M18 16l1.8 2M8 12h7M11.5 9v7.5"/>'),
+    check: UI_ICON('<circle cx="12" cy="12" r="8.2"/><path d="M8.2 12.2l2.5 2.6 5.4-5.7"/>'),
+    alert: UI_ICON('<path d="M12 3l8.5 16H3.5z"/><path d="M12 8v5"/><circle cx="12" cy="16.7" r="1.1" fill="currentColor" stroke="none"/>'),
+    clipboard: UI_ICON('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM8 11h8M8 15h6"/>'),
+    trophy: UI_ICON('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3M12 14v3M8 21h8M9 17h6"/>'),
+    box: UI_ICON('<path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8M7 6.5l8 4"/>'),
+    shield: UI_ICON('<path d="M12 3l7 3v6c0 5-4 7-7 9-3-2-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+    bubble: UI_ICON('<circle cx="9" cy="13" r="5"/><circle cx="16" cy="8" r="3"/><circle cx="18" cy="15" r="2"/>'),
+    siren: UI_ICON('<path d="M6 18h12v-4a6 6 0 0 0-12 0v4z"/><path d="M12 4v2M4 8l1.5 1M20 8l-1.5 1M9 21h6"/>'),
+    flame: UI_ICON('<path d="M12 21c-4.2 0-6.5-2.7-6.5-6.2 0-3.5 3.5-5 3.5-8.8 2.5 1.7 2.7 3.3 4.5 4.2 0-1.6-1.3-2.8-2.5-3.2 2.7 1.7 3.5 3.9 3.5 6.2 0 4.5-3 7.8-7.6 7.8z"/>'),
+    lightning: UI_ICON('<path d="M13.2 2.5L4.5 14H10l-1.2 7.5L19.5 9.5H14z"/>'),
+    clover: UI_ICON('<circle cx="8" cy="8" r="3.4"/><circle cx="16" cy="8" r="3.4"/><circle cx="8" cy="16" r="3.4"/><circle cx="16" cy="16" r="3.4"/><path d="M12 12l4 4"/>'),
+    leaf: UI_ICON('<path d="M5 19c0-7 4-12 14-14-1 9-5 14-14 14 0-3 1-6 0-0z"/><path d="M5 19l7-7"/>'),
+    target: UI_ICON('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.3"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>'),
+    snow: UI_ICON('<path d="M12 3v18M4 7l16 10M20 7L4 17M9 5l3 2 3-2M9 19l3-2 3 2"/>'),
+    plug: UI_ICON('<path d="M8 3v5M16 3v5M6 8h12v3.5a6 6 0 0 1-12 0zM12 17v4"/>'),
+    toolbox: UI_ICON('<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M8 8V5h8v3M3 12h18M10 12v3h4v-3"/>'),
+    flag: UI_ICON('<path d="M6 21V4M6 5h11l-2 3 2 3H6"/>'),
+    spark: UI_ICON('<path d="M12 2l1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7z"/><path d="M19 3l.7 2.1L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7z"/>'),
+    wind: UI_ICON('<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a2.5 2.5 0 1 1-2.5 2.5M3 16h8a2 2 0 1 1 2 2"/>'),
+    boot: UI_ICON('<path d="M8 3v9l-3 4v3h14v-3l-5-2V3z"/><path d="M8 12h5"/>'),
+    bee: UI_ICON('<ellipse cx="12" cy="14" rx="4" ry="6"/><path d="M8 11h8M8 15h8M8 9c-2-3-4-2-3 0M16 9c2-3 4-2 3 0"/>'),
+    truck: UI_ICON('<rect x="3" y="6" width="10" height="10" rx="2"/><path d="M13 9h4l3 3v4H13z"/><circle cx="7" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/><path d="M3 18h2M14 18h2"/>'),
+    money: UI_ICON('<path d="M9 4h6l-1.2 3.2c3 1.7 4.7 4.3 4.7 7.1 0 4.2-3.2 6.7-6.5 6.7s-6.5-2.5-6.5-6.7c0-2.8 1.7-5.4 4.7-7.1z"/><path d="M12 10v7M9.5 12h5"/>'),
+    dog: UI_ICON('<path d="M5 9l2-5 4 3h2l4-3 2 5v6a5 5 0 0 1-10 0z"/><circle cx="9.5" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11" r=".9" fill="currentColor" stroke="none"/><path d="M11 14h2"/>'),
+    nose: UI_ICON('<path d="M8 4v9c0 3 2 5 5 5h4M8 8c-2 1-3 3-3 5"/>'),
+    gift: UI_ICON('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-4 0-5-2-3-3 2-1 3 1 3 3M12 9c4 0 5-2 3-3-2-1-3 1-3 3"/>'),
+    gem: UI_ICON('<path d="M7 4h10l3 5-8 11-8-11zM5 9h14M9 9l3 8 3-8"/>'),
+    id: UI_ICON('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16c1-2 2.5-3 3-3s2 1 3 3M13 10h5M13 14h4"/>'),
+    forbid: UI_ICON('<circle cx="12" cy="12" r="8"/><path d="M6 6l12 12"/>'),
+    eye: UI_ICON('<path d="M3 12c3-5 6-7 9-7s6 2 9 7c-3 5-6 7-9 7s-6-2-9-7z"/><circle cx="12" cy="12" r="2.5"/>'),
+    hush: UI_ICON('<circle cx="9" cy="11" r="5"/><path d="M14 11h5M16 8v6M6 18h8"/>'),
+    helmet: UI_ICON('<path d="M4 15a8 8 0 0 1 16 0v4H4zM8 15v-3a4 4 0 0 1 8 0v3M4 19h16"/>'),
+    flask: UI_ICON('<path d="M9 3h6v5l4 9a3 3 0 0 1-2.7 4H7.7A3 3 0 0 1 5 17l4-9V3zM8 15h8"/>'),
+    satellite: UI_ICON('<path d="M14 4l6 6-4 4-6-6zM11 10l-6 6M4 12l8 8M7 15l-3 3"/>'),
+    city: UI_ICON('<path d="M3 21h18M5 21V9h4v12M10 21V4h5v17M16 21V11h4v10M7 12h1M12 8h1M12 12h1M18 14h1"/>'),
+    map: UI_ICON('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'),
+    door: UI_ICON('<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="16" cy="12" r="1.1" fill="currentColor" stroke="none"/>'),
+    egg: UI_ICON('<path d="M12 3c4 0 7 6 7 10a7 7 0 0 1-14 0c0-4 3-10 7-10z"/>'),
+    bento: UI_ICON('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 11h18M12 6v13"/><circle cx="7" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.2" fill="currentColor" stroke="none"/>'),
+    books: UI_ICON('<path d="M4 5h5v15H4zM9 5h4v15H9zM13 7l5-2 3 14-5 2z"/>'),
+    medal: UI_ICON('<circle cx="12" cy="14" r="5"/><path d="M9 3l3 6 3-6M9 20l3-3 3 3"/>'),
+    megaphone: UI_ICON('<path d="M4 10v4h3l7 4V6l-7 4zM14 8a4 4 0 0 1 0 8"/>'),
+    chart: UI_ICON('<path d="M4 4v16h16M7 15l4-4 3 2 4-6"/>'),
+    confetti: UI_ICON('<path d="M5 19l3-9 4 6 4-10 4 10 4-6 3 9"/><circle cx="6" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="5" r="1" fill="currentColor" stroke="none"/>'),
+    hammer: UI_ICON('<path d="M14 4l6 6-3 3-6-6zM11 9l4 4-7 7-4-4z"/>'),
+    sun: UI_ICON('<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/>'),
+    rain: UI_ICON('<path d="M6 15a4 4 0 0 1 .6-8 5 5 0 0 1 9.7 1.2A3.7 3.7 0 0 1 18 15H6z"/><path d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/>'),
+    fog: UI_ICON('<path d="M4 8h16M3 12h18M5 16h14M7 20h10"/>','<path d="M4 8h16M3 12h18M5 16h14M7 20h10" opacity=".25"/>'),
+    storm: UI_ICON('<path d="M5 9h8a4 4 0 1 0-4-4M3 13h9a3 3 0 1 1-2 5"/><path d="M15 13h4M12 18h6M14 22h5"/>')
+  };
+  return {
+    '🛒': I.cart, '🎮': I.gamepad, '⚙': I.gear, '⚙️': I.gear,
+    '🔊': I.speaker, '🔇': I.mute, '🪙': I.coin, '🐚': I.shell,
+    '📅': I.calendar, '🗓': I.calendar, '🔒': I.lock, '🎓': I.grad,
+    '👤': I.user, '🐢': I.turtle, '✔': I.check, '✅': I.check, '✓': I.check,
+    '🚨': I.siren, '⛔': I.forbid, '📋': I.clipboard, '🏆': I.trophy,
+    '🥇': I.medal, '🏅': I.medal, '📦': I.box, '🛡️': I.shield,
+    '🫧': I.bubble, '🔥': I.flame, '⚡': I.lightning, '⚡️': I.lightning, '🍀': I.clover, '🌿': I.leaf,
+    '🎯': I.target, '❄️': I.snow, '🔌': I.plug, '🧰': I.toolbox,
+    '🏁': I.flag, '✨': I.spark, '✦': I.spark, '✳': I.spark,
+    '💨': I.wind, '🥾': I.boot, '🐝': I.bee, '🚚': I.truck,
+    '💰': I.money, '🐕': I.dog, '👃': I.nose, '🎁': I.gift,
+    '💎': I.gem, '🪪': I.id, '👁️': I.eye, '🤫': I.hush,
+    '🪖': I.helmet, '🧪': I.flask, '🛰️': I.satellite, '🌃': I.city,
+    '🗺️': I.map, '🚪': I.door, '🐣': I.egg, '🍱': I.bento,
+    '📚': I.books, '📣': I.megaphone, '📊': I.chart, '🎉': I.confetti,
+    '🔨': I.hammer, '☀': I.sun, '🌧': I.rain, '🌫': I.fog, '🌪': I.storm
+  };
+})();
+const UI_EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}](?:\uFE0F)?/gu;
+const UI_EMOJI_TEST = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}](?:\uFE0F)?/u;
+function uiIconHTML(ch){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (UI_ICONS[ch] || UI_ICONS['✦']) + '</svg>';
+}
+function uiIconSpan(ch){
+  const span = document.createElement('span');
+  span.className = 'ui-ico';
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = uiIconHTML(ch);
+  return span;
+}
+function iconize(root){
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node){
+      const text = node.nodeValue || '';
+      if (!UI_EMOJI_TEST.test(text)) return NodeFilter.FILTER_REJECT;
+      const p = node.parentElement;
+      if (!p || p.closest('script,style,textarea,input,select,option,svg,.ui-ico')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const text = node.nodeValue;
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    text.replace(UI_EMOJI_RE, (m, offset) => {
+      if (offset > last) frag.appendChild(document.createTextNode(text.slice(last, offset)));
+      frag.appendChild(uiIconSpan(m));
+      last = offset + m.length;
+      return m;
+    });
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+let uiIconizing = false;
+function watchIconRoot(root){
+  if (!root) return;
+  new MutationObserver(() => {
+    if (uiIconizing) return;
+    uiIconizing = true;
+    iconize(screen); iconize(elToast);
+    uiIconizing = false;
+  }).observe(root, { childList:true, subtree:true, characterData:true });
+}
+watchIconRoot(screen); watchIconRoot(elToast);
+iconize(hud);
 const elBar = $('hBar'), elBarWrap = $('hBarWrap'), elPhase = $('hPhase');
 const elVal = $('hVal'), elLoot = $('hLoot'), elBox = $('hBox'), elAmmo = $('hAmmo');
 const mini = $('mini'), mctx = mini.getContext('2d');
@@ -2074,9 +2969,15 @@ function hasLOS(x1,y1,x2,y2){
 /* ===================== 一局开始 ===================== */
 function startRun(idx, opts){
   opts = opts || {};
-  if (!save.hero || !heroById(save.hero)){
+  if (!save.hero || !heroById(save.hero) || !isHeroOwned(save.hero)){
     showMenu();
-    toast('先选择英雄，再选择地图', 'gold');
+    toast('先选择已拥有的英雄，再选择地图', 'gold');
+    return;
+  }
+  const chosen = MAPS[idx];
+  if (!chosen || (!chosen.hidden && !isMapOwned(chosen.id) && !(opts.practice))) {
+    showMenu();
+    toast('这张地图还没有解锁，先去商城兑换通行证', 'gold');
     return;
   }
   clearTimeout(splashTimer);
@@ -2087,8 +2988,10 @@ function startRun(idx, opts){
   if (loginEl) loginEl.classList.remove('on');
   mapIdx = idx;
   const daily = opts.daily ? ensureDaily() : null;
+  const weekly = opts.weekly ? ensureWeekly() : null;
+  const league = daily || weekly;
   const mapDef = Object.assign({}, MAPS[idx]);
-  if (daily) mapDef.seed = daily.seed;
+  if (league) mapDef.seed = league.seed;
   M = mapDef.build(mapDef);
   M.empT = 0; M.hasCard = false;
   bubbles = [];
@@ -2104,19 +3007,26 @@ function startRun(idx, opts){
   run.t = 0; run.alert = 0; run.peak = 0; run.boxes = 0; run.ended = false;
   run.seen = false; run.shake = 0; run.gadgetsUsed = 0; run.bubbleHits = 0; run.alarms = 0;
   run.iceTip = false; run.bubbleShots = 0; run.abilityUses = 0; run.contract = null; run.event = null; run.eventDone = true; run.eventAt = 0; run.surgeT = 0;
+  run.combo = 0; run.comboT = 0; run.comboBest = 0; run.comboBonus = 0; run.lastBoxT = -99;
+  run.weather = makeWeather(chosen, league);
+  run.lootMul = ((chosen.field && chosen.field.loot) || 1) * (run.weather.loot || 1);
+  run.speedMul = 1;
   player.abilityCd = 0; player.dashT = 0; player.shieldT = 0;
   run.mapIdx = idx;
   const hero = heroById(save.hero);
   run.hero = hero;
   run.mods = Object.assign({}, HERO_MODS_DEFAULT, hero ? hero.mods : {});
-  run.extractTime = CFG.extract.time * run.mods.extract;
+  const field = chosen.field || {};
+  run.extractTime = CFG.extract.time * run.mods.extract * (field.extract || 1) * (run.weather.extract || 1);
   player.ammoMax = CFG.bubble.ammoMax + (run.mods.ammo || 0);
   player.ammo = Math.min(player.ammoMax, CFG.bubble.ammoStart + (run.mods.ammo || 0));
   run.lossRatio = Math.min(0.92, (SHELL_KEEP[save.upg.shell] || 0.5) + (run.mods.keep || 0));
-  run.alertMul = NOISE_MUL[save.upg.noise] || 1;
+  run.alertMul = (NOISE_MUL[save.upg.noise] || 1) * (field.alert || 1) * (run.weather.alert || 1);
+  run.speedMul = (run.mods.speed || 1) * (field.speed || 1) * (run.weather.speed || 1);
   run.scent = (save.upg.scent || 0) > 0;
-  run.mode = opts.practice ? 'practice' : (daily ? 'daily' : 'normal');
+  run.mode = opts.practice ? 'practice' : (weekly ? 'weekly' : (daily ? 'daily' : 'normal'));
   run.daily = daily;
+  run.weekly = weekly;
   run.contract = run.mode === 'normal' ? makeContract(MAPS[idx].diff) : null;
   run.event = run.mode === 'normal' ? makeEvent() : null;
   run.eventDone = !run.event;
@@ -2135,6 +3045,19 @@ function startRun(idx, opts){
       run.peak = 30;
     }
   }
+  if (weekly){
+    save.weekly.tries = (save.weekly.tries || 0) + 1;
+    const has = id => weekly.mods.some(m => m.id === id);
+    if (has('alert')) run.alertMul *= 1.35;
+    if (has('extract')) run.extractTime *= 1.5;
+    if (has('ammo')){
+      player.ammoMax = Math.max(2, Math.round(player.ammoMax / 2));
+      player.ammo = Math.min(player.ammoMax, Math.max(1, Math.round(player.ammo / 2)));
+    }
+    if (has('speed')) run.speedMul *= 0.88;
+    if (has('loot')) run.lootMul *= 1.2;
+    if (has('start')){ run.alert = 40; run.peak = 40; }
+  }
   if (run.mode !== 'practice') save.runs = (save.runs||0) + 1;
 
   state = 'play';
@@ -2145,6 +3068,8 @@ function startRun(idx, opts){
 
   toast('🎯 任务：偷龟粮，不伤龟。开箱摸食，见好就收。', 'gold');
   if (daily) toast('📅 今日挑战 · ' + MAPS[idx].name + ' · 目标 ' + daily.goal + ' 分 · ' + daily.mods.map(m=>m.n).join(' / '), 'gold');
+  if (weekly) toast('🗓 周常行动 · ' + MAPS[idx].name + ' · 目标 ' + weekly.goal + ' 分 · ' + weekly.mods.map(m=>m.n).join(' / '), 'gold');
+  toast(run.weather.ico + ' 天气：' + run.weather.n + ' · ' + run.weather.d, 'gold');
   if (run.contract) toast('📋 悬赏：' + run.contract.n + ' · ' + run.contract.d + ' · 额外 +' + run.contract.reward + ' 分', 'gold');
   if (run.mode === 'practice') toast('🎓 训练场：跟着提示走，开一个箱子再撤回撤离点。', 'gold');
   if (hero){
@@ -2239,6 +3164,15 @@ function openBox(b){
   const def = BOX[b.kind];
   b.opened = true; b.prog = 0; b.locked = false;
   run.boxes++;
+  run.combo = (run.comboT > 0 && run.t - run.lastBoxT <= 12) ? (run.combo + 1) : 1;
+  run.lastBoxT = run.t;
+  run.comboT = 12;
+  run.comboBest = Math.max(run.comboBest || 0, run.combo);
+  if (run.combo >= 2){
+    const comboBonus = Math.round(4 * run.combo * (run.lootMul || 1));
+    run.comboBonus = (run.comboBonus || 0) + comboBonus;
+    floatText(b.x, b.y - 64, '连击 x' + run.combo + ' +' + comboBonus, '#ffd76a');
+  }
 
   if (def.gadget){
     for (let i=0;i<def.gadget;i++){
@@ -2261,11 +3195,12 @@ function openBox(b){
       floatText(b.x, b.y-42, '🍀 幸运提升', '#9ff0dd');
     }
     const f = FOODS[key];
-    player.carry.push({ key, n:f.n, s:f.s });
-    floatText(b.x, b.y-20, (f.s > 0 ? '+' : '') + f.s + ' ' + f.n, f.c);
-    if (f.t >= 4){ sfx('gold'); toast('💎 开出' + FOOD_TIERS[f.t] + '：' + f.n + '（+' + f.s + '）', 'gold'); }
-    else if (f.t === 3) toast('🔥 稀有货：' + f.n + '（+' + f.s + '）');
-    else if (f.s === 0) toast('开出一堆废料… 警觉还是涨了', 'bad');
+    const val = Math.round(f.s * (run.lootMul || 1));
+    player.carry.push({ key, n:f.n, s:val });
+    floatText(b.x, b.y-20, (val > 0 ? '+' : '') + val + ' ' + f.n, f.c);
+    if (f.t >= 4){ sfx('gold'); toast('💎 开出' + FOOD_TIERS[f.t] + '：' + f.n + '（+' + val + '）', 'gold'); }
+    else if (f.t === 3) toast('🔥 稀有货：' + f.n + '（+' + val + '）');
+    else if (val === 0) toast('开出一堆废料… 警觉还是涨了', 'bad');
   }
 
   // 警觉
@@ -2388,7 +3323,11 @@ function useAbility(){
     toast('⚡ 冲刺：' + a.dur + ' 秒移速翻倍', 'gold');
   } else if (a.id === 'shield'){
     player.shieldT = a.dur;
-    toast('🛡️ 硬化：' + a.dur + ' 秒内被发现不长警觉', 'gold');
+    toast('🛡️ ' + a.n + '：' + a.dur + ' 秒内被发现不长警觉', 'gold');
+  } else if (a.id === 'emp'){
+    M.empT = Math.max(M.empT, a.dur);
+    for (const e of M.eyes) e.disabled = Math.max(e.disabled, a.dur + 1);
+    toast('⚡ EMP：' + a.dur + ' 秒内电子眼、炮塔与激光离线', 'gold');
   }
   floatText(player.x, player.y - 30, a.n, h.color);
   sfx('pop');
@@ -2400,6 +3339,10 @@ function update(dt){
   if (!M || state !== 'play') return;
   run.t += dt;
   if (run.shake > 0) run.shake -= dt;
+  if (run.comboT > 0){
+    run.comboT = Math.max(0, run.comboT - dt);
+    if (run.comboT <= 0) run.combo = 0;
+  }
   if (M.empT > 0) M.empT -= dt;
   updateRunEvents(dt);
 
@@ -2481,7 +3424,7 @@ function updatePlayer(dt){
   const waterMul = tile === 2 ? 0.62 : 1;
   const pressMul = run.pressed ? 0.66 : 1;
   const mul = opening ? 0 : waterMul * pressMul;
-  const speed = CFG.player.speed * mul * ((run.mods && run.mods.speed) || 1) * (player.dashT > 0 ? 2 : 1);
+  const speed = CFG.player.speed * mul * (run.speedMul || (run.mods && run.mods.speed) || 1) * (player.dashT > 0 ? 2 : 1);
   const ice = tile === 7 && player.gripT <= 0;
   const flow = tile === 9 && player.gripT <= 0
     ? M.flows.get(Math.floor(player.y/T) * M.w + Math.floor(player.x/T)) : null;
@@ -2492,7 +3435,7 @@ function updatePlayer(dt){
       // 冰面：保留动量，转向迟钝
       player.svx += ix * 330 * dt;
       player.svy += iy * 330 * dt;
-      const cap = CFG.player.speed * 1.5 * ((run.mods && run.mods.speed) || 1);
+      const cap = CFG.player.speed * 1.5 * (run.speedMul || (run.mods && run.mods.speed) || 1);
       const sp = Math.hypot(player.svx, player.svy);
       if (sp > cap){ player.svx *= cap/sp; player.svy *= cap/sp; }
       const fr = Math.pow(0.19, dt);
@@ -2814,7 +3757,8 @@ function endRun(kind){
   bubbles = [];
 
   const sorted = player.carry.slice().sort((a,b)=> b.s - a.s);
-  const total = sorted.reduce((a,f)=> a+f.s, 0);
+  const comboExtra = run.comboBonus || 0;
+  const total = sorted.reduce((a,f)=> a+f.s, 0) + comboExtra;
   let keepBudget = total, kept = [], dropped = [];
 
   if (kind === 'caught'){
@@ -2831,12 +3775,14 @@ function endRun(kind){
     kept = sorted;
     sfx('win');
   }
-  const keptVal = kept.reduce((a,f)=> a+f.s, 0);
+  const keptVal = kept.reduce((a,f)=> a+f.s, 0) + (kind === 'extract' ? comboExtra : 0);
 
   const isPractice = run.mode === 'practice';
   const isDaily = run.mode === 'daily';
+  const isWeekly = run.mode === 'weekly';
   let unlockedNew = null;
   let dailyPass = false, dailyBonus = 0, dailyFirstClear = false;
+  let weeklyPass = false, weeklyBonus = 0, weeklyFirstClear = false;
   let contractDoneFlag = false, contractBonus = 0;
 
   // 图鉴 & 分数（训练场不结算）
@@ -2867,8 +3813,20 @@ function endRun(kind){
         bumpDailyStreak();
       }
     }
-  } else if (!isPractice && kind === 'extract' && keptVal > 0){
-    const nextMap = MAPS.slice(run.mapIdx+1).find(m => !m.hidden);
+  }
+  if (isWeekly && run.weekly){
+    weeklyPass = kind === 'extract' && keptVal > 0 && keptVal >= run.weekly.goal;
+    save.weekly.best = Math.max(save.weekly.best || 0, keptVal);
+    if (weeklyPass && !save.weekly.cleared){
+      save.weekly.cleared = true;
+      weeklyFirstClear = true;
+      weeklyBonus = run.weekly.reward;
+      save.points = (save.points||0) + weeklyBonus;
+      save.total = (save.total||0) + weeklyBonus;
+      save.stats.weekly = (save.stats.weekly||0) + 1;
+    }
+  } else if (!isPractice && !isWeekly && kind === 'extract' && keptVal > 0){
+    const nextMap = MAPS.slice(run.mapIdx+1).find(m => !m.hidden && !m.shopOnly);
     if (nextMap && !save.unlocked[nextMap.id]){
       save.unlocked[nextMap.id] = true;
       unlockedNew = nextMap.name;
@@ -2901,11 +3859,23 @@ function endRun(kind){
     if (contractDoneFlag) wk.contracts = (wk.contracts||0) + 1;
   }
 
-  const rk = (isDaily || isPractice) ? null : applyRank(kind, keptVal, run.boxes, MAPS[run.mapIdx].diff);
+  if (!isPractice){
+    const tk = ensureTasks();
+    tk.progress.boxes = (tk.progress.boxes||0) + (run.boxes||0);
+    tk.progress.gadgets = (tk.progress.gadgets||0) + (run.gadgetsUsed||0);
+    if (kind === 'extract' && keptVal > 0) tk.progress.escapes = (tk.progress.escapes||0) + 1;
+    if (dailyFirstClear) tk.progress.daily = (tk.progress.daily||0) + 1;
+    recordHistory(kind, keptVal, total);
+  }
+
+  const rk = (isDaily || isPractice || isWeekly) ? null : applyRank(kind, keptVal, run.boxes, MAPS[run.mapIdx].diff);
   const newAch = isPractice ? [] : checkAchievements();
   run.dailyPass = dailyPass;
   run.dailyBonus = dailyBonus;
   run.dailyFirstClear = dailyFirstClear;
+  run.weeklyPass = weeklyPass;
+  run.weeklyBonus = weeklyBonus;
+  run.weeklyFirstClear = weeklyFirstClear;
   run.contractDone = contractDoneFlag;
   run.contractBonus = contractBonus;
   run.newAch = newAch;
@@ -2922,18 +3892,21 @@ function togglePause(){
       '<h2>已暂停</h2><div class="h2sub">偷吃乌龟 2026 · 潜入 · 撬箱 · 摸粮 · 开溜</div>' +
       '<div class="row"><div class="l">携赃<small>本局已摸到的价值</small></div><div class="r">' + carryValue() + ' 分</div></div>' +
       (run.mode === 'daily' ? '<div class="row"><div class="l">今日挑战<small>' + (run.daily ? run.daily.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.daily ? run.daily.goal : 0) + ' 分</div></div>' : '') +
+      (run.mode === 'weekly' ? '<div class="row"><div class="l">周常行动<small>' + (run.weekly ? run.weekly.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.weekly ? run.weekly.goal : 0) + ' 分</div></div>' : '') +
+      (run.weather ? '<div class="row"><div class="l">天气<small>' + run.weather.d + '</small></div><div class="r">' + run.weather.n + '</div></div>' : '') +
+      ((run.comboBest || 0) > 1 ? '<div class="row"><div class="l">最高连击<small>连续开箱奖励</small></div><div class="r">x' + run.comboBest + ' · +' + (run.comboBonus||0) + ' 分</div></div>' : '') +
       (run.contract ? '<div class="row"><div class="l">悬赏<small>' + run.contract.d + '</small></div><div class="r">+' + run.contract.reward + ' 分</div></div>' : '') +
       (run.event ? '<div class="row"><div class="l">局内事件<small>' + run.event.d + '</small></div><div class="r">' + (run.eventDone ? '已触发' : '待触发') + '</div></div>' : '') +
       '<div class="row"><div class="l">开箱<small>本局已开</small></div><div class="r">' + run.boxes + '</div></div>' +
       '<div class="row"><div class="l">警觉<small>满格就会被遣返</small></div><div class="r">' + Math.round(run.alert) + ' / 100</div></div>' +
       '<div class="acts" style="margin-top:18px"><button class="btn prim" id="bResume">继续偷吃</button>' +
-      '<button class="btn ghost" id="bQuit">放弃本局</button><button class="btn ghost" id="bMute">' + (save.muted?'🔇 声音已关':'🔊 声音开启') + '</button></div>' +
+      '<button class="btn ghost" id="bQuit">放弃本局</button><button class="btn ghost" id="bMute">' + (save.muted?'声音已关':'声音开启') + '</button></div>' +
       '</div>';
     overlay.classList.add('on');
     overlay.classList.remove('menu-mode');
     $('bResume').onclick = () => { state = 'play'; overlay.classList.remove('on'); };
     $('bQuit').onclick = () => { state = 'play'; endRun('caught'); };
-    $('bMute').onclick = () => { save.muted = !save.muted; persist(); $('bMute').textContent = save.muted?'🔇 声音已关':'🔊 声音开启'; };
+    $('bMute').onclick = () => { save.muted = !save.muted; persist(); $('bMute').textContent = save.muted?'声音已关':'声音开启'; };
   } else if (state === 'pause'){
     state = 'play'; overlay.classList.remove('on');
   }
@@ -2952,11 +3925,13 @@ function updateSlots(){
     }
   }
   elSlots.innerHTML = html;
+  iconize(elSlots);
   const tgad = $('tgad');
   if (tgad){
     tgad.innerHTML = player.gadgets.map((g,i)=>
       '<div class="tbtn" data-g="' + i + '">' + GADGETS[g].ico + '</div>'
     ).join('');
+    iconize(tgad);
   }
 }
 elSlots.addEventListener('click', e => {
@@ -2973,7 +3948,7 @@ function updateHUD(){
   if (!M) return;
   const sig = player.gadgets.join('|');
   if (sig !== lastGadgetSig){ lastGadgetSig = sig; updateSlots(); }
-  elLoot.textContent = carryValue();
+  elLoot.textContent = carryValue() + (run.comboBonus || 0);
   elBox.textContent = '开箱 ' + run.boxes;
   const a = clamp(run.alert, 0, 100);
   elBar.style.width = a + '%';
@@ -2997,12 +3972,24 @@ function updateHUD(){
       else if (c.id === 'haul') prog = carryValue() + '/' + c.target;
       else if (c.id === 'stealth') prog = '警报 ' + run.alarms;
       else if (c.id === 'gadget') prog = run.gadgetsUsed + '/' + c.target;
-      hc.textContent = '📋 ' + c.short + ' ' + prog;
-    } else if (run.mode === 'practice') hc.textContent = '🎓 训练场';
-    else if (run.mode === 'daily') hc.textContent = '📅 目标 ' + (run.daily ? run.daily.goal : 0) + ' 分';
+      hc.textContent = '悬赏 ' + c.short + ' ' + prog;
+    } else if (run.mode === 'practice') hc.textContent = '训练场';
+    else if (run.mode === 'daily') hc.textContent = '目标 ' + (run.daily ? run.daily.goal : 0) + ' 分';
     else hc.textContent = '';
   }
   updateAbilityHUD();
+  const hw = $('hWeather');
+  if (hw && run.weather && hw.dataset.wid !== run.weather.id){
+    hw.dataset.wid = run.weather.id;
+    hw.innerHTML = '<span class="ui-ico">' + uiIconHTML(run.weather.ico) + '</span><b>' + run.weather.n + '</b><small> · ' + run.weather.d + '</small>';
+  }
+  const hcmb = $('hCombo');
+  if (hcmb){
+    if (run.combo > 1 && run.comboT > 0){
+      hcmb.style.display = 'block';
+      hcmb.innerHTML = '<span class="ui-ico">' + uiIconHTML('⚡') + '</span> 连击 x' + run.combo + ' · ' + Math.ceil(run.comboT) + 's';
+    } else hcmb.style.display = 'none';
+  }
 
   // 提示
   if (state === 'play'){
@@ -3014,7 +4001,7 @@ function updateHUD(){
       const nb = nearestBox();
       const def = BOX[nb.kind];
       if (nb.locked && !M.hasCard){
-        elPrompt.innerHTML = '🔒 ' + def.n + ' <span style="color:#ffb3a8">需要权限卡 / 破壳锤</span>';
+        elPrompt.innerHTML = uiIconSpan('🔒') + ' ' + def.n + ' <span style="color:#ffb3a8">需要权限卡 / 破壳锤</span>';
       } else if (nb.prog > 0){
         elPrompt.innerHTML = '开箱中… ' + Math.round(nb.prog/def.openT*100) + '%';
       } else {
@@ -3023,7 +4010,7 @@ function updateHUD(){
       }
       elPrompt.classList.add('on');
     } else if (dist(player.x,player.y,M.exit.x,M.exit.y) < CFG.extract.r){
-      if (run.alert >= CFG.extract.lockAlert) elPrompt.innerHTML = '⛔ 撤离点被封锁';
+      if (run.alert >= CFG.extract.lockAlert) elPrompt.innerHTML = uiIconSpan('⛔') + ' 撤离点被封锁';
       else elPrompt.innerHTML = '撤离中… ' + Math.round(player.extractP/(run.extractTime || CFG.extract.time)*100) + '%';
       elPrompt.classList.add('on');
     } else {
@@ -3044,7 +4031,7 @@ function updateAbilityHUD(){
   const ico = $('abilityIco'), cd = $('abilityCd');
   if (!a){ btn.style.display = 'none'; return; }
   btn.style.display = '';
-  if (ico) ico.textContent = a.ico;
+  if (ico){ ico.classList.add('ui-ico'); if (ico.dataset.iconEmoji !== a.ico){ ico.dataset.iconEmoji = a.ico; ico.innerHTML = uiIconHTML(a.ico); } }
   if (player.abilityCd > 0){
     btn.classList.add('cooling');
     if (cd) cd.textContent = Math.ceil(player.abilityCd) + 's';
@@ -3114,9 +4101,11 @@ function detectPerfPreset(){
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 4;
   const small = Math.min(window.innerWidth || 999, window.innerHeight || 999) <= 620;
+  if (IS_TOUCH){
+    if (small || cores <= 4 || mem <= 4) return 'low';
+    return 'balanced';
+  }
   if (cores <= 2 || mem <= 2) return 'low';
-  if (IS_TOUCH && (small || cores <= 4 || mem <= 4)) return 'low';
-  if (IS_TOUCH || cores <= 4) return 'balanced';
   return 'high';
 }
 function applySettings(){
@@ -3358,6 +4347,37 @@ function drawFloor(){
     }
   }
   ctx.globalAlpha = 1;
+
+  // 霓虹码头：地面灯带（低配也保留的地图识别）
+  if (M.id === 'neon'){
+    const z = cam.zoom;
+    ctx.save();
+    const bands = [
+      [7.2, 'rgba(255,99,216,.34)'],
+      [15.4, 'rgba(141,243,255,.24)'],
+      [24.6, 'rgba(255,99,216,.26)'],
+    ];
+    for (const [by, col] of bands){
+      if (SY(by) < -20 || SY(by) > VW.h + 20) continue;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 5 * z;
+      ctx.beginPath();
+      ctx.moveTo(SX(1.2), SY(by));
+      ctx.lineTo(SX(M.w - 1.2), SY(by));
+      ctx.stroke();
+    }
+    const vbands = [[10.5, 'rgba(141,243,255,.16)'], [25.5, 'rgba(255,99,216,.18)'], [38.5, 'rgba(141,243,255,.14)']];
+    for (const [bx, col] of vbands){
+      if (SX(bx) < -20 || SX(bx) > VW.w + 20) continue;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3 * z;
+      ctx.beginPath();
+      ctx.moveTo(SX(bx), SY(1.2));
+      ctx.lineTo(SX(bx), SY(M.h - 1.2));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 
@@ -3477,6 +4497,22 @@ function paintFloorDetail(c, tx, ty, t, x, y, s, g, mapId, th, accent){
       c.fillStyle = 'rgba(190,230,245,.20)';
       c.fillRect(x + s*.12, y + s*.72, s*.25, s*.06);
     }
+  } else if (mapId === 'neon'){
+    // 霓虹灯带与地面反光
+    if (h > .44){
+      c.strokeStyle = 'rgba(255,99,216,.30)';
+      c.lineWidth = 2*g;
+      c.beginPath();
+      c.moveTo(x + s*.12, y + s*.84);
+      c.lineTo(x + s*.46, y + s*.84);
+      c.stroke();
+      c.fillStyle = 'rgba(141,243,255,.22)';
+      c.fillRect(x + s*.62, y + s*.18, s*.20, 2*g);
+    }
+    if (h2 > .76){
+      c.fillStyle = 'rgba(255,99,216,.14)';
+      c.fillRect(x + s*.18, y + s*.22, s*.62, s*.05);
+    }
   } else if (mapId === 'orbit'){
     // 金属板缝与铆钉
     if (h > .35){
@@ -3508,7 +4544,7 @@ function paintFloorDetail(c, tx, ty, t, x, y, s, g, mapId, th, accent){
   }
 
   // 冷色顶灯在地面上的光池（只画一次，随后走静态缓存）
-  if (['vault','orbit','power'].includes(mapId) && tx % 7 === 2 && ty % 5 === 2){
+  if (['vault','orbit','power','neon'].includes(mapId) && tx % 7 === 2 && ty % 5 === 2){
     const lg = c.createRadialGradient(x+s*.5, y+s*.5, 1, x+s*.5, y+s*.5, s*2.6);
     lg.addColorStop(0, 'rgba(141,243,255,.055)');
     lg.addColorStop(1, 'rgba(141,243,255,0)');
@@ -3900,12 +4936,23 @@ function drawItems(){
     ctx.strokeStyle = 'rgba(255,255,255,.45)';
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.font = (14*g) + 'px system-ui';
     ctx.textAlign = 'center';
-    let ico = '🫧';
-    if (it.kind === 'gadget') ico = GADGETS[it.g].ico;
-    if (it.kind === 'card') ico = '🪪';
-    ctx.fillText(ico, sx, sy + 5*g);
+    ctx.textBaseline = 'middle';
+    if (it.kind === 'gadget'){
+      ctx.font = '800 ' + (11*g) + 'px system-ui, "PingFang SC", "Noto Sans SC", sans-serif';
+      ctx.fillStyle = '#10122e';
+      ctx.fillText(GADGETS[it.g].glyph || 'G', sx, sy + 1);
+    } else if (it.kind === 'card'){
+      ctx.font = '800 ' + (10*g) + 'px system-ui, "PingFang SC", "Noto Sans SC", sans-serif';
+      ctx.fillStyle = '#10122e';
+      ctx.fillText('卡', sx, sy + 1);
+    } else {
+      ctx.fillStyle = 'rgba(16,18,46,.45)';
+      for (const [dx,dy,rr] of [[-4,-2,2.2],[3,1,1.8],[0,4,1.4]]){
+        ctx.beginPath(); ctx.arc(sx+dx*g, sy+dy*g, rr*g, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    ctx.textBaseline = 'alphabetic';
   }
 }
 
@@ -3958,7 +5005,7 @@ function drawBreakers(){
     ctx.fillStyle = '#1b1424';
     ctx.font = 'bold ' + Math.round(17*g) + 'px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(b.used ? '×' : '⚡', sx, sy+1);
+    ctx.fillText(b.used ? '×' : '↯', sx, sy+1);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
 }
@@ -4203,7 +5250,7 @@ function drawUnits(){
       ctx.fillStyle = 'rgba(160,220,255,.9)';
       ctx.font = (11*g) + 'px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText('✳', 0, -18*g);
+      ctx.fillText('*', 0, -18*g);
     } else if (u.slow > 0){
       ctx.fillStyle = 'rgba(160,220,255,.75)';
       ctx.beginPath(); ctx.arc(-12*g, 10*g, 2.2*g, 0, Math.PI*2); ctx.fill();
@@ -4523,6 +5570,49 @@ function drawExitHint(){
   ctx.fillText('撤离 ' + Math.round(d/T) + ' 格', px, py + 22);
 }
 
+function drawWeather(){
+  if (!run.weather || run.weather.id === 'clear') return;
+  const w = VW.w, h = VH_H(), now = performance.now()/1000;
+  ctx.save();
+  if (run.weather.id === 'rain'){
+    if (PERF.deco){
+      ctx.strokeStyle = 'rgba(160,235,255,.16)';
+      ctx.lineWidth = 1;
+      for (let i=0;i<34;i++){
+        const x = (i*47 + now*55) % (w+40) - 20;
+        const y = (i*31 + now*280) % (h+80) - 40;
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-7,y+22); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = 'rgba(80,170,190,.045)'; ctx.fillRect(0,0,w,h);
+  } else if (run.weather.id === 'fog'){
+    ctx.fillStyle = 'rgba(220,242,235,.055)'; ctx.fillRect(0,0,w,h);
+    if (PERF.deco){
+      for (let i=0;i<4;i++){
+        const gx = w*0.18 + i*w*0.23 + Math.sin(now*.2+i)*24;
+        const gy = h*0.28 + (i%2)*h*0.42;
+        const gr = ctx.createRadialGradient(gx,gy,4,gx,gy,Math.min(w,h)*0.26);
+        gr.addColorStop(0,'rgba(235,250,245,.10)');
+        gr.addColorStop(1,'rgba(235,250,245,0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(gx,gy,Math.min(w,h)*0.26,0,Math.PI*2); ctx.fill();
+      }
+    }
+  } else if (run.weather.id === 'storm'){
+    ctx.fillStyle = 'rgba(180,120,40,.055)'; ctx.fillRect(0,0,w,h);
+    if (PERF.deco){
+      ctx.strokeStyle = 'rgba(255,210,140,.14)';
+      ctx.lineWidth = 1;
+      for (let i=0;i<26;i++){
+        const x = (i*73 - now*170) % (w+80) - 40;
+        const y = (i*43 + Math.sin(now*.7+i)*8) % (h+20);
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+28,y-3); ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
 /* ===================== 主渲染 ===================== */
 function render(){
   if (!M) return;
@@ -4559,6 +5649,7 @@ function render(){
 
   ctx.restore();
   drawVignette();
+  if (state === 'play') drawWeather();
   if (state === 'play') drawExitHint();
 }
 
@@ -4997,31 +6088,76 @@ const lgMascotEl = $('lgMascot');
 if (lgMascotEl) lgMascotEl.innerHTML = MASCOT_SVG;
 
 function menuHTML(){
-  const noHero = !heroById(save.hero);
+  const noHero = !heroById(save.hero) || !isHeroOwned(save.hero);
   const playable = MAPS.map((m, i) => ({ m, i })).filter(x => !x.m.hidden);
-  const cards = playable.map(({ m, i }, j) => {
-    const locked = !save.unlocked[m.id];
+  const normalMaps = playable.filter(x => !x.m.shopOnly);
+  const specialMap = playable.find(x => x.m.shopOnly);
+  const pageMaps = normalMaps.slice(mapPage * 6, mapPage * 6 + 6);
+  const weekly = ensureWeekly();
+  const wmap = MAPS[weekly.mapIdx] || MAPS[0];
+  const mapTabs = '<span class="map-tabs">' +
+    '<button class="' + (mapPage === 0 ? 'on' : '') + '" data-act="mapPage" data-page="0">常规 01–06</button>' +
+    '<button class="' + (mapPage === 1 ? 'on' : '') + '" data-act="mapPage" data-page="1">远征 08–10</button>' +
+    '<button class="' + (mapPage === 2 ? 'on' : '') + '" data-act="mapPage" data-page="2">周常</button>' +
+    '</span>';
+  const weeklyCard = '<div class="mapcard weeklycard" data-act="weeklyStart" style="--c:#c9a6ff">' +
+    '<div class="mc-top"><div class="mc-idx">W</div><div class="mc-tag hard">周常行动</div></div>' +
+    '<div class="mc-name">深潜周报 · ' + wmap.name + '</div>' +
+    '<div class="mc-desc">每周固定地图与三条规则，达标后领取首通积分。' + (wmap.weather ? ' · 固定天气 ' + (WEATHERS.find(w=>w.id===wmap.weather)||{}).n : '') + '</div>' +
+    '<div class="weekly-mods">' + weekly.mods.map(m => '<span><i>' + m.ico + '</i>' + m.n + '</span>').join('') + '</div>' +
+    '<div class="weekly-progress"><div class="wp-label"><span>本周最佳</span><b>' + (save.weekly.best||0) + ' / ' + weekly.goal + ' 分</b></div><div class="wp-bar"><i style="width:' + Math.min(100, Math.round((save.weekly.best||0)/weekly.goal*100)) + '%"></i></div></div>' +
+    '<div class="mc-foot"><div class="diffdots"><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span></div>' +
+      '<span class="mc-go">' + (save.weekly && save.weekly.cleared ? '已通关 · 再战' : '开始周常') + '</span></div>' +
+    '<div class="weekly-note">首通 +' + weekly.reward + ' 积分 · 周常不结算 RP · 每周三枚规则</div></div>';
+  const mapCard = ({ m, i }) => {
+    const locked = !isMapOwned(m.id);
     const best = save.best[m.id] || 0;
     const dots = [1,2,3,4,5,6].map(d =>
       '<span class="dot' + (d <= m.diff ? ' f' : '') + '"></span>').join('');
-    return '<div class="mapcard' + (locked ? ' locked' : '') + (!locked && noHero ? ' needhero' : '') + (playable.length === 5 && j === playable.length - 1 ? ' wide' : '') + '" ' +
-      (locked ? '' : 'data-map="' + i + '"') + ' style="--c:' + m.glow + '">' +
+    return '<div class="mapcard' + (locked ? ' locked' : '') + (!locked && noHero ? ' needhero' : '') + '" ' +
+      (locked ? 'data-act="lockedMap"' : 'data-map="' + i + '"') + ' style="--c:' + m.glow + '">' +
       '<div class="mc-top"><div class="mc-idx">' + String(i + 1).padStart(2, '0') + '</div>' +
       '<div class="mc-tag ' + m.tagCls + '">' + m.tag + '</div></div>' +
       '<div class="mc-name">' + m.name + '</div>' +
       '<div class="mc-desc">' + m.desc + '</div>' +
+      (m.weather ? (()=>{ const w = WEATHERS.find(x=>x.id===m.weather) || WEATHERS[0]; return '<div class="mc-field"><span>' + w.ico + ' ' + w.n + '</span>' + (m.field && m.field.label ? '<em>' + m.field.label + '</em>' : '') + '</div>'; })() : '') +
       '<div class="mc-foot"><div class="diffdots">' + dots + '</div>' +
       (locked
-        ? '<span class="mc-lock">🔒 需先带货撤离上一张</span>'
+        ? '<span class="mc-lock" title="先通关上一张地图">🔒 未解锁</span>'
         : (noHero
           ? '<span class="mc-go need">先选英雄</span>'
           : (best ? '<span class="mc-best">最高带出 <b>' + best + '</b> 分</span>'
             : '<span class="mc-go">出发！</span>'))) +
       '</div></div>';
-  }).join('');
+  };
+  const cards = mapPage === 2 ? weeklyCard : pageMaps.map(mapCard).join('');
+  let specialBanner = '';
+  if (specialMap){
+    const { m, i } = specialMap;
+    const locked = !isMapOwned(m.id);
+    const best = save.best[m.id] || 0;
+    const dots = [1,2,3,4,5,6].map(d =>
+      '<span class="dot' + (d <= m.diff ? ' f' : '') + '"></span>').join('');
+    specialBanner = '<div class="limit-banner' + (locked ? ' locked' : '') + '" ' +
+      (locked ? 'data-act="shop"' : 'data-map="' + i + '"') + ' style="--c:' + m.glow + '">' +
+      '<div class="lb-badge"><span>07</span><b>商城限定</b></div>' +
+      '<div class="lb-main"><b>' + m.name + '</b><small>' + m.desc + '</small></div>' +
+      '<div class="lb-foot"><div class="diffdots">' + dots + '</div>' +
+        (locked ? '<span class="lb-go">🛒 去商城</span>'
+          : (noHero ? '<span class="lb-go need">先选英雄</span>'
+            : (best ? '<span class="lb-best">最高 ' + best + '</span><span class="lb-go">进入 →</span>'
+              : '<span class="lb-go">进入 →</span>'))) +
+      '</div></div>';
+  }
 
   const rk = rankInfo(save.rank ? save.rank.rp : 0);
   const daily = ensureDaily();
+  const chk = ensureCheckin();
+  const tsk = ensureTasks();
+  const checkinReady = chk.last !== dayKey();
+  const taskDone = DAILY_TASKS.filter(t => (tsk.progress[t.id]||0) >= t.target).length;
+  const taskReady = DAILY_TASKS.some(t => (tsk.progress[t.id]||0) >= t.target && !tsk.claimed[t.id]);
+  const hubBest = (save.stats.best||0) || (save.history||[]).reduce((m,h) => Math.max(m, (h.result === 'extract' ? h.val : 0)||0), 0);
   const dmap = MAPS[daily.mapIdx];
   const st = save.rank || { rp:0, peak:0, wins:0, losses:0, matches:0 };
   const played = st.matches || ((st.wins || 0) + (st.losses || 0));
@@ -5035,24 +6171,41 @@ function menuHTML(){
     '<div class="mod-head"><span class="mod-tag ' + cls + '">' + tag + '</span>' +
     '<span class="mod-no">' + right + '</span></div>';
   const heroCards = HEROES.map(h => {
-    const on = save.hero === h.id;
-    return '<button type="button" class="hero-card' + (on ? ' on' : '') + '" data-hero="' + h.id + '">' +
-      (on ? '<span class="hero-check">✓</span>' : '') +
+    const owned = isHeroOwned(h.id);
+    const on = save.hero === h.id && owned;
+    return '<button type="button" class="hero-card compact' + (on ? ' on' : '') + (owned ? '' : ' locked') + '" data-hero="' + h.id + '">' +
+      (on ? '<span class="hero-check">✓</span>' : (owned ? '' : '<span class="hero-lock">🔒</span>')) +
       '<div class="hero-top"><span class="hero-ico">' + heroIcon(h) + '</span>' +
         '<span class="hero-meta"><b class="hero-name">' + h.name + '</b>' +
         '<i class="hero-tag" style="--hc:' + h.color + '">' + h.tag + '</i></span></div>' +
-      '<div class="hero-perk">' + h.perk + '</div>' +
-      (h.act ? '<div class="hero-act">Q ' + h.act.ico + ' ' + h.act.n + ' · ' + h.act.d + '</div>' : '') +
       '</button>';
-  }).join('');
+  }).join('') + '<button type="button" class="hero-card compact hero-more" data-act="shopTab" data-tab="heroes" title="去商城解锁更多英雄">' +
+      '<span class="hero-ico hm-plus">＋</span><span class="hero-meta"><b class="hero-name">更多英雄</b><i class="hero-tag" style="--hc:#8df3ff">商城</i></span>' +
+    '</button>';
+  const selHero = heroById(save.hero);
+  const heroLine = (selHero && isHeroOwned(save.hero))
+    ? '<div class="hero-sel-line"><b>' + selHero.name + '</b><span>' + selHero.short + '</span>' +
+      (selHero.act ? '<span class="hero-key">Q ' + selHero.act.ico + ' ' + selHero.act.n + ' · ' + selHero.act.d + '</span>' : '') +
+      '</div>'
+    : '<div class="hero-sel-line empty">先选一位英雄；锁定英雄可在商城兑换。</div>';
 
-  return '<div class="brand"><div class="mascot-box">' + MASCOT_SVG + '</div>' +
+  const acctChip = '<button class="acct-chip top-acct" data-act="account">' +
+    '<span class="ac-av">' + (sessionMode === 'account' ? '👤' : '🐢') + '</span>' +
+    '<span class="ac-name">' + escHtml(currentAccount || '游客') + '</span>' +
+    rankBadge(save.rank ? save.rank.rp : 0, 'sm') +
+    '<span class="ac-pt">积分 ' + (save.points||0) + '</span>' +
+    '<span class="ac-coin">🪙 ' + (save.coins||0) + '</span>' +
+  '</button>';
+  return '<div class="brand topbar"><div class="mascot-box">' + MASCOT_SVG + '</div>' +
       '<div class="brand-main"><div class="title-row"><h1><span>偷吃</span><span>乌龟</span></h1>' +
       '<div class="yr">2026</div></div></div>' +
-      '<section class="module heromod">' + mh('① 英雄选择', '', noHero ? '先选 1 位' : '已选 ' + heroById(save.hero).name) +
-        '<div class="hero-grid">' + heroCards + '</div>' +
-        (!save.onboarded ? '<div class="onboard-strip" data-act="tutorial"><div class="os-ico">🎓</div><div class="os-main"><b>新龟上手 · 30 秒</b><small>三步学会：选英雄 → 开一个箱子 → 走到撤离点。训练场不扣分。</small></div><span class="os-go">开始训练 →</span></div>' : '') +
-      '</section></div>' +
+      '<div class="top-status">' + acctChip +
+        '<button class="icon-btn" data-act="shop" title="乌龟币商城"><span>🛒</span><small>商城</small></button>' +
+        '<button class="icon-btn" data-act="center" title="游戏中心：签到 / 任务 / 排行"><span>🎮</span><small>中心</small>' + ((checkinReady || taskReady) ? '<em class="icon-dot"></em>' : '') + '</button>' +
+        '<button class="icon-btn" data-act="settings" title="设置"><span>⚙</span><small>设置</small></button>' +
+        '<button class="icon-btn" data-act="mute" title="声音"><span>' + (save.muted ? '🔇' : '🔊') + '</span><small>声音</small></button>' +
+      '</div>' +
+    '</div>' +
     '<div class="dash">' +
       '<aside class="rail">' +
         '<section class="module rankmod" data-act="account" title="账号与段位详情">' +
@@ -5060,7 +6213,7 @@ function menuHTML(){
           '<div class="rk-profile">' +
             '<div class="rk-av">' + (sessionMode === 'account' ? '👤' : '🐢') + '</div>' +
             '<div class="rk-who"><div class="rk-nick">' + escHtml(currentAccount || '游客') + '</div>' +
-              '<div class="rk-tagline">Hu Games ID · ' + bindTxt + ' · 积分 ' + (save.points || 0) + '</div></div>' +
+              '<div class="rk-tagline">Hu Games ID · ' + bindTxt + ' · 积分 ' + (save.points || 0) + ' · 龟币 ' + (save.coins || 0) + '</div></div>' +
             rankBadge(rk.rp) +
           '</div>' +
           '<div class="rkm-bar"><i style="width:' + Math.round(rk.pct * 100) + '%"></i></div>' +
@@ -5074,26 +6227,24 @@ function menuHTML(){
           '</div>' +
           '<div class="rk-more">账号与段位详情 →</div>' +
         '</section>' +
-        '<section class="module briefmod">' +
-          mh('任务简报', 'yellow', 'BRIEF') +
-          '<div class="brief-text">你是一只执行“偷吃任务”的乌龟：潜入储物区，撬开箱子摸走龟粮，凭价值换积分，见好就收撤离；空手撤离不加分。<b>全程不伤害任何乌龟</b>，被抓只掉货不伤人。</div>' +
-          '<div class="brief-rules">' +
-            '<span class="chip sm">开箱随机出货</span>' +
-            '<span class="chip sm">警觉满格 = 遣返</span>' +
-            '<span class="chip sm">泡泡枪只控场不击杀</span>' +
-            '<span class="chip sm">站定撤离点全额带走</span>' +
-            '<span class="chip sm">空手撤离不加分</span>' +
-          '</div>' +
-          '<div class="daily-strip" data-act="ops">' +
-            '<div class="ds-ico">📅</div>' +
-            '<div class="ds-main"><b>今日挑战</b><small>' + dmap.name + ' · ' + daily.mods.map(m=>m.n).join(' · ') + '</small></div>' +
-            '<span class="ds-go">' + (save.daily.cleared ? '✔ 已通关' : '去挑战 →') + '</span>' +
-          '</div>' +
+        '<section class="module heromod">' + mh('① 英雄选择', '', noHero ? '先选 1 位' : '已选 ' + heroById(save.hero).name) +
+          '<div class="hero-grid compact">' + heroCards + '</div>' +
+          heroLine +
+          (!save.onboarded ? '<div class="onboard-strip" data-act="tutorial"><div class="os-ico">🎓</div><div class="os-main"><b>新龟上手</b><small>训练场不扣分 · 先选英雄再试一局</small></div><span class="os-go">开始训练 →</span></div>' : '') +
         '</section>' +
       '</aside>' +
       '<section class="module mapmod">' +
-        mh('② 地图选择', 'green', noHero ? '<span style="color:#ffd93d">先选英雄 · 再选地图</span>' : heroById(save.hero).name + ' 已就绪 · 选地图') +
-        '<div class="mapgrid' + (playable.length > 5 ? ' six' : '') + '">' + cards + '</div>' +
+        mh('② 地图选择', 'green', mapTabs) +
+        '<div class="mapgrid six' + (mapPage === 2 ? ' weeklyonly' : '') + '">' + cards + '</div>' +
+        specialBanner +
+        '<section class="module daily-mod" data-act="ops" title="今日挑战">' +
+          mh('今日挑战', 'yellow', 'DAILY') +
+          '<div class="daily-strip">' +
+            '<div class="ds-ico">📅</div>' +
+            '<div class="ds-main"><b>' + dmap.name + '</b><small>' + daily.mods.map(m=>m.n).join(' · ') + '</small></div>' +
+            '<span class="ds-go">' + (save.daily.cleared ? '✔ 已通关' : '去挑战 →') + '</span>' +
+          '</div>' +
+        '</section>' +
       '</section>' +
     '</div>' +
     '<div class="menu-foot">' +
@@ -5102,14 +6253,7 @@ function menuHTML(){
       '<button class="btn" data-act="upg">龟壳强化</button>' +
       '<button class="btn" data-act="skin">皮肤</button>' +
       '<button class="btn" data-act="ops">行动档案</button>' +
-      '<button class="btn" data-act="settings">⚙ 设置</button>' +
-      '<button class="btn ghost" data-act="mute">' + (save.muted ? '🔇 已静音' : '🔊 声音') + '</button>' +
-      '<button class="acct-chip" data-act="account">' +
-        '<span class="ac-av">' + (sessionMode === 'account' ? '👤' : '🐢') + '</span>' +
-        '<span class="ac-name">' + escHtml(currentAccount || '游客') + '</span>' +
-        rankBadge(save.rank ? save.rank.rp : 0, 'sm') +
-        '<span class="ac-pt">积分 ' + (save.points||0) + '</span>' +
-      '</button>' +
+      '<div class="foot-note">先选英雄，再选地图；带一票货撤离才算有效。</div>' +
     '</div>' +
     '<div class="credit"><svg class="hulogo" viewBox="0 0 877 136" aria-label="Hu Games"><path d="M66,87 L44,91 L2,133 L54,133 Z M160,76 L119,97 L110,133 L145,133 Z M874,40 L814,40 L806,42 L799,46 L794,51 L787,70 L786,81 L790,90 L798,95 L804,96 L833,96 L837,99 L838,103 L835,109 L830,112 L779,112 L773,133 L835,133 L850,127 L857,119 L863,102 L864,94 L860,83 L857,80 L847,76 L815,76 L812,73 L812,67 L818,61 L861,61 L874,42 Z M711,43 L698,53 L692,64 L683,101 L684,117 L687,123 L692,128 L700,132 L750,133 L765,112 L715,112 L709,106 L709,99 L711,95 L770,95 L777,66 L775,53 L767,44 L756,40 L721,40 Z M715,74 L718,66 L721,63 L726,61 L745,61 L748,62 L751,65 L751,72 L750,76 L748,78 L716,78 Z M451,40 L458,61 L497,61 L502,66 L502,72 L500,76 L459,76 L446,81 L439,88 L434,98 L431,112 L431,117 L434,125 L439,130 L447,133 L479,133 L489,126 L490,128 L488,133 L513,133 L529,69 L530,60 L526,49 L522,45 L509,40 Z M457,109 L458,101 L463,95 L466,94 L495,94 L496,95 L494,106 L488,112 L484,113 L462,113 Z M185,40 L169,103 L169,116 L172,123 L179,130 L186,133 L200,133 L223,122 L225,124 L222,133 L235,132 L249,125 L256,118 L261,110 L278,40 L250,41 L235,99 L228,107 L225,108 L204,108 L199,102 L214,40 Z M678,51 L671,43 L660,39 L645,41 L625,52 L613,41 L605,39 L591,41 L574,51 L574,40 L549,40 L527,133 L555,132 L569,71 L572,67 L581,63 L590,63 L594,65 L597,70 L582,133 L609,133 L623,72 L628,66 L635,63 L645,63 L651,68 L651,74 L637,133 L663,133 L679,68 L680,58 Z M344,9 L331,21 L322,38 L307,98 L307,106 L311,118 L321,128 L334,133 L412,133 L431,57 L376,57 L371,80 L397,81 L390,106 L348,106 L344,104 L340,99 L340,88 L351,44 L360,33 L367,30 L421,30 L442,2 L363,2 Z M144,2 L135,39 L164,62 L180,2 Z M44,2 L53,11 L40,57 L39,65 L93,86 L149,62 L118,51 L77,51 L76,50 L89,2 Z" fill="#fff6dc" fill-rule="evenodd"/></svg><span>出品</span></div>';
 }
@@ -5117,6 +6261,10 @@ function menuHTML(){
 function selectHero(id){
   const h = heroById(id);
   if (!h) return;
+  if (!isHeroOwned(id)){
+    openPanel('shop', '「' + h.name + '」还没有解锁，可在商城用乌龟币兑换。', 'heroes');
+    return;
+  }
   if (save.hero === id){ toast('已是当前英雄：' + h.name, 'gold'); return; }
   save.hero = id;
   persist();
@@ -5126,6 +6274,7 @@ function selectHero(id){
 
 function showMenu(){
   state = 'menu';
+  if (overlay) overlay.scrollTop = 0;
   if (save) applySettings();
   if (loginEl) loginEl.classList.remove('on');
   splash.classList.remove('on','out');
@@ -5144,10 +6293,165 @@ function backBtn(){
 }
 
 function openTutorial(){ openPanel('tutorial'); }
+function checkinHTML(){
+  const c = ensureCheckin(), today = dayKey();
+  const done = c.last === today;
+  const next = done ? 0 : (c.days.length >= 7 ? 1 : c.days.length + 1);
+  const reward = next ? (CHECKIN_REWARDS[next-1] || 40) : 0;
+  const cards = CHECKIN_REWARDS.map((r, i) => {
+    const day = i + 1;
+    const got = c.days.includes(day);
+    const cur = !done && day === next;
+    return '<div class="checkin-day' + (got ? ' got' : '') + (cur ? ' cur' : '') + '">' +
+      '<b>D' + day + '</b><span>+' + r + '</span><small>' + (got ? '已领' : (cur ? '今天' : '待签')) + '</small></div>';
+  }).join('');
+  return '<div class="center-note">每日签到送积分，不送龟币；积分可用于龟壳强化。</div>' +
+    '<div class="checkin-summary"><div><b>连续签到 ' + c.days.length + ' / 7 天</b>' +
+      '<small>' + (done ? (c.days.length >= 7 ? '本轮已满，明天开启新一轮。' : '今天已签到，明天继续。') : '今天可领取第 ' + next + ' 天奖励。') + '</small></div>' +
+      '<div class="checkin-reward-big">+' + (done ? (CHECKIN_REWARDS[Math.max(0, c.days.length-1)] || 0) : reward) + '<small>积分</small></div></div>' +
+    '<div class="checkin-grid">' + cards + '</div>' +
+    '<div class="checkin-actions">' + (done
+      ? '<span class="pill ok">✔ 今日已签到</span>'
+      : '<button class="btn prim" data-act="claimCheckin">签到领取 +' + reward + ' 积分</button>') + '</div>' +
+    '<div class="hintline">每日 0 点重置；满 7 天后重新从第 1 天开始。签到记录跟随当前账号存档。</div>';
+}
+function tasksHTML(){
+  const tk = ensureTasks();
+  const completeCount = DAILY_TASKS.filter(t => (tk.progress[t.id]||0) >= t.target).length;
+  const rows = DAILY_TASKS.map(t => {
+    const raw = tk.progress[t.id] || 0;
+    const p = Math.min(raw, t.target);
+    const done = raw >= t.target;
+    const claimed = !!tk.claimed[t.id];
+    const pct = Math.min(100, Math.round(p / t.target * 100));
+    return '<div class="task-row' + (done ? ' done' : '') + '">' +
+      '<div class="task-ico">' + t.ico + '</div>' +
+      '<div class="task-main"><b>' + t.n + '</b><small>' + t.d + '</small>' +
+        '<div class="task-bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="task-side"><span class="task-reward">+' + t.reward + ' 分</span>' +
+        (claimed ? '<span class="pill ok">已领取</span>'
+          : (done ? '<button class="btn prim task-btn" data-act="claimTask" data-taskid="' + t.id + '">领取</button>'
+            : '<span class="task-prog">' + p + ' / ' + t.target + '</span>')) +
+      '</div></div>';
+  }).join('');
+  return '<div class="center-note">每日任务只计普通局与每日挑战，训练场不计；每天 0 点重置。</div>' +
+    '<div class="task-head"><b>今日任务</b><span>' + completeCount + ' / ' + DAILY_TASKS.length + ' 完成</span></div>' +
+    '<div class="task-list">' + rows + '</div>' +
+    '<div class="hintline">任务奖励直接进积分，可以用来升级龟壳；不会发放龟币。</div>';
+}
+function boardHTML(){
+  const hist = Array.isArray(save.history) ? save.history : [];
+  const mapName = id => { const m = MAPS.find(x => x.id === id); return m ? m.name : '未知地图'; };
+  const heroName = id => { const h = heroById(id); return h ? h.name : '—'; };
+  const modeName = m => m === 'daily' ? '每日挑战' : '普通局';
+  const top = hist.filter(h => h.result === 'extract' && (h.val||0) > 0).slice().sort((a,b) => (b.val||0) - (a.val||0)).slice(0, 5);
+  let boardRows = '';
+  if (top.length){
+    boardRows = top.map((h, i) =>
+      '<div class="board-row' + (i === 0 ? ' first' : '') + '"><span class="board-no">#' + (i+1) + '</span>' +
+      '<div class="board-main"><b>' + heroName(h.hero) + ' · ' + mapName(h.map) + '</b>' +
+        '<small>' + modeName(h.mode) + ' · ' + (h.date || '') + ' · ' + (h.boxes||0) + ' 箱</small></div>' +
+      '<span class="board-val">' + (h.val||0) + '</span></div>').join('');
+  } else {
+    const fallback = Object.keys(save.best||{}).filter(id => (save.best[id]||0) > 0)
+      .sort((a,b) => save.best[b] - save.best[a]).slice(0, 5);
+    boardRows = fallback.length ? fallback.map((id, i) =>
+      '<div class="board-row"><span class="board-no">#' + (i+1) + '</span>' +
+      '<div class="board-main"><b>' + mapName(id) + '</b><small>历史最高带出</small></div>' +
+      '<span class="board-val">' + save.best[id] + '</span></div>').join('')
+      : '<div class="empty-line">本机还没有上榜记录，带一票货撤离就能进榜。</div>';
+  }
+  const recent = hist.slice(0, 6).map(h => {
+    const ok = h.result === 'extract';
+    const label = ok ? ((h.val||0) > 0 ? '撤离' : '空手') : '被抓';
+    return '<div class="hist-row"><span class="hist-res ' + (ok ? ((h.val||0) > 0 ? 'ok' : 'empty') : 'bad') + '">' + label + '</span>' +
+      '<div class="hist-main"><b>' + mapName(h.map) + ' · ' + heroName(h.hero) + '</b>' +
+        '<small>' + modeName(h.mode) + ' · ' + (h.date || '') + '</small></div>' +
+      '<span class="hist-val">' + (h.val||0) + '</span></div>';
+  }).join('');
+  return '<div class="board-head"><div><b>🏆 本机排行榜</b><small>只记录这台设备的成绩，不含联机</small></div>' +
+    '<span class="board-best">最高带出 ' + (save.stats.best||0) + ' 分</span></div>' +
+    '<div class="board-list">' + boardRows + '</div>' +
+    '<div class="hist-head"><b>最近对局</b><span>' + hist.length + ' / 20</span></div>' +
+    '<div class="hist-list">' + (recent || '<div class="empty-line">还没有对局记录，先去开一局。</div>') + '</div>';
+}
+function noticeHTML(){
+  return '<div class="notice-card"><div class="notice-kicker">HU GAMES · 版本公告</div>' +
+    '<h3>v2026.11.27 · 游戏中心上线</h3>' +
+    '<ul class="notice-list">' +
+      '<li>新增签到、每日任务、本机排行榜与最近对局记录。</li>' +
+      '<li>商城支持地图通行证、英雄与组合包；龟币仍只由官方兑换码发放。</li>' +
+      '<li>新增霓虹码头、雷影龟与铁壁龟。</li>' +
+      '<li>兑换码不在游戏内公布，由官方活动渠道发放。</li>' +
+    '</ul></div>' +
+    '<div class="hintline">当前为单机版：签到、任务、排行与对局记录都保存在当前账号的本地存档中。清除浏览器数据会丢失记录，建议定期在账号页导出存档。</div>';
+}
 function openPanel(kind, note, tab){
+  if (overlay) overlay.scrollTop = 0;
   if (kind === 'ops' && tab) opsTab = tab;
+  if (kind === 'shop' && tab) shopTab = tab;
+  if (kind === 'center' && tab) centerTab = tab;
   const noteHTML = note ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:#5ee0c0">' + note + '</div>' : '';
   let body = '';
+
+  if (kind === 'shop'){
+    const tabs = [
+      ['maps','🗺 地图'], ['heroes','🐢 英雄'], ['bundles','🎁 组合包'],
+    ];
+    const tabBtn = (id, label) => '<button class="ops-tab' + (shopTab === id ? ' on' : '') + '" data-act="shopTab" data-tab="' + id + '">' + label + '</button>';
+    const rows = shopItems(shopTab);
+    const itemHTML = item => {
+      const owned = shopItemOwned(item);
+      const confirm = shopConfirm === item.id;
+      return '<div class="shop-item' + (owned ? ' owned' : '') + '">' +
+        '<div class="shop-item-top">' +
+          '<div class="shop-item-ico">' + item.ico + '</div>' +
+          '<div class="shop-item-main"><b class="shop-item-name">' + item.name + '</b>' +
+            '<i class="shop-item-tag">' + item.tag + '</i></div>' +
+          '<span class="shop-item-price">🪙 ' + item.cost + '</span>' +
+        '</div>' +
+        '<div class="shop-item-desc">' + item.desc + '</div>' +
+        '<div class="shop-item-foot">' +
+          (item.kind === 'bundle' ? '<span class="shop-owned" style="border-color:rgba(141,243,255,.35);color:#8df3ff">组合包</span>' : '<span></span>') +
+          (owned ? '<span class="shop-owned">✔ 已拥有</span>' :
+            '<button class="btn prim shop-buy' + (confirm ? ' confirm' : '') + '" data-act="buy" data-buy="' + item.id + '">' +
+              (confirm ? '确认 -' + item.cost : '兑换') + '</button>') +
+        '</div></div>';
+    };
+    body = '<button class="set-close" data-act="back" aria-label="关闭商城">×</button>' +
+      '<h2>🪙 乌龟币商城</h2>' +
+      '<div class="h2sub">官方兑换码 → 乌龟币 → 地图 / 新英雄 / 组合包</div>' +
+      noteHTML +
+      '<div class="shop-balance"><div class="sb-ico">🪙</div><div class="sb-main"><b>' + (save.coins || 0) + '</b><small>当前乌龟币 · 仅通过官方兑换码获得，不在局内结算</small></div>' +
+        '<div class="sb-note">兑换码<br>每账号每种<br>每月限 1 次</div></div>' +
+      '<div class="shop-redeem"><h3>官方兑换码</h3>' +
+        '<div class="shop-code"><input id="redeemCode" maxlength="24" placeholder="输入官方兑换码" autocomplete="off"><button class="btn prim" data-act="redeem">兑换</button></div>' +
+        '<div class="shop-code-hint">兑换码由官方活动发放，不在游戏内公布；每账号每种一个月限 1 次，兑换成功后自动存入当前账号。</div>' +
+      '</div>' +
+      '<div class="ops-tabs">' + tabs.map(x => tabBtn(x[0], x[1])).join('') + '</div>' +
+      '<div class="shop-grid">' + (rows.length ? rows.map(itemHTML).join('') : '<div class="shop-empty">这个分类暂时没有商品。</div>') + '</div>' +
+      '<div class="hintline" style="margin-top:13px">地图通行证可提前解锁对应地图；英雄兑换后可在主页英雄卡直接选择。组合包会一次性入库所有内容。</div>' +
+      '<div class="acts" style="margin-top:16px"><button class="btn" data-act="settings">⚙ 设置</button><button class="btn prim" data-act="back">返回大厅</button></div>';
+    screen.innerHTML = '<div class="panel set-wide shop-panel">' + body + '</div>';
+    return;
+  }
+
+  if (kind === 'center'){
+    const validTabs = ['checkin','tasks','rank','notice'];
+    if (!validTabs.includes(centerTab)) centerTab = 'checkin';
+    const tabs = [['checkin','📅 签到'],['tasks','📋 任务'],['rank','🏆 排行'],['notice','📣 公告']];
+    const tabBtn = (id, label) => '<button class="ops-tab' + (centerTab === id ? ' on' : '') + '" data-act="centerTab" data-tab="' + id + '">' + label + '</button>';
+    let tabBody = '';
+    if (centerTab === 'checkin') tabBody = checkinHTML();
+    else if (centerTab === 'tasks') tabBody = tasksHTML();
+    else if (centerTab === 'rank') tabBody = boardHTML();
+    else tabBody = noticeHTML();
+    body = '<h2>游戏中心</h2><div class="h2sub">签到 / 每日任务 / 本机排行 / 公告</div>' + noteHTML +
+      '<div class="ops-tabs">' + tabs.map(x => tabBtn(x[0], x[1])).join('') + '</div>' +
+      tabBody + '<div class="acts" style="margin-top:16px">' + backBtn() + '</div>';
+    screen.innerHTML = '<div class="panel">' + body + '</div>';
+    return;
+  }
 
   if (kind === 'settings'){
     const st = save.settings || DEFAULT_SETTINGS;
@@ -5229,6 +6533,7 @@ function openPanel(kind, note, tab){
         ((save.rank.matches||0)) + ' 场 · 胜率 ' + wr + '%</div></div>' +
       '<div class="row"><div class="l">巅峰<small>历史最高 RP</small></div><div class="r">' + (save.rank.peak||0) + ' RP</div></div>' +
       '<div class="row"><div class="l">累计积分<small>带出的龟粮总值</small></div><div class="r">' + (save.total||0) + '</div></div>' +
+      '<div class="row"><div class="l">乌龟币<small>仅通过官方兑换码获得，可在商城兑换地图 / 英雄 / 组合包</small></div><div class="r">🪙 ' + (save.coins||0) + ' 龟币</div></div>' +
       '<div class="row"><div class="l">账号绑定<small>邮箱或手机号，用于找回账号</small></div><div class="r">' +
         (boundTxt || (currentAccount
           ? '<button class="btn" style="padding:4px 12px;font-size:11px" data-act="bindAcc">未绑定 · 去绑定</button>'
@@ -5390,9 +6695,13 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
   const ok = kind === 'extract';
   const empty = ok && keptVal <= 0;
   const daily = run.mode === 'daily';
+  const weekly = run.mode === 'weekly';
   const dailyPass = !!run.dailyPass;
   const dailyGoal = run.daily ? run.daily.goal : 0;
   const dailyReward = run.daily ? run.daily.reward : 0;
+  const weeklyPass = !!run.weeklyPass;
+  const weeklyGoal = run.weekly ? run.weekly.goal : 0;
+  const weeklyReward = run.weekly ? run.weekly.reward : 0;
   const rkA = rk ? rankInfo(rk.after) : null;
   const rkB = rk ? rankInfo(rk.before) : null;
   const rankRow = rk ? ('<div class="rankbox">' +
@@ -5410,9 +6719,11 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
   overlay.classList.remove('menu-mode');
   const resTitle = daily
     ? (dailyPass ? '今日挑战完成' : (ok ? '未达标撤离' : '挑战失败'))
-    : (empty ? '空手而归' : ok ? '带赃撤离' : '被逮住了');
-  const resCls = daily ? (dailyPass ? 'ok' : (ok ? 'empty' : 'bad')) : (empty ? 'empty' : ok ? 'ok' : 'bad');
-  const resBadge = daily ? (dailyPass ? '🏅' : '📅') : (empty ? '🐢' : ok ? '🏁' : '🚨');
+    : weekly
+      ? (weeklyPass ? '周常行动完成' : (ok ? '周常未达标' : '周常失败'))
+      : (empty ? '空手而归' : ok ? '带赃撤离' : '被逮住了');
+  const resCls = (daily || weekly) ? ((daily ? dailyPass : weeklyPass) ? 'ok' : (ok ? 'empty' : 'bad')) : (empty ? 'empty' : ok ? 'ok' : 'bad');
+  const resBadge = daily ? (dailyPass ? '🏅' : '📅') : weekly ? (weeklyPass ? '🏅' : '🗓') : (empty ? '🐢' : ok ? '🏁' : '🚨');
   const dailyRes = daily ? ('<div class="daily-res ' + (dailyPass ? 'on' : 'off') + '">' +
       '<div class="dr-top"><b>📅 今日挑战</b><span>' + dailyGoal + ' 分目标 · 首通 +' + dailyReward + ' 积分</span></div>' +
       '<div class="dr-main">' + (dailyPass
@@ -5422,6 +6733,15 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       '<div class="dr-sub">今日最佳 ' + (save.daily.best||0) + ' 分 · 已尝试 ' + (save.daily.tries||0) + ' 次' +
         (save.daily.cleared ? ' · 今日已通关' : '') + ' · 连续 ' + (save.dailyStreak||0) + ' 天' +
         (run.dailyFirstClear ? '（今天 +1）' : '') + '</div></div>') : '';
+  const weeklyRes = weekly ? ('<div class="daily-res weekly-res ' + (weeklyPass ? 'on' : 'off') + '">' +
+      '<div class="dr-top"><b>🗓 周常行动</b><span>' + weeklyGoal + ' 分目标 · 首通 +' + weeklyReward + ' 积分</span></div>' +
+      '<div class="dr-main">' + (weeklyPass
+        ? (run.weeklyBonus > 0 ? '✔ 达标！周常首通奖励 <b>+' + run.weeklyBonus + ' 积分</b> 已入账。' : '✔ 已达标。本周首通奖励此前已领取。')
+        : (ok ? '本次带出 ' + keptVal + ' 分，未达到 ' + weeklyGoal + ' 分目标。' : '周常行动失败，本周可再次挑战。')) +
+      '</div>' +
+      '<div class="dr-sub">本周最佳 ' + (save.weekly.best||0) + ' 分 · 已尝试 ' + (save.weekly.tries||0) + ' 次' +
+        (save.weekly.cleared ? ' · 本周已通关' : '') + ' · 周常不结算 RP' +
+        (run.weeklyFirstClear ? ' · 本周 +1' : '') + '</div></div>') : '';
   const contractRes = (run.mode === 'normal' && run.contract) ? ('<div class="contract-res ' + (run.contractDone ? 'on' : 'off') + '">' +
       '<div class="dr-top"><b>📋 ' + run.contract.n + '</b><span>' + run.contract.d + '</span></div>' +
       '<div class="dr-main">' + (run.contractDone
@@ -5440,13 +6760,15 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       '<div class="res-cell"><div class="k">本局总摸到</div><div class="v">' + total + '</div></div>' +
       '<div class="res-cell"><div class="k">开箱数</div><div class="v">' + run.boxes + '</div></div>' +
       '<div class="res-cell"><div class="k">峰值警觉</div><div class="v">' + Math.round(run.peak) + '</div></div>' +
-    '</div>' + rankRow + dailyRes + contractRes + eventRes + achRes +
+    '</div>' + rankRow + dailyRes + weeklyRes + contractRes + eventRes + achRes +
     (rk && !rk.zero && rkA && rkB && rkA.name !== rkB.name
       ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:' + (rk.delta >= 0 ? '#ffd76a' : '#ff9a8f') + '">' +
         (rk.delta >= 0 ? '🎉 晋级：' : '⚠️ 掉段：') + rkB.name + ' → ' + rkA.name + '</div>' : '') +
     (loot ? '<div class="lootline">' + loot + '</div>' : '<div class="hintline">这局什么都没摸到。</div>') +
-    (empty && !daily ? '<div class="hintline">空手撤离：不计段位分，也不解锁下一张地图；带出有价值的货再走才算有效撤离。</div>' : '') +
+    (empty && !daily && !weekly ? '<div class="hintline">空手撤离：不计段位分，也不解锁下一张地图；带出有价值的货再走才算有效撤离。</div>' : '') +
     (daily && !dailyPass && ok ? '<div class="hintline">今日挑战不结算 RP；达到目标分数才可领取首通奖励。</div>' : '') +
+    (weekly && !weeklyPass && ok ? '<div class="hintline">周常行动不结算 RP；达到目标分数才可领取本周首通奖励。</div>' : '') +
+    ((run.comboBest || 0) >= 2 ? '<div class="hintline">最高连击 x' + run.comboBest + ' · 连击加成 +' + (run.comboBonus||0) + ' 分（已计入带出价值）。</div>' : '') +
     (ok ? '' : '<div class="hintline">被发现后只保住 ' + Math.round(run.lossRatio*100) + '% 的货（龟壳加固可提升保留比例）' +
       (dropped.length ? '，丢掉了 ' + dropped.length + ' 件' : '') + '。</div>') +
     (unlockedNew ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:#ffd76a">🎉 解锁新地图：' + unlockedNew + '</div>' : '') +
@@ -5455,7 +6777,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       (ok ? '' : ' · 下一次试试看在拿到稀有货之后立刻撤离') +
     '</div>' +
     '<div class="acts">' +
-      '<button class="btn prim" data-act="again">' + (daily ? '再挑战' : '再来一局') + '</button>' +
+      '<button class="btn prim" data-act="again">' + (daily ? '再挑战' : weekly ? '再战周常' : '再来一局') + '</button>' +
       '<button class="btn" data-act="back">返回大厅</button>' +
       '<button class="btn ghost" data-act="album2">看看图鉴</button>' +
     '</div>' +
@@ -5543,7 +6865,7 @@ screen.addEventListener('click', e => {
     }
     const idx = +el.dataset.map;
     const m = MAPS[idx];
-    if (!save.unlocked[m.id]) return;
+    if (!isMapOwned(m.id)){ toast('先通关上一张地图，才能进入「' + m.name + '」', 'bad'); return; }
     startRun(idx);
     return;
   }
@@ -5569,7 +6891,28 @@ screen.addEventListener('click', e => {
     return;
   }
   const act = el.dataset.act;
-  if (act === 'info') openPanel('info');
+  if (act === 'shop'){ shopTab = 'maps'; shopConfirm = ''; openPanel('shop', null, 'maps'); }
+  else if (act === 'mapPage'){ mapPage = Math.max(0, Math.min(2, +el.dataset.page || 0)); showMenu(); }
+  else if (act === 'shopTab'){ shopConfirm = ''; shopTab = el.dataset.tab || 'maps'; openPanel('shop'); }
+  else if (act === 'buy'){
+    const id = el.dataset.buy;
+    if (shopConfirm !== id){
+      shopConfirm = id;
+      openPanel('shop', '再次点击「确认 -' + (shopItems(shopTab).find(x => x.id === id) || {cost:0}).cost + ' 龟币」完成兑换。', shopTab);
+      return;
+    }
+    shopConfirm = '';
+    const res = buyShopItem(id);
+    if (res.ok) sfx('gold');
+    openPanel('shop', res.msg, shopTab);
+  }
+  else if (act === 'redeem'){
+    const input = $('redeemCode');
+    const res = redeemCode(input ? input.value : '');
+    if (res.ok) sfx('gold');
+    openPanel('shop', res.msg, shopTab);
+  }
+  else if (act === 'info') openPanel('info');
   else if (act === 'album') openPanel('album');
   else if (act === 'album2') openPanel('album');
   else if (act === 'ops') openPanel('ops');
@@ -5580,6 +6923,18 @@ screen.addEventListener('click', e => {
     const pi = MAPS.findIndex(m => m.id === 'practice'); if (pi >= 0) startRun(pi, { practice:true });
   }
   else if (act === 'skipTutorial'){ save.onboarded = true; persist(); showMenu(); toast('已跳过引导，随时在玩法说明里回看。', 'gold'); }
+  else if (act === 'center'){ centerTab = 'checkin'; openPanel('center'); }
+  else if (act === 'centerTab'){ centerTab = el.dataset.tab || 'checkin'; openPanel('center'); }
+  else if (act === 'claimCheckin'){
+    const r = claimCheckin();
+    if (r.ok) sfx('gold');
+    openPanel('center', r.msg, 'checkin');
+  }
+  else if (act === 'claimTask'){
+    const r = claimTask(el.dataset.taskid);
+    if (r.ok) sfx('gold');
+    openPanel('center', r.msg, 'tasks');
+  }
   else if (act === 'settings') openPanel('settings');
   else if (act === 'settingsReset'){
     save.settings = Object.assign({}, DEFAULT_SETTINGS);
@@ -5599,6 +6954,8 @@ screen.addEventListener('click', e => {
     openPanel('ops', '✅ 本周奖励 +150 积分已入账', 'week');
   }
   else if (act === 'dailyStart'){ const cfg = ensureDaily(); startRun(cfg.mapIdx, { daily:true }); }
+  else if (act === 'weeklyStart'){ const cfg = ensureWeekly(); startRun(cfg.mapIdx, { weekly:true }); }
+  else if (act === 'lockedMap'){ toast('这张地图还没解锁：先通关上一张地图，或去商城查看通行证。', 'gold'); }
   else if (act === 'upg') openPanel('upg');
   else if (act === 'skin') openPanel('skin');
   else if (act === 'account') openPanel('account');
@@ -5607,7 +6964,7 @@ screen.addEventListener('click', e => {
   else if (act === 'toLogin'){ showLogin(); }
   else if (act === 'bindAcc'){ showLogin('bind'); }
   else if (act === 'back') showMenu();
-  else if (act === 'again') startRun(run.mapIdx, run.mode === 'daily' ? { daily:true } : (run.mode === 'practice' ? { practice:true } : null));
+  else if (act === 'again') startRun(run.mapIdx, run.mode === 'daily' ? { daily:true } : (run.mode === 'weekly' ? { weekly:true } : (run.mode === 'practice' ? { practice:true } : null)));
   else if (act === 'mute'){
     save.muted = !save.muted;
     persist();
@@ -5624,6 +6981,14 @@ screen.addEventListener('input', e => {
     const lab = $('volVal');
     if (lab) lab.textContent = Math.round(v*100) + '%';
     persist();
+  }
+});
+screen.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'redeemCode' && e.key === 'Enter'){
+    e.preventDefault();
+    const res = redeemCode(e.target.value);
+    if (res.ok) sfx('gold');
+    openPanel('shop', res.msg, shopTab);
   }
 });
 
@@ -5684,6 +7049,7 @@ window.__TCG = {
   startRun, endRun, useGadget, openBox, fireBubble, showMenu, openPanel,
   showLogin, showSplash, accountRegister, accountLogin, accountBind, findAccount, enterGuest, logoutAccount, hasSession,
   HEROES, heroById, selectHero, useAbility, useBreaker, ensureWeek, ensureDaily, openTutorial, exportSave, importSave, persist,
+  isHeroOwned, isMapOwned, REDEEM_CODES, SHOP_CATALOG, shopItems, redeemCode, buyShopItem,
   PERF, applySettings, PERF_PRESETS,
 };
 })();
