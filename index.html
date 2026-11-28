@@ -369,6 +369,8 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .hud-combo{display:none;font-size:10px;font-weight:900;color:#ffd76a;margin-top:3px}
 .hud-combo .ui-ico{width:.95em;height:.95em;margin:0 .15em;color:#ffd76a}
 .hud-contract{margin-top:4px;font-size:9px;line-height:1.35;color:#ffd76a;letter-spacing:.2px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-mode{display:none;margin-top:3px;font-size:9px;line-height:1.35;font-weight:900;color:#ffd76a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.hud-mode .ui-ico{width:.95em;height:.95em;margin-right:.18em;color:#ffd76a}
 .hero-check{position:absolute;top:-7px;right:-6px;width:17px;height:17px;border-radius:50%;background:#ffd93d;
   border:2px solid #0a0d24;color:#0a0d24;font-size:9px;font-weight:900;display:grid;place-items:center;line-height:1}
 .hero-top{display:flex;align-items:center;gap:5px}
@@ -442,6 +444,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .mapmod .mc-foot{margin-top:8px}
 .mapmod .mapcard.wide{grid-column:1/-1}
 .mapmod .mapgrid.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mapmod .mapgrid.modegrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mapmod .mapgrid.six .mapcard{padding:10px 10px 8px}
 .mapmod .mapgrid.six .mc-name{font-size:14.5px;margin:3px 0}
 .mapmod .mapgrid.six .mc-desc{font-size:10px;line-height:1.4;min-height:42px}
@@ -852,7 +855,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .weekly-note{font-size:9px;color:#9e8fc3;margin-top:8px;border-top:1px dashed rgba(201,166,255,.25);padding-top:6px}
 @media (max-width: 520px){ .map-tabs{justify-content:flex-start;margin-top:3px} .map-tabs button{font-size:8px;padding:4px 5px}
   .hud-weather small{display:none} .hud-weather{font-size:8px;max-width:190px}
-  .hud-contract{display:none} .hud-combo{margin-top:2px} }
+  .hud-contract{display:none} .hud-combo{margin-top:2px} .hud-mode{font-size:8px;max-width:180px} }
 /* ---------- 自定义线稿图标 ---------- */
 .ui-ico{display:inline-flex;align-items:center;justify-content:center;width:1.12em;height:1.12em;line-height:1;vertical-align:-.16em;flex:0 0 auto;margin:0 .08em;color:inherit}
 .ui-ico svg{display:block;width:100%;height:100%;overflow:visible}
@@ -870,6 +873,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
   .top-status .icon-btn{width:36px;height:36px;padding:0}
   .top-status .icon-btn small{display:none}
   .top-status .icon-btn span{font-size:16px}
+  .mapmod .mapgrid.modegrid{grid-template-columns:1fr}
   .mapmod .mapgrid.six{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .mapmod .mapgrid.six .mapcard{padding:9px 8px 7px}
   .mapmod .mapgrid.six .mc-idx{font-size:11px;padding:1px 5px}
@@ -984,6 +988,7 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
       <div class="hud-hero" id="hHero"></div>
       <div class="hud-weather" id="hWeather"></div>
       <div class="hud-contract" id="hContract"></div>
+      <div class="hud-mode" id="hMode"></div>
       <div class="hud-combo" id="hCombo"></div>
     </div>
     <div class="alertbox">
@@ -1198,6 +1203,9 @@ function defaultSave(){
     total: 0,
     album: {},
     best: {},
+    blitzBest: {},
+    blitzClear: {},
+    endlessBest: 0,
     unlocked: { home:true, zone:false, vault:false, market:false, orbit:false, power:false, neon:false, wreck:false, greenhouse:false, dunes:false },
     weekly: { key:'', mapIdx:-1, tries:0, cleared:false, best:0 },
     upg: { shell:0, scent:0, noise:0 },
@@ -1230,6 +1238,9 @@ function normalizeSave(s){
   const merged = Object.assign(d, s, {
     album: Object.assign({}, s.album||{}),
     best: Object.assign({}, s.best||{}),
+    blitzBest: Object.assign({}, d.blitzBest, s.blitzBest||{}),
+    blitzClear: Object.assign({}, d.blitzClear, s.blitzClear||{}),
+    endlessBest: Math.max(0, Number(s.endlessBest)||0),
     unlocked: Object.assign({}, d.unlocked, s.unlocked||{}),
     usedCodes: Array.isArray(s.usedCodes) ? s.usedCodes.slice() : [],
     codeStamps: Object.assign({}, s.codeStamps||{}),
@@ -1712,13 +1723,16 @@ const RANDOM_EVENTS = [
   { id:'airdrop', ico:'📦', n:'空投落地', d:'地图随机位置落下一个可开的传说空投箱' },
   { id:'surge', ico:'🚨', n:'警报潮', d:'15 秒内警觉上涨速度提高 45%' },
   { id:'patrol', ico:'🐕', n:'巡逻增援', d:'复制一队巡逻单位加入路线' },
+  { id:'foodrain', ico:'🍱', n:'龟粮雨', d:'地图随机位置落下 2 个精良藤箱' },
+  { id:'blackout', ico:'🔌', n:'局部断电', d:'电子眼、炮塔与激光离线 12 秒' },
+  { id:'hunter', ico:'🛰️', n:'猎手无人机', d:'一架高速无人机加入巡逻路线' },
 ];
 function makeEvent(){
   return RANDOM_EVENTS[Math.floor(Math.random()*RANDOM_EVENTS.length)];
 }
 
 function updateRunEvents(dt){
-  if (!M || state !== 'play' || run.mode !== 'normal') return;
+  if (!M || state !== 'play' || !(run.mode === 'normal' || run.mode === 'blitz' || run.mode === 'endless')) return;
   if (run.surgeT > 0) run.surgeT = Math.max(0, run.surgeT - dt);
   if (!run.event || run.eventDone || run.t < run.eventAt) return;
   run.eventDone = true;
@@ -1750,8 +1764,75 @@ function updateRunEvents(dt){
       run.surgeT = 15;
       toast('🚨 增援改成警报潮：15 秒警觉 +45%', 'bad');
     }
+  } else if (e.id === 'foodrain'){
+    const rnd = mulberry32(9103 + run.mapIdx * 311 + Math.floor(run.t * 10));
+    let n = 0;
+    for (let i=0;i<2;i++){
+      const p = trySpot(M, rnd, 150);
+      if (!p) continue;
+      addBox(M, p.x, p.y, 'rare');
+      const b = M.boxes[M.boxes.length-1];
+      b.locked = false; b.event = true; b.glow = 1;
+      n++;
+    }
+    if (n){
+      toast('🍱 龟粮雨：' + n + ' 个精良藤箱已落下，位置随机', 'gold');
+      sfx('gold');
+    } else {
+      run.surgeT = 15;
+      toast('🚨 龟粮雨落点被堵，触发警报潮：15 秒警觉 +45%', 'bad');
+    }
+  } else if (e.id === 'blackout'){
+    M.empT = Math.max(M.empT, 12);
+    for (const eye of M.eyes) eye.disabled = Math.max(eye.disabled, 13);
+    toast('🔌 局部断电：电子眼、炮塔与激光离线 12 秒', 'gold');
+    sfx('pop');
+  } else if (e.id === 'hunter'){
+    const u = M.units.find(x => x.type === 'drone' && x.wps && x.wps.length > 1) ||
+              M.units.find(x => x.wps && x.wps.length > 1);
+    if (u){
+      addUnit(M, 'drone', u.wps.map(p => ({ x:p.x, y:p.y })));
+      toast('🛰️ 猎手无人机：高速空中巡逻加入路线', 'bad');
+      sfx('alarm');
+    } else {
+      run.surgeT = 15;
+      toast('🚨 无人机没找到航线，改成警报潮：15 秒警觉 +45%', 'bad');
+    }
   }
   save.stats.events = (save.stats.events||0) + 1;
+}
+
+function pickSpecialMapIdx(){
+  const pool = MAPS.map((m,i)=> (!m.hidden && !m.shopOnly && isMapOwned(m.id)) ? i : -1).filter(i=>i>=0);
+  return pool.length ? pool[Math.floor(Math.random()*pool.length)] : 0;
+}
+function updateEndless(dt){
+  if (!run.endless) return;
+  if (run.t >= run.endlessSpawnT){
+    run.endlessSpawnT = run.t + 10;
+    if (M.boxes.length < 36){
+      const p = trySpot(M, mulberry32(9413 + run.mapIdx * 277 + Math.floor(run.t*10)), 170);
+      if (p){
+        addBox(M, p.x, p.y, run.endlessWave >= 3 ? 'legend' : 'rare');
+        const b = M.boxes[M.boxes.length-1];
+        b.locked = false; b.event = true; b.glow = 1;
+        floatText(p.x, p.y - 20, '无尽补给', '#ffd76a');
+      }
+    }
+  }
+  if (run.t >= run.endlessWaveT){
+    run.endlessWave++;
+    run.endlessWaveT = run.t + 30;
+    run.surgeT = Math.max(run.surgeT || 0, 12);
+    run.alert = Math.min(CFG.alert.max - 1, run.alert + 8);
+    toast('∞ 无尽增援：第 ' + run.endlessWave + ' 波压力到来，警觉 +8', 'bad');
+    sfx('alarm');
+  }
+  if (!run.endlessToast && run.t >= run.endlessUnlock){
+    run.endlessToast = true;
+    toast('∞ 撤离点已解锁：带得越多越赚，见好就收', 'gold');
+    sfx('gold');
+  }
 }
 
 function baseMap(def){
@@ -2789,7 +2870,9 @@ const UI_ICONS = (() => {
     sun: UI_ICON('<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/>'),
     rain: UI_ICON('<path d="M6 15a4 4 0 0 1 .6-8 5 5 0 0 1 9.7 1.2A3.7 3.7 0 0 1 18 15H6z"/><path d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/>'),
     fog: UI_ICON('<path d="M4 8h16M3 12h18M5 16h14M7 20h10"/>','<path d="M4 8h16M3 12h18M5 16h14M7 20h10" opacity=".25"/>'),
-    storm: UI_ICON('<path d="M5 9h8a4 4 0 1 0-4-4M3 13h9a3 3 0 1 1-2 5"/><path d="M15 13h4M12 18h6M14 22h5"/>')
+    storm: UI_ICON('<path d="M5 9h8a4 4 0 1 0-4-4M3 13h9a3 3 0 1 1-2 5"/><path d="M15 13h4M12 18h6M14 22h5"/>'),
+    timer: UI_ICON('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l3 2M9 4h6M12 4v2"/>'),
+    infinity: UI_ICON('<path d="M7.5 8.5c-2.8 0-4.5 1.7-4.5 3.5s1.7 3.5 4.5 3.5c3 0 4.2-3.5 7.5-3.5 2.8 0 4.5 1.7 4.5 3.5s-1.7 3.5-4.5 3.5c-3 0-4.2-3.5-7.5-3.5z"/>')
   };
   return {
     '🛒': I.cart, '🎮': I.gamepad, '⚙': I.gear, '⚙️': I.gear,
@@ -2807,7 +2890,8 @@ const UI_ICONS = (() => {
     '🪖': I.helmet, '🧪': I.flask, '🛰️': I.satellite, '🌃': I.city,
     '🗺️': I.map, '🚪': I.door, '🐣': I.egg, '🍱': I.bento,
     '📚': I.books, '📣': I.megaphone, '📊': I.chart, '🎉': I.confetti,
-    '🔨': I.hammer, '☀': I.sun, '🌧': I.rain, '🌫': I.fog, '🌪': I.storm
+    '🔨': I.hammer, '☀': I.sun, '🌧': I.rain, '🌫': I.fog, '🌪': I.storm,
+    '⏱': I.timer, '⏱️': I.timer, '∞': I.infinity
   };
 })();
 const UI_EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}](?:\uFE0F)?/gu;
@@ -2821,6 +2905,9 @@ function uiIconSpan(ch){
   span.setAttribute('aria-hidden', 'true');
   span.innerHTML = uiIconHTML(ch);
   return span;
+}
+function uiIconInline(ch){
+  return '<span class="ui-ico">' + uiIconHTML(ch) + '</span>';
 }
 function iconize(root){
   if (!root) return;
@@ -2979,6 +3066,8 @@ function hasLOS(x1,y1,x2,y2){
 /* ===================== 一局开始 ===================== */
 function startRun(idx, opts){
   opts = opts || {};
+  const blitz = !!opts.blitz;
+  const endless = !!opts.endless;
   if (!save.hero || !heroById(save.hero) || !isHeroOwned(save.hero)){
     showMenu();
     toast('先选择已拥有的英雄，再选择地图', 'gold');
@@ -3018,6 +3107,13 @@ function startRun(idx, opts){
   run.seen = false; run.shake = 0; run.gadgetsUsed = 0; run.bubbleHits = 0; run.alarms = 0;
   run.iceTip = false; run.bubbleShots = 0; run.abilityUses = 0; run.contract = null; run.event = null; run.eventDone = true; run.eventAt = 0; run.surgeT = 0;
   run.combo = 0; run.comboT = 0; run.comboBest = 0; run.comboBonus = 0; run.lastBoxT = -99;
+  run.blitz = blitz; run.blitzLeft = blitz ? 90 : 0; run.blitzTimeout = false;
+  run.blitzGoal = blitz ? (60 + chosen.diff * 14) : 0;
+  run.blitzReward = blitz ? (30 + chosen.diff * 10) : 0;
+  run.blitzPass = false; run.blitzFirst = false; run.blitzBonus = 0;
+  run.endless = endless; run.endlessUnlock = endless ? 60 : 0;
+  run.endlessSpawnT = endless ? 10 : 0; run.endlessWaveT = endless ? 30 : 0;
+  run.endlessWave = 0; run.endlessToast = false;
   run.weather = makeWeather(chosen, league);
   run.lootMul = ((chosen.field && chosen.field.loot) || 1) * (run.weather.loot || 1);
   run.speedMul = 1;
@@ -3034,11 +3130,11 @@ function startRun(idx, opts){
   run.alertMul = (NOISE_MUL[save.upg.noise] || 1) * (field.alert || 1) * (run.weather.alert || 1);
   run.speedMul = (run.mods.speed || 1) * (field.speed || 1) * (run.weather.speed || 1);
   run.scent = (save.upg.scent || 0) > 0;
-  run.mode = opts.practice ? 'practice' : (weekly ? 'weekly' : (daily ? 'daily' : 'normal'));
+  run.mode = opts.practice ? 'practice' : (weekly ? 'weekly' : (daily ? 'daily' : (blitz ? 'blitz' : (endless ? 'endless' : 'normal'))));
   run.daily = daily;
   run.weekly = weekly;
   run.contract = run.mode === 'normal' ? makeContract(MAPS[idx].diff) : null;
-  run.event = run.mode === 'normal' ? makeEvent() : null;
+  run.event = (run.mode === 'normal' || run.mode === 'blitz' || run.mode === 'endless') ? makeEvent() : null;
   run.eventDone = !run.event;
   run.eventAt = run.event ? 30 + Math.random()*32 : 0;
   if (daily){
@@ -3080,6 +3176,8 @@ function startRun(idx, opts){
   if (daily) toast('📅 今日挑战 · ' + MAPS[idx].name + ' · 目标 ' + daily.goal + ' 分 · ' + daily.mods.map(m=>m.n).join(' / '), 'gold');
   if (weekly) toast('🗓 周常行动 · ' + MAPS[idx].name + ' · 目标 ' + weekly.goal + ' 分 · ' + weekly.mods.map(m=>m.n).join(' / '), 'gold');
   toast(run.weather.ico + ' 天气：' + run.weather.n + ' · ' + run.weather.d, 'gold');
+  if (run.mode === 'blitz') toast('⏱ 限时闪击：90 秒内尽量带货，达标目标 ' + run.blitzGoal + ' 分；时间到自动撤离', 'gold');
+  if (run.mode === 'endless') toast('∞ 无尽潜行：60 秒后撤离点解锁，箱子和压力会持续增援', 'gold');
   if (run.contract) toast('📋 悬赏：' + run.contract.n + ' · ' + run.contract.d + ' · 额外 +' + run.contract.reward + ' 分', 'gold');
   if (run.mode === 'practice') toast('🎓 训练场：跟着提示走，开一个箱子再撤回撤离点。', 'gold');
   if (hero){
@@ -3348,6 +3446,15 @@ function useAbility(){
 function update(dt){
   if (!M || state !== 'play') return;
   run.t += dt;
+  if (run.mode === 'blitz'){
+    run.blitzLeft = Math.max(0, (run.blitzLeft || 0) - dt);
+    if (run.blitzLeft <= 0 && !run.blitzTimeout){
+      run.blitzTimeout = true;
+      endRun('timeout');
+      return;
+    }
+  }
+  if (run.mode === 'endless') updateEndless(dt);
   if (run.shake > 0) run.shake -= dt;
   if (run.comboT > 0){
     run.comboT = Math.max(0, run.comboT - dt);
@@ -3730,8 +3837,15 @@ function updateDoors(){
 
 function updateExtraction(dt){
   const d = dist(player.x, player.y, M.exit.x, M.exit.y);
+  const endlessLocked = run.mode === 'endless' && run.t < (run.endlessUnlock || 60);
   if (d < CFG.extract.r){
-    if (run.alert >= CFG.extract.lockAlert){
+    if (endlessLocked){
+      player.extractP = 0;
+      if (!player._lockMsg || player._lockMsg < run.t - 2){
+        player._lockMsg = run.t;
+        toast('∞ 撤离点还有 ' + Math.ceil((run.endlessUnlock || 60) - run.t) + ' 秒解锁', 'bad');
+      }
+    } else if (run.alert >= CFG.extract.lockAlert){
       player.extractP = 0;
       if (!player._lockMsg || player._lockMsg < run.t - 2){
         player._lockMsg = run.t;
@@ -3788,11 +3902,14 @@ function endRun(kind){
     sfx('win');
   }
   const goodsVal = kept.reduce((a,f)=> a+f.s, 0);
-  const keptVal = goodsVal + (kind === 'extract' ? comboExtra : 0);
+  const keptVal = goodsVal + ((kind === 'extract' || kind === 'timeout') ? comboExtra : 0);
 
   const isPractice = run.mode === 'practice';
   const isDaily = run.mode === 'daily';
   const isWeekly = run.mode === 'weekly';
+  const isBlitz = run.mode === 'blitz';
+  const isEndless = run.mode === 'endless';
+  const isSpecial = isBlitz || isEndless;
   let unlockedNew = null;
   let dailyPass = false, dailyBonus = 0, dailyFirstClear = false;
   let weeklyPass = false, weeklyBonus = 0, weeklyFirstClear = false;
@@ -3805,8 +3922,10 @@ function endRun(kind){
     }
     save.points = (save.points||0) + keptVal;
     save.total = (save.total||0) + keptVal;
-    const mapId = MAPS[run.mapIdx].id;
-    save.best[mapId] = Math.max(save.best[mapId]||0, keptVal);
+    if (!isSpecial){
+      const mapId = MAPS[run.mapIdx].id;
+      save.best[mapId] = Math.max(save.best[mapId]||0, keptVal);
+    }
   } else {
     save.onboarded = true;
   }
@@ -3838,12 +3957,32 @@ function endRun(kind){
       save.total = (save.total||0) + weeklyBonus;
       save.stats.weekly = (save.stats.weekly||0) + 1;
     }
-  } else if (!isDaily && !isPractice && !isWeekly && kind === 'extract' && goodsVal > 0){
+  } else if (!isDaily && !isPractice && !isWeekly && !isBlitz && !isEndless && kind === 'extract' && goodsVal > 0){
     const nextMap = MAPS.slice(run.mapIdx+1).find(m => !m.hidden && !m.shopOnly);
     if (nextMap && !save.unlocked[nextMap.id]){
       save.unlocked[nextMap.id] = true;
       unlockedNew = nextMap.name;
     }
+  }
+
+  let blitzPass = false, blitzBonus = 0, blitzFirst = false;
+  if (isBlitz){
+    blitzPass = (kind === 'extract' || kind === 'timeout') && goodsVal > 0 && keptVal >= (run.blitzGoal || 0);
+    const mapId = MAPS[run.mapIdx].id;
+    if (!save.blitzBest[mapId]) save.blitzBest[mapId] = 0;
+    save.blitzBest[mapId] = Math.max(save.blitzBest[mapId], keptVal);
+    if (blitzPass && !save.blitzClear[mapId]){
+      save.blitzClear[mapId] = true;
+      blitzFirst = true;
+      blitzBonus = run.blitzReward || 0;
+      save.points = (save.points||0) + blitzBonus;
+      save.total = (save.total||0) + blitzBonus;
+      save.stats.blitz = (save.stats.blitz||0) + 1;
+    }
+  }
+  if (isEndless){
+    save.endlessBest = Math.max(save.endlessBest||0, keptVal);
+    save.stats.endless = (save.stats.endless||0) + 1;
   }
 
   if (!isPractice && run.mode === 'normal' && run.contract){
@@ -3861,13 +4000,13 @@ function endRun(kind){
     save.stats.boxes = (save.stats.boxes||0) + (run.boxes||0);
     save.stats.gadgets = (save.stats.gadgets||0) + (run.gadgetsUsed||0);
     save.stats.best = Math.max(save.stats.best||0, keptVal);
-    if (kind === 'extract' && goodsVal > 0) save.stats.escapes = (save.stats.escapes||0) + 1;
+    if ((kind === 'extract' || kind === 'timeout') && goodsVal > 0) save.stats.escapes = (save.stats.escapes||0) + 1;
     else if (kind === 'caught') save.stats.caught = (save.stats.caught||0) + 1;
     if (run.hero) save.stats.heroes[run.hero.id] = (save.stats.heroes[run.hero.id]||0) + 1;
 
     const wk = ensureWeek();
     wk.boxes = (wk.boxes||0) + (run.boxes||0);
-    if (kind === 'extract' && goodsVal > 0) wk.escapes = (wk.escapes||0) + 1;
+    if ((kind === 'extract' || kind === 'timeout') && goodsVal > 0) wk.escapes = (wk.escapes||0) + 1;
     if (dailyFirstClear) wk.daily = (wk.daily||0) + 1;
     if (contractDoneFlag) wk.contracts = (wk.contracts||0) + 1;
   }
@@ -3876,12 +4015,12 @@ function endRun(kind){
     const tk = ensureTasks();
     tk.progress.boxes = (tk.progress.boxes||0) + (run.boxes||0);
     tk.progress.gadgets = (tk.progress.gadgets||0) + (run.gadgetsUsed||0);
-    if (kind === 'extract' && goodsVal > 0) tk.progress.escapes = (tk.progress.escapes||0) + 1;
+    if ((kind === 'extract' || kind === 'timeout') && goodsVal > 0) tk.progress.escapes = (tk.progress.escapes||0) + 1;
     if (dailyFirstClear) tk.progress.daily = (tk.progress.daily||0) + 1;
     recordHistory(kind, keptVal, total);
   }
 
-  const rk = (isDaily || isPractice || isWeekly) ? null : applyRank(kind, goodsVal, run.boxes, MAPS[run.mapIdx].diff);
+  const rk = (isDaily || isPractice || isWeekly || isBlitz || isEndless) ? null : applyRank(kind, goodsVal, run.boxes, MAPS[run.mapIdx].diff);
   const newAch = isPractice ? [] : checkAchievements();
   run.goodsVal = goodsVal;
   run.dailyPass = dailyPass;
@@ -3892,6 +4031,10 @@ function endRun(kind){
   run.weeklyFirstClear = weeklyFirstClear;
   run.contractDone = contractDoneFlag;
   run.contractBonus = contractBonus;
+  run.blitzPass = blitzPass;
+  run.blitzBonus = blitzBonus;
+  run.blitzFirst = blitzFirst;
+  run.endlessBest = save.endlessBest || 0;
   run.newAch = newAch;
   persist();
   hud.classList.remove('on');
@@ -3907,6 +4050,8 @@ function togglePause(){
       '<div class="row"><div class="l">携赃<small>本局已摸到的价值</small></div><div class="r">' + carryValue() + ' 分</div></div>' +
       (run.mode === 'daily' ? '<div class="row"><div class="l">今日挑战<small>' + (run.daily ? run.daily.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.daily ? run.daily.goal : 0) + ' 分</div></div>' : '') +
       (run.mode === 'weekly' ? '<div class="row"><div class="l">周常行动<small>' + (run.weekly ? run.weekly.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.weekly ? run.weekly.goal : 0) + ' 分</div></div>' : '') +
+      (run.mode === 'blitz' ? '<div class="row"><div class="l">限时闪击<small>时间到自动撤离</small></div><div class="r">' + fmtTime(run.blitzLeft) + ' · 目标 ' + run.blitzGoal + ' 分</div></div>' : '') +
+      (run.mode === 'endless' ? '<div class="row"><div class="l">无尽潜行<small>撤离点解锁</small></div><div class="r">' + (run.t < (run.endlessUnlock||60) ? Math.ceil((run.endlessUnlock||60)-run.t) + ' 秒' : '已解锁') + '</div></div>' : '') +
       (run.weather ? '<div class="row"><div class="l">天气<small>' + run.weather.d + '</small></div><div class="r">' + run.weather.n + '</div></div>' : '') +
       ((run.comboBest || 0) > 1 ? '<div class="row"><div class="l">最高连击<small>连续开箱奖励</small></div><div class="r">x' + run.comboBest + ' · +' + (run.comboBonus||0) + ' 分</div></div>' : '') +
       (run.contract ? '<div class="row"><div class="l">悬赏<small>' + run.contract.d + '</small></div><div class="r">+' + run.contract.reward + ' 分</div></div>' : '') +
@@ -3992,6 +4137,19 @@ function updateHUD(){
     else hc.textContent = '';
   }
   updateAbilityHUD();
+  const hm = $('hMode');
+  if (hm){
+    if (run.mode === 'blitz'){
+      hm.style.display = 'block';
+      hm.innerHTML = '<span class="ui-ico">' + uiIconHTML('⏱') + '</span> 闪击 ' + fmtTime(run.blitzLeft) + ' · 目标 ' + run.blitzGoal;
+    } else if (run.mode === 'endless'){
+      hm.style.display = 'block';
+      hm.innerHTML = '<span class="ui-ico">' + uiIconHTML('∞') + '</span> 无尽 ' + fmtTime(run.t) + ' · ' +
+        (run.t < (run.endlessUnlock || 60) ? '撤离 ' + Math.ceil((run.endlessUnlock || 60) - run.t) + 's' : '撤离已解锁');
+    } else {
+      hm.style.display = 'none';
+    }
+  }
   const hw = $('hWeather');
   if (hw && run.weather && hw.dataset.wid !== run.weather.id){
     hw.dataset.wid = run.weather.id;
@@ -4015,7 +4173,7 @@ function updateHUD(){
       const nb = nearestBox();
       const def = BOX[nb.kind];
       if (nb.locked && !M.hasCard){
-        elPrompt.innerHTML = uiIconSpan('🔒') + ' ' + def.n + ' <span style="color:#ffb3a8">需要权限卡 / 破壳锤</span>';
+        elPrompt.innerHTML = uiIconInline('🔒') + ' ' + def.n + ' <span style="color:#ffb3a8">需要权限卡 / 破壳锤</span>';
       } else if (nb.prog > 0){
         elPrompt.innerHTML = '开箱中… ' + Math.round(nb.prog/def.openT*100) + '%';
       } else {
@@ -4024,7 +4182,9 @@ function updateHUD(){
       }
       elPrompt.classList.add('on');
     } else if (dist(player.x,player.y,M.exit.x,M.exit.y) < CFG.extract.r){
-      if (run.alert >= CFG.extract.lockAlert) elPrompt.innerHTML = uiIconSpan('⛔') + ' 撤离点被封锁';
+      if (run.mode === 'endless' && run.t < (run.endlessUnlock || 60)){
+        elPrompt.innerHTML = uiIconInline('∞') + ' 撤离点还有 ' + Math.ceil((run.endlessUnlock || 60) - run.t) + ' 秒解锁';
+      } else if (run.alert >= CFG.extract.lockAlert) elPrompt.innerHTML = uiIconInline('⛔') + ' 撤离点被封锁';
       else elPrompt.innerHTML = '撤离中… ' + Math.round(player.extractP/(run.extractTime || CFG.extract.time)*100) + '%';
       elPrompt.classList.add('on');
     } else {
@@ -6113,6 +6273,7 @@ function menuHTML(){
     '<button class="' + (mapPage === 0 ? 'on' : '') + '" data-act="mapPage" data-page="0">常规 01–06</button>' +
     '<button class="' + (mapPage === 1 ? 'on' : '') + '" data-act="mapPage" data-page="1">远征 08–10</button>' +
     '<button class="' + (mapPage === 2 ? 'on' : '') + '" data-act="mapPage" data-page="2">周常</button>' +
+    '<button class="' + (mapPage === 3 ? 'on' : '') + '" data-act="mapPage" data-page="3">特殊玩法</button>' +
     '</span>';
   const weeklyCard = '<div class="mapcard weeklycard" data-act="weeklyStart" style="--c:#c9a6ff">' +
     '<div class="mc-top"><div class="mc-idx">W</div><div class="mc-tag hard">周常行动</div></div>' +
@@ -6123,6 +6284,19 @@ function menuHTML(){
     '<div class="mc-foot"><div class="diffdots"><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span></div>' +
       '<span class="mc-go">' + (save.weekly && save.weekly.cleared ? '已通关 · 再战' : '开始周常') + '</span></div>' +
     '<div class="weekly-note">首通 +' + weekly.reward + ' 积分 · 周常不结算 RP · 每周三枚规则</div></div>';
+  const blitzBest = Math.max(0, Object.keys(save.blitzBest||{}).reduce((mx,k) => Math.max(mx, save.blitzBest[k]||0), 0));
+  const modeCards = '<div class="mapcard modecard" data-act="startBlitz" style="--c:#ffb45e">' +
+      '<div class="mc-top"><div class="mc-idx">90s</div><div class="mc-tag hard">限时</div></div>' +
+      '<div class="mc-name">限时闪击</div>' +
+      '<div class="mc-desc">90 秒随机已解锁地图。开箱、带货、撤离都照常，但时间到会自动收队；达标领本图首通积分，不结算 RP。</div>' +
+      '<div class="mc-foot"><div class="diffdots"><span class="dot f"></span><span class="dot f"></span><span class="dot"></span></div><span class="mc-best">最佳 <b>' + blitzBest + '</b> 分</span></div>' +
+    '</div>' +
+    '<div class="mapcard modecard" data-act="startEndless" style="--c:#c9a6ff">' +
+      '<div class="mc-top"><div class="mc-idx">∞</div><div class="mc-tag hard">无尽</div></div>' +
+      '<div class="mc-name">无尽潜行</div>' +
+      '<div class="mc-desc">随机已解锁地图，撑过 60 秒才开放撤离点。箱子每 10 秒增援，每 30 秒压力升级；能带多少看你的贪心。</div>' +
+      '<div class="mc-foot"><div class="diffdots"><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span><span class="dot f"></span></div><span class="mc-best">最佳 <b>' + (save.endlessBest||0) + '</b> 分</span></div>' +
+    '</div>';
   const mapCard = ({ m, i }) => {
     const locked = !isMapOwned(m.id);
     const best = save.best[m.id] || 0;
@@ -6144,9 +6318,9 @@ function menuHTML(){
             : '<span class="mc-go">出发！</span>'))) +
       '</div></div>';
   };
-  const cards = mapPage === 2 ? weeklyCard : pageMaps.map(mapCard).join('');
+  const cards = mapPage === 2 ? weeklyCard : mapPage === 3 ? modeCards : pageMaps.map(mapCard).join('');
   let specialBanner = '';
-  if (specialMap){
+  if (specialMap && mapPage !== 3){
     const { m, i } = specialMap;
     const locked = !isMapOwned(m.id);
     const best = save.best[m.id] || 0;
@@ -6249,16 +6423,16 @@ function menuHTML(){
       '</aside>' +
       '<section class="module mapmod">' +
         mh('② 地图选择', 'green', mapTabs) +
-        '<div class="mapgrid six' + (mapPage === 2 ? ' weeklyonly' : '') + '">' + cards + '</div>' +
+        '<div class="mapgrid ' + (mapPage === 2 ? 'weeklyonly' : mapPage === 3 ? 'modegrid' : 'six') + '">' + cards + '</div>' +
         specialBanner +
-        '<section class="module daily-mod" data-act="ops" title="今日挑战">' +
+        (mapPage === 3 ? '' : '<section class="module daily-mod" data-act="ops" title="今日挑战">' +
           mh('今日挑战', 'yellow', 'DAILY') +
           '<div class="daily-strip">' +
             '<div class="ds-ico">📅</div>' +
             '<div class="ds-main"><b>' + dmap.name + '</b><small>' + daily.mods.map(m=>m.n).join(' · ') + '</small></div>' +
             '<span class="ds-go">' + (save.daily.cleared ? '✔ 已通关' : '去挑战 →') + '</span>' +
           '</div>' +
-        '</section>' +
+        '</section>') +
       '</section>' +
     '</div>' +
     '<div class="menu-foot">' +
@@ -6357,7 +6531,7 @@ function boardHTML(){
   const hist = Array.isArray(save.history) ? save.history : [];
   const mapName = id => { const m = MAPS.find(x => x.id === id); return m ? m.name : '未知地图'; };
   const heroName = id => { const h = heroById(id); return h ? h.name : '—'; };
-  const modeName = m => m === 'daily' ? '每日挑战' : '普通局';
+  const modeName = m => m === 'daily' ? '每日挑战' : m === 'weekly' ? '周常行动' : m === 'blitz' ? '限时闪击' : m === 'endless' ? '无尽潜行' : m === 'practice' ? '训练场' : '普通局';
   const top = hist.filter(h => h.result === 'extract' && (h.val||0) > 0).slice().sort((a,b) => (b.val||0) - (a.val||0)).slice(0, 5);
   let boardRows = '';
   if (top.length){
@@ -6376,8 +6550,8 @@ function boardHTML(){
       : '<div class="empty-line">本机还没有上榜记录，带一票货撤离就能进榜。</div>';
   }
   const recent = hist.slice(0, 6).map(h => {
-    const ok = h.result === 'extract';
-    const label = ok ? ((h.val||0) > 0 ? '撤离' : '空手') : '被抓';
+    const ok = h.result === 'extract' || h.result === 'timeout';
+    const label = h.result === 'timeout' ? ((h.val||0) > 0 ? '超时撤离' : '超时空手') : (ok ? ((h.val||0) > 0 ? '撤离' : '空手') : '被抓');
     return '<div class="hist-row"><span class="hist-res ' + (ok ? ((h.val||0) > 0 ? 'ok' : 'empty') : 'bad') + '">' + label + '</span>' +
       '<div class="hist-main"><b>' + mapName(h.map) + ' · ' + heroName(h.hero) + '</b>' +
         '<small>' + modeName(h.mode) + ' · ' + (h.date || '') + '</small></div>' +
@@ -6706,10 +6880,15 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
     overlay.classList.add('on');
     return;
   }
-  const ok = kind === 'extract';
+  const ok = kind === 'extract' || kind === 'timeout';
   const empty = ok && (run.goodsVal || 0) <= 0;
   const daily = run.mode === 'daily';
   const weekly = run.mode === 'weekly';
+  const blitz = run.mode === 'blitz';
+  const endless = run.mode === 'endless';
+  const blitzPass = !!run.blitzPass;
+  const blitzGoal = run.blitzGoal || 0;
+  const blitzReward = run.blitzReward || 0;
   const dailyPass = !!run.dailyPass;
   const dailyGoal = run.daily ? run.daily.goal : 0;
   const dailyReward = run.daily ? run.daily.reward : 0;
@@ -6735,9 +6914,17 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
     ? (dailyPass ? '今日挑战完成' : (ok ? '未达标撤离' : '挑战失败'))
     : weekly
       ? (weeklyPass ? '周常行动完成' : (ok ? '周常未达标' : '周常失败'))
-      : (empty ? '空手而归' : ok ? '带赃撤离' : '被逮住了');
-  const resCls = (daily || weekly) ? ((daily ? dailyPass : weeklyPass) ? 'ok' : (ok ? 'empty' : 'bad')) : (empty ? 'empty' : ok ? 'ok' : 'bad');
-  const resBadge = daily ? (dailyPass ? '🏅' : '📅') : weekly ? (weeklyPass ? '🏅' : '🗓') : (empty ? '🐢' : ok ? '🏁' : '🚨');
+      : blitz
+        ? (blitzPass ? '闪击达标' : (ok ? '闪击结束' : '闪击失败'))
+        : endless
+          ? (ok ? '无尽撤离' : '无尽失守')
+          : (empty ? '空手而归' : ok ? '带赃撤离' : '被逮住了');
+  const resCls = (daily || weekly) ? ((daily ? dailyPass : weeklyPass) ? 'ok' : (ok ? 'empty' : 'bad'))
+    : blitz ? (blitzPass ? 'ok' : (ok ? 'empty' : 'bad'))
+    : endless ? (ok ? 'ok' : 'bad')
+    : (empty ? 'empty' : ok ? 'ok' : 'bad');
+  const resBadge = daily ? (dailyPass ? '🏅' : '📅') : weekly ? (weeklyPass ? '🏅' : '🗓')
+    : blitz ? (blitzPass ? '🏁' : '⏱') : endless ? '∞' : (empty ? '🐢' : ok ? '🏁' : '🚨');
   const dailyRes = daily ? ('<div class="daily-res ' + (dailyPass ? 'on' : 'off') + '">' +
       '<div class="dr-top"><b>📅 今日挑战</b><span>' + dailyGoal + ' 分目标 · 首通 +' + dailyReward + ' 积分</span></div>' +
       '<div class="dr-main">' + (dailyPass
@@ -6756,12 +6943,22 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       '<div class="dr-sub">本周最佳 ' + (save.weekly.best||0) + ' 分 · 已尝试 ' + (save.weekly.tries||0) + ' 次' +
         (save.weekly.cleared ? ' · 本周已通关' : '') + ' · 周常不结算 RP' +
         (run.weeklyFirstClear ? ' · 本周 +1' : '') + '</div></div>') : '';
+  const blitzRes = blitz ? ('<div class="daily-res ' + (blitzPass ? 'on' : 'off') + '">' +
+      '<div class="dr-top"><b>⏱ 限时闪击</b><span>' + blitzGoal + ' 分目标 · 首通 +' + blitzReward + ' 积分</span></div>' +
+      '<div class="dr-main">' + (blitzPass
+        ? (run.blitzBonus > 0 ? '✔ 达标！本图首通奖励 <b>+' + run.blitzBonus + ' 积分</b> 已入账。' : '✔ 达标。本图首通奖励此前已领取。')
+        : (ok ? (run.blitzTimeout ? '时间到，自动撤离；本次带出 ' + keptVal + ' 分，未达到 ' + blitzGoal + ' 分目标。' : '提前撤离；本次带出 ' + keptVal + ' 分，未达到 ' + blitzGoal + ' 分目标。') : '被逮住，闪击失败。')) +
+      '</div><div class="dr-sub">本图最佳 ' + ((save.blitzBest && save.blitzBest[MAPS[run.mapIdx].id]) || 0) + ' 分 · 不结算 RP</div></div>') : '';
+  const endlessRes = endless ? ('<div class="daily-res ' + (ok ? 'on' : 'off') + '">' +
+      '<div class="dr-top"><b>∞ 无尽潜行</b><span>撤离点 60 秒解锁 · 不结算 RP</span></div>' +
+      '<div class="dr-main">' + (ok ? '✔ 成功撤离，本局带出 <b>' + keptVal + ' 分</b>。' : '被遣返，无尽潜行结束。') +
+      '</div><div class="dr-sub">无尽最佳 ' + (save.endlessBest || 0) + ' 分 · 本局开箱 ' + run.boxes + ' 个</div></div>') : '';
   const contractRes = (run.mode === 'normal' && run.contract) ? ('<div class="contract-res ' + (run.contractDone ? 'on' : 'off') + '">' +
       '<div class="dr-top"><b>📋 ' + run.contract.n + '</b><span>' + run.contract.d + '</span></div>' +
       '<div class="dr-main">' + (run.contractDone
         ? '✔ 合同完成！额外 <b>+' + run.contractBonus + ' 积分</b> 已入账。'
         : '合同未完成：本局未满足条件，下次注意目标。') + '</div></div>') : '';
-  const eventRes = (run.mode === 'normal' && run.event) ? ('<div class="hintline">' +
+  const eventRes = (run.event && run.mode !== 'practice') ? ('<div class="hintline">' +
       (run.eventDone ? '⚡ 局内事件已触发：' : '⚡ 局内事件未触发：') + run.event.ico + ' ' + run.event.n + ' · ' + run.event.d + '</div>') : '';
   const achRes = (run.newAch && run.newAch.length) ? ('<div class="ach-pop"><b>🏆 新成就解锁</b>' +
       run.newAch.map(a => '<span><i>' + a.ico + '</i>' + a.n + '<em>+' + a.pts + '</em></span>').join('') + '</div>') : '';
@@ -6774,12 +6971,14 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       '<div class="res-cell"><div class="k">本局总摸到</div><div class="v">' + total + '</div></div>' +
       '<div class="res-cell"><div class="k">开箱数</div><div class="v">' + run.boxes + '</div></div>' +
       '<div class="res-cell"><div class="k">峰值警觉</div><div class="v">' + Math.round(run.peak) + '</div></div>' +
-    '</div>' + rankRow + dailyRes + weeklyRes + contractRes + eventRes + achRes +
+    '</div>' + rankRow + dailyRes + weeklyRes + blitzRes + endlessRes + contractRes + eventRes + achRes +
     (rk && !rk.zero && rkA && rkB && rkA.name !== rkB.name
       ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:' + (rk.delta >= 0 ? '#ffd76a' : '#ff9a8f') + '">' +
         (rk.delta >= 0 ? '🎉 晋级：' : '⚠️ 掉段：') + rkB.name + ' → ' + rkA.name + '</div>' : '') +
     (loot ? '<div class="lootline">' + loot + '</div>' : '<div class="hintline">这局什么都没摸到。</div>') +
-    (empty && !daily && !weekly ? '<div class="hintline">空手撤离：不计段位分，也不解锁下一张地图；带出有价值的货再走才算有效撤离。</div>' : '') +
+    (empty && !daily && !weekly && !blitz && !endless ? '<div class="hintline">空手撤离：不计段位分，也不解锁下一张地图；带出有价值的货再走才算有效撤离。</div>' : '') +
+    (blitz ? '<div class="hintline">闪击模式不结算 RP；90 秒到点会自动撤离，达标按本图首通发积分。</div>' : '') +
+    (endless ? '<div class="hintline">无尽模式不结算 RP；撑过 60 秒后撤离点才解锁，箱子和压力会不断增援。</div>' : '') +
     (daily && !dailyPass && ok ? '<div class="hintline">今日挑战不结算 RP；达到目标分数才可领取首通奖励。</div>' : '') +
     (weekly && !weeklyPass && ok ? '<div class="hintline">周常行动不结算 RP；达到目标分数才可领取本周首通奖励。</div>' : '') +
     ((run.comboBest || 0) >= 2 && (run.goodsVal || 0) > 0 ? '<div class="hintline">最高连击 x' + run.comboBest + ' · 连击加成 +' + (run.comboBonus||0) + ' 分（已计入带出价值）。</div>' : '') +
@@ -6791,7 +6990,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       (ok ? '' : ' · 下一次试试看在拿到稀有货之后立刻撤离') +
     '</div>' +
     '<div class="acts">' +
-      '<button class="btn prim" data-act="again">' + (daily ? '再挑战' : weekly ? '再战周常' : '再来一局') + '</button>' +
+      '<button class="btn prim" data-act="again">' + (daily ? '再挑战' : weekly ? '再战周常' : blitz ? '再闪击一次' : endless ? '再潜一次' : '再来一局') + '</button>' +
       '<button class="btn" data-act="back">返回大厅</button>' +
       '<button class="btn ghost" data-act="album2">看看图鉴</button>' +
     '</div>' +
@@ -6906,7 +7105,9 @@ screen.addEventListener('click', e => {
   }
   const act = el.dataset.act;
   if (act === 'shop'){ shopTab = 'maps'; shopConfirm = ''; openPanel('shop', null, 'maps'); }
-  else if (act === 'mapPage'){ mapPage = Math.max(0, Math.min(2, +el.dataset.page || 0)); showMenu(); }
+  else if (act === 'mapPage'){ mapPage = Math.max(0, Math.min(3, +el.dataset.page || 0)); showMenu(); }
+  else if (act === 'startBlitz'){ startRun(pickSpecialMapIdx(), { blitz:true }); }
+  else if (act === 'startEndless'){ startRun(pickSpecialMapIdx(), { endless:true }); }
   else if (act === 'shopTab'){ shopConfirm = ''; shopTab = el.dataset.tab || 'maps'; openPanel('shop'); }
   else if (act === 'buy'){
     const id = el.dataset.buy;
@@ -6978,7 +7179,7 @@ screen.addEventListener('click', e => {
   else if (act === 'toLogin'){ showLogin(); }
   else if (act === 'bindAcc'){ showLogin('bind'); }
   else if (act === 'back') showMenu();
-  else if (act === 'again') startRun(run.mapIdx, run.mode === 'daily' ? { daily:true } : (run.mode === 'weekly' ? { weekly:true } : (run.mode === 'practice' ? { practice:true } : null)));
+  else if (act === 'again') startRun(run.mapIdx, run.mode === 'daily' ? { daily:true } : (run.mode === 'weekly' ? { weekly:true } : (run.mode === 'practice' ? { practice:true } : (run.mode === 'blitz' ? { blitz:true } : (run.mode === 'endless' ? { endless:true } : null)))));
   else if (act === 'mute'){
     save.muted = !save.muted;
     persist();
