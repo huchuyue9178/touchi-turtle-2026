@@ -6462,7 +6462,7 @@ function selectHero(id){
 
 function showMenu(){
   state = 'menu';
-  if (overlay) overlay.scrollTop = 0;
+  const prevScroll = overlay ? overlay.scrollTop : 0;
   if (save) applySettings();
   if (loginEl) loginEl.classList.remove('on');
   splash.classList.remove('on','out');
@@ -6474,6 +6474,7 @@ function showMenu(){
   elToast.innerHTML = '';
   overlay.classList.add('on','menu-mode');
   screen.innerHTML = menuHTML();
+  if (overlay) overlay.scrollTop = prevScroll;
 }
 
 function backBtn(){
