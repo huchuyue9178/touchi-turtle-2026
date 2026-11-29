@@ -445,7 +445,15 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .mapmod .mapcard.wide{grid-column:1/-1}
 .mapmod .mapgrid.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .mapmod .mapgrid.modegrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.map-stars{display:flex;align-items:center;gap:3px;margin:7px 0 1px;font-size:11px;letter-spacing:1px}
+.star-res{margin:0 0 14px;padding:11px 13px;border:1px solid rgba(255,215,106,.2);border-radius:12px;background:rgba(255,215,106,.04)}
+.sr-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sr-head b{color:#ffd76a;font-size:12px}.sr-head span{margin-left:auto;font-size:10px;color:#8fa8ab}
+.sr-row{display:flex;gap:7px;flex-wrap:wrap}.sr-item{position:relative;display:flex;align-items:flex-start;gap:7px;flex:1 1 150px;padding:8px 9px;border:1px solid rgba(255,255,255,.08);border-radius:9px;background:rgba(255,255,255,.035);opacity:.58}
+.sr-item.on{opacity:1;border-color:rgba(255,215,106,.34);background:rgba(255,215,106,.055)}.sr-item i{font-style:normal;color:#667c80;font-size:12px;line-height:1.2}.sr-item.on i{color:#ffd76a}.sr-item span{font-size:11px;color:#e8f4f5;line-height:1.35}.sr-item small{display:block;font-size:9.5px;color:#8fa8ab;margin-top:2px}.sr-item.new em{position:absolute;right:6px;top:5px;font-style:normal;font-size:8px;font-weight:900;color:#ffd76a;letter-spacing:.6px}.mstar{color:#63787c}.mstar.on{color:#ffd76a;text-shadow:0 0 8px rgba(255,215,106,.35)}.map-stars small{margin-left:4px;font-size:9px;color:#8fa8ab;letter-spacing:0}.lb-stars{margin:2px 0 4px}
 .seed-board{margin:10px 0 2px;padding:9px 10px;border:1px solid rgba(255,217,61,.2);border-radius:10px;background:rgba(255,217,61,.045)}
+.codex-box{margin:14px 0 0;padding:10px 11px;border:1px solid rgba(159,240,221,.2);border-radius:11px;background:rgba(159,240,221,.04)}
+.cx-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}.cx-head b{font-size:12px;color:#9ff0dd}.cx-head span{margin-left:auto;font-size:10px;color:#8fa8ab}
+.cx-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.08);font-size:11px;color:#b9ced0}.cx-row span{flex:1}.cx-row b{color:#ffd76a;font-size:11px}.cx-row .btn{font-size:10px;padding:3px 9px}.cx-row.done{opacity:.7}
 .title-list{display:flex;flex-direction:column;gap:7px}.title-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:rgba(255,255,255,.035)}.title-row.on{border-color:rgba(255,217,61,.45);background:rgba(255,217,61,.055)}.title-row.lock{opacity:.58}.tr-main{min-width:0;flex:1}.tr-main b{display:block;font-size:13px;color:#eaf7f8}.tr-main small{display:block;font-size:10.5px;color:#8fa8ab;margin-top:2px}.tr-side{flex:none}.tr-side .btn{font-size:10px;padding:4px 10px}
 .fail-res{margin:2px 0 14px;padding:11px 13px;border:1px solid rgba(255,154,143,.3);border-radius:12px;background:rgba(255,154,143,.055)}
 .fail-res b{color:#ff9a8f;font-size:12px}.fail-res small{display:block;margin-top:5px;color:#b9ced0;font-size:11px;line-height:1.6}
@@ -1221,6 +1229,8 @@ function defaultSave(){
     endlessBest: 0,
     unlocked: { home:true, zone:false, vault:false, market:false, orbit:false, power:false, neon:false, wreck:false, greenhouse:false, dunes:false },
     weekly: { key:'', mapIdx:-1, tries:0, cleared:false, best:0, scores:[] },
+    mapStars: {},
+    codex: { claimed:{} },
     upg: { shell:0, scent:0, noise:0 },
     skin: 'basic',
     hero: '',
@@ -1257,7 +1267,7 @@ function normalizeSave(s){
     blitzClear: Object.assign({}, d.blitzClear, s.blitzClear||{}),
     endlessBest: Math.max(0, Number(s.endlessBest)||0),
     unlocked: Object.assign({}, d.unlocked, s.unlocked||{}),
-    loadout: Array.isArray(s.loadout) ? s.loadout.filter(k => GADGETS[k]).slice(0,2) : [],
+    loadout: Array.isArray(s.loadout) ? Array.from(new Set(s.loadout.filter(k => GADGETS[k])).values()).slice(0,2) : [],
     title: typeof s.title === 'string' ? s.title : 'novice',
     usedCodes: Array.isArray(s.usedCodes) ? s.usedCodes.slice() : [],
     codeStamps: Object.assign({}, s.codeStamps||{}),
@@ -1267,8 +1277,13 @@ function normalizeSave(s){
     rank: Object.assign({}, d.rank, s.rank||{}),
     daily: Object.assign({}, d.daily, s.daily||{}),
     weekly: Object.assign({}, d.weekly, s.weekly||{}, {
-      scores: Array.isArray(s.weekly && s.weekly.scores) ? s.weekly.scores.slice(0,5) : [],
+      scores: Array.isArray(s.weekly && s.weekly.scores) ? s.weekly.scores
+        .filter(r => r && typeof r === 'object' && Number.isFinite(Number(r.val)))
+        .map(r => ({ val: Math.max(0, Math.round(Number(r.val)||0)), date: typeof r.date === 'string' ? r.date : '', hero: typeof r.hero === 'string' ? r.hero : '', boxes: Math.max(0, Math.round(Number(r.boxes)||0)) }))
+        .slice(0,5) : [],
     }),
+    mapStars: Object.assign({}, s.mapStars||{}),
+    codex: { claimed: Object.assign({}, (s.codex && s.codex.claimed)||{}) },
     week: Object.assign({}, d.week, s.week||{}),
     stats: Object.assign({}, d.stats, s.stats||{}, {
       heroes: Object.assign({}, d.stats.heroes, (s.stats && s.stats.heroes) || {}),
@@ -1507,6 +1522,42 @@ const MAP_GIMMICKS = {
   dunes:     { id:'fan',     n:'通风机', d:'启动通风机，吹散沙尘并降低警觉。', kind:'alert' },
   practice:  { id:'none',    n:'训练机关', d:'训练舱没有机关。', kind:'none' },
 };
+
+const MAP_STARS = [
+  { bit:1, n:'带货撤离', d:'成功带货撤离一次' },
+  { bit:2, n:'潜行无痕', d:'全程没有被发现' },
+  { bit:4, n:'高额带出', d:'达到当地高额线' },
+];
+function mapStarThreshold(m){ return 90 + (m && m.diff ? m.diff : 1) * 45; }
+function mapStarMask(m, kind, keptVal, r, goodsVal){
+  let mask = 0;
+  const cargo = goodsVal === undefined ? keptVal : goodsVal;
+  if (kind === 'extract' && cargo > 0) mask |= 1;
+  if (kind === 'extract' && cargo > 0 && !(r && r.spotted)) mask |= 2;
+  if (kind === 'extract' && cargo > 0 && keptVal >= mapStarThreshold(m)) mask |= 4;
+  return mask;
+}
+function mapStarCount(mask){ return [1,2,4].filter(b => (mask||0) & b).length; }
+const CODEX_REWARDS = [
+  { n:4,  pts:30,  d:'初识龟粮' },
+  { n:8,  pts:80,  d:'美食入门' },
+  { n:12, pts:160, d:'收藏家' },
+  { n:18, pts:300, d:'全图鉴' },
+];
+function codexCount(){ return Object.keys(FOODS).filter(k => (save.album && save.album[k] || 0) > 0).length; }
+function claimCodex(n){
+  const reward = CODEX_REWARDS.find(r => r.n === n);
+  if (!reward) return;
+  if (!save.codex || !save.codex.claimed) save.codex = { claimed:{} };
+  if (save.codex.claimed[n]) { toast('这个图鉴奖励已经领过了。', 'gold'); return; }
+  if (codexCount() < n) { toast('还差 ' + (n - codexCount()) + ' 种食物，才能领取这一档奖励。', 'bad'); return; }
+  save.codex.claimed[n] = true;
+  save.points = (save.points||0) + reward.pts;
+  save.total = (save.total||0) + reward.pts;
+  persist();
+  openPanel('album', '图鉴奖励已领取：+' + reward.pts + ' 积分');
+  toast('图鉴奖励 +' + reward.pts + ' 积分', 'gold');
+}
 
 const DAILY_MODS = [
   { id:'alert',  ico:'🚨', n:'高敏警报', d:'本局警觉增长 +30%' },
@@ -2641,7 +2692,7 @@ const run = {
   abilityUses:0, contract:null, event:null, eventDone:true, eventAt:0,
   surgeT:0, mode:'normal', daily:null, weekly:null, weather:null,
   speedMul:1, lootMul:1, combo:0, comboT:0, comboBest:0, comboBonus:0, lastBoxT:-99,
-  gimmick:null, gimmickUsed:false, failCause:'', lastThreat:'', speedBuffT:0, speedBuff:1,
+  gimmick:null, gimmickUsed:false, failCause:'', lastThreat:'', spotted:false, mapStarsGain:0, speedBuffT:0, speedBuff:1,
 };
 
 const SHELL_KEEP = [0.5, 0.43, 0.36, 0.29, 0.23];
@@ -3132,7 +3183,7 @@ function startRun(idx, opts){
 
   player.x = M.start.x; player.y = M.start.y;
   player.dir = 0; player.speed = 0; player.carry = [];
-  player.gadgets = Array.isArray(save.loadout) ? save.loadout.filter(k => GADGETS[k]).slice(0,2) : [];
+  player.gadgets = Array.isArray(save.loadout) ? Array.from(new Set(save.loadout.filter(k => GADGETS[k])).values()).slice(0,2) : [];
   player.ammo = CFG.bubble.ammoStart; player.cd = 0;
   player.cloakT = 0; player.quiet = 0; player.luck = false;
   player.svx = 0; player.svy = 0; player.ventCd = 0; player.gripT = 0; player.scoutT = 0; player.ventLock = null;
@@ -3144,7 +3195,7 @@ function startRun(idx, opts){
   run.iceTip = false; run.bubbleShots = 0; run.abilityUses = 0; run.contract = null; run.event = null; run.eventDone = true; run.eventAt = 0; run.surgeT = 0;
   run.combo = 0; run.comboT = 0; run.comboBest = 0; run.comboBonus = 0; run.lastBoxT = -99;
   run.gimmick = MAP_GIMMICKS[chosen.id] || null;
-  run.gimmickUsed = false; run.failCause = ''; run.lastThreat = ''; run.speedBuffT = 0; run.speedBuff = 1;
+  run.gimmickUsed = false; run.failCause = ''; run.lastThreat = ''; run.spotted = false; run.mapStarsGain = 0; run.speedBuffT = 0; run.speedBuff = 1;
   if (run.gimmick && run.gimmick.kind !== 'power' && run.gimmick.kind !== 'none') placeMapControl(M, run.gimmick);
   const breakerBtn = $('tbreaker');
   if (breakerBtn) breakerBtn.textContent = (run.gimmick && run.gimmick.kind !== 'power') ? '机关' : '拉闸';
@@ -3905,6 +3956,7 @@ function updateDetection(dt){
   run.seen = seen;
   run.pressed = pressed;
   if (seen){
+    run.spotted = true;
     run.lastThreat = '电子眼 / 巡逻视野';
     if (player.shieldT <= 0){
       const pat = 1 + carryValue()/280;
@@ -4025,6 +4077,22 @@ function endRun(kind){
     }
   } else {
     save.onboarded = true;
+  }
+
+  // 地图星级：每张图 3 个一次性目标
+  if (!isPractice && !isSpecial && kind === 'extract'){
+    const starMap = MAPS[run.mapIdx];
+    const mask = mapStarMask(starMap, kind, keptVal, run, goodsVal);
+    if (!save.mapStars) save.mapStars = {};
+    const prev = save.mapStars[starMap.id] || 0;
+    const added = mask & ~prev;
+    if (added){
+      save.mapStars[starMap.id] = prev | mask;
+      const gain = mapStarCount(added) * 25;
+      save.points = (save.points||0) + gain;
+      save.total = (save.total||0) + gain;
+      run.mapStarsGain = added;
+    }
   }
 
   if (isDaily){
@@ -6435,12 +6503,17 @@ function menuHTML(){
     const best = save.best[m.id] || 0;
     const dots = [1,2,3,4,5,6].map(d =>
       '<span class="dot' + (d <= m.diff ? ' f' : '') + '"></span>').join('');
+    const starMask = (save.mapStars && save.mapStars[m.id]) || 0;
+    const starRow = '<div class="map-stars">' + [1,2,4].map(bit =>
+      '<span class="mstar' + ((starMask & bit) ? ' on' : '') + '">' + ((starMask & bit) ? '◆' : '◇') + '</span>').join('') +
+      '<small>' + mapStarCount(starMask) + ' / 3</small></div>';
     return '<div class="mapcard' + (locked ? ' locked' : '') + (!locked && noHero ? ' needhero' : '') + '" ' +
       (locked ? 'data-act="lockedMap"' : 'data-map="' + i + '"') + ' style="--c:' + m.glow + '">' +
       '<div class="mc-top"><div class="mc-idx">' + String(i + 1).padStart(2, '0') + '</div>' +
       '<div class="mc-tag ' + m.tagCls + '">' + m.tag + '</div></div>' +
       '<div class="mc-name">' + m.name + '</div>' +
       '<div class="mc-desc">' + m.desc + '</div>' +
+      starRow +
       (m.weather ? (()=>{ const w = WEATHERS.find(x=>x.id===m.weather) || WEATHERS[0]; return '<div class="mc-field"><span>' + w.ico + ' ' + w.n + '</span>' + (m.field && m.field.label ? '<em>' + m.field.label + '</em>' : '') + '</div>'; })() : '') +
       '<div class="mc-foot"><div class="diffdots">' + dots + '</div>' +
       (locked
@@ -6463,6 +6536,7 @@ function menuHTML(){
       (locked ? 'data-act="shop"' : 'data-map="' + i + '"') + ' style="--c:' + m.glow + '">' +
       '<div class="lb-badge"><span>07</span><b>商城限定</b></div>' +
       '<div class="lb-main"><b>' + m.name + '</b><small>' + m.desc + '</small></div>' +
+      '<div class="map-stars lb-stars">' + [1,2,4].map(bit => '<span class="mstar' + ((((save.mapStars||{})[m.id]||0) & bit) ? ' on' : '') + '">' + ((((save.mapStars||{})[m.id]||0) & bit) ? '◆' : '◇') + '</span>').join('') + '<small>' + mapStarCount((save.mapStars||{})[m.id]||0) + ' / 3</small></div>' +
       '<div class="lb-foot"><div class="diffdots">' + dots + '</div>' +
         (locked ? '<span class="lb-go">🛒 去商城</span>'
           : (noHero ? '<span class="lb-go need">先选英雄</span>'
@@ -6879,7 +6953,8 @@ function openPanel(kind, note, tab){
       '<div class="row"><div class="l">⑤ 撤离<small>站定撤离点 1.8 秒带走全部；只有带出货的撤离才加 RP 并解锁下一张，空手撤离不计分</small></div><div class="r">见好就收</div></div>' +
       '<div class="row"><div class="l">⑥ 特殊地形<small>极寒区的冰面会打滑、通风管能穿墙传送；轨道货站的传送带会推着人走；巡逻犬会循味道追人</small></div><div class="r">看脚下</div></div>' +
       '<div class="row"><div class="l">⑦ 今日挑战<small>每天一张固定种子地图 + 两条规则变体；达标领首通积分，不影响 RP 与胜率</small></div><div class="r">行动档案</div></div>' +
-      '<div class="hintline" style="margin-top:14px">声音也会暴露：开枪、开惊吓箱、踩到纸巾和积水都会引来巡逻。身上货越贵，警觉涨得越快。</div>' +
+      '<div class="hintline" style="margin-top:14px">地图星级：每张图有「带货撤离 / 潜行无痕 / 高额带出」三颗星，首次达成每颗 +25 积分。</div>' +
+      '<div class="hintline">声音也会暴露：开枪、开惊吓箱、踩到纸巾和积水都会引来巡逻。身上货越贵，警觉涨得越快。</div>' +
       backBtn();
   } else if (kind === 'album'){
     const totalKinds = Object.keys(FOODS).length;
@@ -6894,6 +6969,12 @@ function openPanel(kind, note, tab){
           '<div style="font-size:11px;color:#8fa8ab;margin-top:4px">价值 ' + f.s + ' 分 · ' + FOOD_TIERS[f.t] + '</div>' +
           '<div style="font-size:11px;color:#9ff0dd;margin-top:6px">已带出 ' + n + ' 次</div></div>';
       }).join('') + '</div>' +
+      '<div class="codex-box"><div class="cx-head"><b>图鉴收集奖励</b><span>' + got + ' / ' + totalKinds + ' 种 · 每档只能领取一次</span></div>' +
+        CODEX_REWARDS.map(r => {
+          const can = got >= r.n, claimed = !!(save.codex && save.codex.claimed && save.codex.claimed[r.n]);
+          return '<div class="cx-row' + (claimed ? ' done' : '') + '"><span>收集 ' + r.n + ' 种 · ' + r.d + '</span><b>+' + r.pts + ' 积分</b>' +
+            (claimed ? '<span class="pill">已领取</span>' : (can ? '<button class="btn" data-codex="' + r.n + '">领取</button>' : '<span class="pill off">未达成</span>')) + '</div>';
+        }).join('') + '</div>' +
       '<div class="hintline" style="margin-top:14px">收集 8 种解锁称号「美食家」，全部收集解锁「全图鉴收藏家」；称号可在账号页更换。</div>' + backBtn();
   } else if (kind === 'upg'){
     body = '<h2>龟壳强化</h2><div class="h2sub">用带出的积分换长期能力 · 当前积分 <b style="color:#ffd76a">' + (save.points||0) + '</b></div>' + noteHTML +
@@ -7115,6 +7196,16 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
         : '合同未完成：本局未满足条件，下次注意目标。') + '</div></div>') : '';
   const eventRes = (run.event && run.mode !== 'practice') ? ('<div class="hintline">' +
       (run.eventDone ? '⚡ 局内事件已触发：' : '⚡ 局内事件未触发：') + run.event.ico + ' ' + run.event.n + ' · ' + run.event.d + '</div>') : '';
+  const starMaskNow = mapStarMask(m, kind, keptVal, run, run.goodsVal);
+  const starGainNow = run.mapStarsGain || 0;
+  const starRes = (blitz || endless) ? '' : ('<div class="star-res">' +
+      '<div class="sr-head"><b>地图星级</b><span>首次达成每颗 +25 积分 · 本局 ' + mapStarCount(starMaskNow) + ' / 3</span></div>' +
+      '<div class="sr-row">' + MAP_STARS.map(st => {
+        const on = !!(starMaskNow & st.bit), fresh = !!(starGainNow & st.bit);
+        return '<div class="sr-item' + (on ? ' on' : '') + (fresh ? ' new' : '') + '">' +
+          '<i>' + (on ? '◆' : '◇') + '</i><span>' + st.n + '<small>' + st.d + (st.bit === 4 ? ' · ≥' + mapStarThreshold(m) + ' 分' : '') + '</small></span>' +
+          (fresh ? '<em>NEW</em>' : '') + '</div>';
+      }).join('') + '</div></div>');
   const achRes = (run.newAch && run.newAch.length) ? ('<div class="ach-pop"><b>🏆 新成就解锁</b>' +
       run.newAch.map(a => '<span><i>' + a.ico + '</i>' + a.n + '<em>+' + a.pts + '</em></span>').join('') + '</div>') : '';
   screen.innerHTML = '<div class="panel">' +
@@ -7126,7 +7217,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       '<div class="res-cell"><div class="k">本局总摸到</div><div class="v">' + total + '</div></div>' +
       '<div class="res-cell"><div class="k">开箱数</div><div class="v">' + run.boxes + '</div></div>' +
       '<div class="res-cell"><div class="k">峰值警觉</div><div class="v">' + Math.round(run.peak) + '</div></div>' +
-    '</div>' + rankRow + dailyRes + weeklyRes + blitzRes + endlessRes + contractRes + eventRes + achRes +
+    '</div>' + rankRow + starRes + dailyRes + weeklyRes + blitzRes + endlessRes + contractRes + eventRes + achRes +
     (!ok ? (()=>{
       const why = run.failCause || '警觉满格：被巡逻锁定';
       const tip = why.includes('激光') ? '下次先用泡泡打掉炮塔，或带 EMP / 激光总闸再穿过走廊。'
@@ -7208,7 +7299,7 @@ function importSave(){
 
 /* ===================== 交互绑定 ===================== */
 screen.addEventListener('click', e => {
-  const el = e.target.closest('[data-act],[data-map],[data-upg],[data-skin],[data-hero],[data-preset],[data-set],[data-gadget],[data-title]');
+  const el = e.target.closest('[data-act],[data-map],[data-upg],[data-skin],[data-hero],[data-preset],[data-set],[data-gadget],[data-title],[data-codex]');
   if (!el) return;
 
   if (el.dataset.preset){
@@ -7230,6 +7321,10 @@ screen.addEventListener('click', e => {
       if (!['shake','vibrate'].includes(key)) save.settings.quality = 'custom';
     }
     persist(); applySettings(); openPanel('settings');
+    return;
+  }
+  if (el.dataset.codex){
+    claimCodex(Number(el.dataset.codex));
     return;
   }
   if (el.dataset.title){
