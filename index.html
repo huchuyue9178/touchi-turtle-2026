@@ -2176,9 +2176,10 @@ function buildVault(def){
   const m = baseMap(def);
   const rnd = mulberry32(def.seed);
 
-  m.exit = { x: 3.2*T, y: (def.h/2)*T };
+  m.exit = { x: 43.2*T, y: (def.h/2)*T };
   m.start = { x: 5.4*T, y: (def.h/2)*T };
   makeClear(m, 3, Math.floor(def.h/2), 3);
+  makeClear(m, 43, Math.floor(def.h/2), 3);
 
   // 分区墙（三条纵向墙，留门）
   const xA = 14, xB = 30;
@@ -2252,6 +2253,7 @@ function buildVault(def){
   // 道具与权限卡
   addItem(m, 7*T, 4*T, 'gadget', 'cloak');
   addItem(m, 20*T, 20*T, 'gadget', 'hammer');
+  addItem(m, 8*T, 14*T, 'card');
   addItem(m, 27*T, 9*T, 'card');
   addItem(m, 40*T, 23*T, 'card');
   addItem(m, 12*T, 26*T, 'ammo');
