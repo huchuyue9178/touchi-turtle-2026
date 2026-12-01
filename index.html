@@ -1323,6 +1323,86 @@ h1 span{transform:none!important;color:inherit!important;-webkit-text-fill-color
 .fit-dev b{display:block;font-size:11px;color:#c5cfdd;font-weight:500;line-height:1.55}
 .fit-dev small{display:block;margin-top:3px;font-size:9.5px;color:#6f7b8e}
 
+/* 移动端 v2 */
+@media (max-width: 760px){
+  /* 状态栏 */
+  .top-status{gap:6px;width:100%;flex-wrap:nowrap}
+  .acct-chip{flex:1 1 auto;min-width:0;padding:6px 10px;overflow:hidden}
+  .acct-chip .ac-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{width:42px;min-width:42px;height:42px;padding:0;justify-content:center;gap:0}
+  .icon-btn small{font-size:7.5px;letter-spacing:0;margin-top:1px}
+  .icon-btn span{font-size:15px;line-height:1}
+  /* 局内 HUD */
+  .hud-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;
+    padding:calc(8px + env(safe-area-inset-top)) 8px 0;align-items:start;flex-wrap:nowrap}
+  .hud-top .alertbox{grid-column:1/-1;grid-row:1;order:0;width:100%;max-width:none;margin:0;padding:6px 11px}
+  .hud-top .alert-head{font-size:10.5px}
+  .hud-top .card-mini{grid-column:1;grid-row:2;align-self:start}
+  .hud-top .card-mini.mobonly{grid-column:2;grid-row:2;align-self:start;height:auto;padding:6px 9px}
+  #toast{top:calc(196px + env(safe-area-inset-top));width:88%;gap:6px}
+  .tmsg{font-size:11px;padding:5px 10px;line-height:1.45;border-radius:9px}
+  /* 摇杆 */
+  #stick{left:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:124px;height:124px;
+    background:rgba(8,14,20,.42);border-color:rgba(255,255,255,.1)}
+  #knob{width:50px;height:50px;margin:-25px 0 0 -25px;background:rgba(99,230,192,.22);
+    border-color:rgba(99,230,192,.5);backdrop-filter:none}
+  /* 按键区 2×2 + 道具行 */
+  #touch .tbtns{right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;
+    align-items:flex-end;gap:8px}
+  #touch .tbtns .trow{display:grid;grid-template-columns:repeat(2,58px);gap:8px}
+  #touch .tbtns #tgad{grid-template-columns:repeat(3,44px)}
+  #touch .tbtn{width:58px;height:58px;margin:0;font-size:10.5px;background:rgba(8,14,20,.66);
+    border-color:rgba(255,255,255,.14);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  #touch .tbtn.big{width:58px;height:58px;font-size:10.5px;background:rgba(72,183,255,.16);
+    border-color:rgba(72,183,255,.42)}
+  #touch #tgad .tbtn{width:44px;height:44px;font-size:9px}
+  #prompt{bottom:calc(178px + env(safe-area-inset-bottom));font-size:11.5px;padding:5px 11px;
+    max-width:86vw;border-radius:9px}
+  /* 面板 */
+  .panel{padding:16px 14px 18px;border-radius:16px}
+  .panel h2{font-size:17px}
+  .h2sub{font-size:10.5px;line-height:1.55}
+  .set-grid{grid-template-columns:1fr!important}
+  .set-row{padding:9px 0}
+  .set-presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .set-preset{padding:7px 5px}
+  .set-preset b{font-size:11.5px}
+  .set-preset small{font-size:8.5px}
+  .acts{gap:8px}
+  .acts .btn{flex:1 1 auto;justify-content:center}
+  .is-touch .kb-row{display:none}
+  /* 结算 */
+  .res-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .res-hd h2,.res-title{font-size:20px}
+  /* 安全区与输入 */
+  #overlay{padding:calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  input,textarea,select{font-size:16px!important}
+  .icon-btn{height:46px;justify-content:center}
+  .icon-btn small{display:block;line-height:1;opacity:.75}
+  .lg-form input,.lg-coderow input{padding:11px 12px}
+  .shop-code input{padding:11px 12px}
+  .set-key{min-width:64px;padding:8px 10px}
+  .btn,.icon-btn,.tbtn,.mapcard,.hero-card,.shop-item{touch-action:manipulation}
+}
+@media (max-width: 380px){
+  .icon-btn{width:38px;min-width:38px;height:38px}
+  .mascot-box{width:70px}
+  h1{font-size:22px}
+  #touch .tbtn{width:54px;height:54px}
+  #touch .tbtns .trow{grid-template-columns:repeat(2,54px)}
+  #stick{width:112px;height:112px}
+}
+
+/* 横屏安全区 */
+@media (max-height: 560px) and (orientation: landscape){
+  .hud-top{padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
+  #stick{left:calc(14px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
+  #touch .tbtns{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+  #prompt{bottom:calc(80px + env(safe-area-inset-bottom))}
+  #toast{top:calc(74px + env(safe-area-inset-top));width:62%}
+}
+
 /* 小屏收口 */
 @media (max-width: 760px){
   .brand{gap:12px}
@@ -3911,9 +3991,9 @@ function toast(msg, cls){
   d.className = 'tmsg' + (cls ? ' ' + cls : '');
   d.textContent = msg;
   elToast.appendChild(d);
-  const tm = setTimeout(() => { d.remove(); }, 2600);
+  const tm = setTimeout(() => { d.remove(); }, IS_TOUCH ? 2000 : 2600);
   toastTimer.push(tm);
-  if (elToast.children.length > 3) elToast.firstChild.remove();
+  if (elToast.children.length > (IS_TOUCH ? 2 : 3)) elToast.firstChild.remove();
 }
 function floatText(x, y, text, color){
   M.texts.push({ x, y, text, color, t: 1.1, vy: -32 });
@@ -5133,6 +5213,7 @@ function applySettings(){
   const mw = document.querySelector('.mini-wrap');
   if (mw) mw.style.display = PERF.minimap ? '' : 'none';
   document.body.classList.toggle('perf-low', PERF.fps <= 30 || ['safe','ultra','low'].includes(PERF.activePreset));
+  document.body.classList.toggle('is-touch', !!IS_TOUCH);
   resize();
 }
 let DPR = 1;
@@ -7549,7 +7630,7 @@ function openPanel(kind, note, tab){
           '<div class="perf-note" style="margin-top:4px">高清 / 极清会额外绘制地图细节；极清 120 需要 120Hz 高刷屏与高性能设备，60Hz 屏幕按 60 帧运行。</div>' +
         '</div>' +
         '<div class="set-sec"><h3>操作与界面</h3>' +
-          KEY_ACTIONS.map(a => '<div class="set-row"><div class="set-lab"><b>' + a[1] + '</b><small>' + a[2] + '</small></div>' +
+          KEY_ACTIONS.map(a => '<div class="set-row kb-row"><div class="set-lab"><b>' + a[1] + '</b><small>' + a[2] + '</small></div>' +
             '<button class="set-key' + (pendingBind === a[0] ? ' waiting' : '') + '" data-keybind="' + a[0] + '">' + (pendingBind === a[0] ? '按下按键…' : keyLabel((save.keys || DEFAULT_KEYS)[a[0]])) + '</button></div>').join('') +
           '<div class="set-row"><div class="set-lab"><b>界面缩放</b><small>主页 / 面板整体大小，80–100%</small></div><div class="set-range"><input type="range" min="80" max="100" step="1" value="' + (st.uiScale || 100) + '" data-range="uiScale"><span id="uiVal">' + (st.uiScale || 100) + '%</span></div></div>' +
         '</div>' +
