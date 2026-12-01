@@ -3337,11 +3337,11 @@ const SHOP_CATALOG = {
   ],
 };
 const DAILY_SHOP_POOL = [
-  { id:'ds-shell',  kind:'gadget', gadget:'shell',  n:'降噪贝壳 ×1', ico:'贝', cost:18, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
-  { id:'ds-clover', kind:'gadget', gadget:'clover', n:'幸运草 ×1',   ico:'草', cost:22, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
-  { id:'ds-hammer', kind:'gadget', gadget:'hammer', n:'破壳锤 ×1',   ico:'锤', cost:20, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
-  { id:'ds-scout',  kind:'gadget', gadget:'scout',  n:'侦察蜂 ×1',   ico:'蜂', cost:24, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
-  { id:'ds-emp',    kind:'gadget', gadget:'emp',    n:'EMP 弹 ×1',   ico:'E', cost:26, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
+  { id:'ds-shell',  kind:'gadget', gadget:'shell',  n:'降噪贝壳 ×1', ico:'贝', cost:54, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
+  { id:'ds-clover', kind:'gadget', gadget:'clover', n:'幸运草 ×1',   ico:'草', cost:66, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
+  { id:'ds-hammer', kind:'gadget', gadget:'hammer', n:'破壳锤 ×1',   ico:'锤', cost:60, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
+  { id:'ds-scout',  kind:'gadget', gadget:'scout',  n:'侦察蜂 ×1',   ico:'蜂', cost:72, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
+  { id:'ds-emp',    kind:'gadget', gadget:'emp',    n:'EMP 弹 ×1',   ico:'E', cost:78, d:'今日补给：本局额外携带 1 枚，不占出发装备。' },
 ];
 function shuffleWith(a, rnd){
   for (let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
@@ -3359,9 +3359,9 @@ function dailyShopData(){
     const heroPool = HEROES.filter(h => !isHeroOwned(h.id));
     if (heroPool.length){
       const h = heroPool[Math.floor(rnd() * heroPool.length)];
-      pool.push({ id:'ds-trial-' + h.id, kind:'trial', hero:h.id, n:h.name + ' · 今日试用', ico:'龟', cost:36, d:'今日 24:00 前可在英雄卡选择；试用不永久拥有，也不影响商城已拥有状态。' });
+      pool.push({ id:'ds-trial-' + h.id, kind:'trial', hero:h.id, n:h.name + ' · 今日试用', ico:'龟', cost:108, d:'今日 24:00 前可在英雄卡选择；试用不永久拥有，也不影响商城已拥有状态。' });
     } else {
-      pool.push({ id:'ds-bait', kind:'gadget', gadget:'bait', n:'全息诱饵 ×1', ico:'饵', cost:20, d:'今日补给：本局额外携带 1 枚，不占出发装备。' });
+      pool.push({ id:'ds-bait', kind:'gadget', gadget:'bait', n:'全息诱饵 ×1', ico:'饵', cost:60, d:'今日补给：本局额外携带 1 枚，不占出发装备。' });
     }
     ds.offers = pool;
     persist();
@@ -3388,12 +3388,12 @@ function buyDailyOffer(id){
   const o = (ds.offers || []).find(x => x.id === id);
   if (!o) return { ok:false, msg:'今日轮换里没有这个商品。' };
   if (ds.bought && ds.bought[id]) return { ok:false, msg:'今天已经买过这个了。' };
-  if ((save.coins || 0) < o.cost) return { ok:false, msg:'龟币不够：还差 ' + (o.cost - (save.coins || 0)) + ' 龟币。' };
+  if ((save.points || 0) < o.cost) return { ok:false, msg:'积分不够：还差 ' + (o.cost - (save.points || 0)) + ' 积分。' };
   if (o.kind === 'gadget'){
     const cur = dailyExtraGadgets();
     if (cur.length >= 1 && !cur.includes(o.gadget)) return { ok:false, msg:'今日额外补给只能带 1 件；先买的那件已经入包了。' };
   }
-  save.coins -= o.cost;
+  save.points -= o.cost;
   if (o.kind === 'gadget'){
     save.dailyExtra.date = dayKey();
     if (!Array.isArray(save.dailyExtra.gadgets)) save.dailyExtra.gadgets = [];
@@ -3414,11 +3414,11 @@ function dailyShopHTML(){
     return '<div class="ds-row' + (bought ? ' bought' : '') + '">' +
       '<div class="dsh-ico">' + (o.ico || '◆') + '</div>' +
       '<div class="ds-main"><b>' + o.n + '</b><small>' + o.d + '</small></div>' +
-      '<div class="ds-side"><span class="ds-cost">◈ ' + o.cost + '</span>' +
+      '<div class="ds-side"><span class="ds-cost">积分 ' + o.cost + '</span>' +
         (bought ? '<span class="pill">' + (trial ? '已激活' : '已购买') + '</span>' : '<button class="btn" data-act="buyDaily" data-daily="' + o.id + '">购买</button>') +
       '</div></div>';
   }).join('');
-  return '<div class="daily-shop"><div class="ds-head"><b>今日轮换</b><span>' + ds.date + ' · 每天 0 点刷新</span></div>' +
+  return '<div class="daily-shop"><div class="ds-head"><b>今日轮换 · 积分购买</b><span>' + ds.date + ' · 每天 0 点刷新</span></div>' +
     '<div class="ds-grid">' + rows + '</div>' +
     '<div class="hintline">今日购买补给不会占出发装备格；英雄试用只持续到今天，不会变成永久拥有。</div></div>';
 }
@@ -3608,7 +3608,17 @@ const UI_ICONS = (() => {
     fog: UI_ICON('<path d="M4 8h16M3 12h18M5 16h14M7 20h10"/>','<path d="M4 8h16M3 12h18M5 16h14M7 20h10" opacity=".25"/>'),
     storm: UI_ICON('<path d="M5 9h8a4 4 0 1 0-4-4M3 13h9a3 3 0 1 1-2 5"/><path d="M15 13h4M12 18h6M14 22h5"/>'),
     timer: UI_ICON('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l3 2M9 4h6M12 4v2"/>'),
-    infinity: UI_ICON('<path d="M7.5 8.5c-2.8 0-4.5 1.7-4.5 3.5s1.7 3.5 4.5 3.5c3 0 4.2-3.5 7.5-3.5 2.8 0 4.5 1.7 4.5 3.5s-1.7 3.5-4.5 3.5c-3 0-4.2-3.5-7.5-3.5z"/>')
+    infinity: UI_ICON('<path d="M7.5 8.5c-2.8 0-4.5 1.7-4.5 3.5s1.7 3.5 4.5 3.5c3 0 4.2-3.5 7.5-3.5 2.8 0 4.5 1.7 4.5 3.5s-1.7 3.5-4.5 3.5c-3 0-4.2-3.5-7.5-3.5z"/>'),
+    compass: UI_ICON('<circle cx="12" cy="12" r="8.2"/><path d="M15.4 8.6l-2 5.2-5.2 2 2-5.2z"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>'),
+    key: UI_ICON('<circle cx="8" cy="8" r="3.6"/><path d="M10.6 10.6L20 20M17 17l2-2M14.5 14.5l2-2"/>'),
+    vibrate: UI_ICON('<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M5 9v6M19 9v6M2.6 11v2M21.4 11v2"/>'),
+    clapper: UI_ICON('<rect x="3" y="9" width="18" height="10" rx="2"/><path d="M3 9l2-4h4l-2 4M9 9l2-4h4l-2 4M15 9l2-4h4l-2 4"/>'),
+    moon: UI_ICON('<path d="M15.5 3.5a8.5 8.5 0 1 0 5 12.5 7 7 0 0 1-5-12.5z"/>'),
+    puzzle: UI_ICON('<path d="M10 4h4v2.2a1.8 1.8 0 1 0 3.6 0V4H20v4.5h-2.2a1.8 1.8 0 1 0 0 3.6H20V20h-8v-2.2a1.8 1.8 0 1 0-3.6 0V20H4v-4.5h2.2a1.8 1.8 0 1 0 0-3.6H4V8h6z"/>'),
+    galaxy: UI_ICON('<path d="M12 12c-3 0-5-1.6-5-3.6S9 5 12 5s6 1.7 6 4-2.4 4.4-5.6 5.6S7 16.4 7 18s2 1 3 1"/><circle cx="6" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="18" cy="18" r=".9" fill="currentColor" stroke="none"/>'),
+    trendDown: UI_ICON('<path d="M4 7l6 6 4-4 6 6"/><path d="M20 9v6h-6"/>'),
+    upload: UI_ICON('<path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 15v4h16v-4"/>'),
+    download: UI_ICON('<path d="M12 4v12M8 12l4 4 4-4"/><path d="M4 19h16"/>')
   };
   return {
     '🛒': I.cart, '🎮': I.gamepad, '⚙': I.gear, '⚙️': I.gear,
@@ -3627,7 +3637,10 @@ const UI_ICONS = (() => {
     '🗺️': I.map, '🚪': I.door, '🐣': I.egg, '🍱': I.bento,
     '📚': I.books, '📣': I.megaphone, '📊': I.chart, '🎉': I.confetti,
     '🔨': I.hammer, '☀': I.sun, '🌧': I.rain, '🌫': I.fog, '🌪': I.storm,
-    '⏱': I.timer, '⏱️': I.timer, '∞': I.infinity
+    '⏱': I.timer, '⏱️': I.timer, '∞': I.infinity,
+    '🧭': I.compass, '⚠': I.alert, '⚠️': I.alert, '🔑': I.key, '🗺': I.map, '🗺️': I.map,
+    '📳': I.vibrate, '🎬': I.clapper, '🌑': I.moon, '🧩': I.puzzle, '🌌': I.galaxy,
+    '📉': I.trendDown, '📤': I.upload, '📥': I.download
   };
 })();
 const UI_EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}](?:\uFE0F)?/gu;
@@ -7582,7 +7595,7 @@ function renderPanel(kind, note, tab){
       '<h2>🪙 乌龟币商城</h2>' +
       '<div class="h2sub">官方兑换码 → 乌龟币 → 地图 / 新英雄 / 组合包</div>' +
       noteHTML +
-      '<div class="shop-balance"><div class="sb-ico">🪙</div><div class="sb-main"><b>' + (save.coins || 0) + '</b><small>当前乌龟币 · 仅通过官方兑换码获得，不在局内结算</small></div>' +
+      '<div class="shop-balance"><div class="sb-ico">🪙</div><div class="sb-main"><b>' + (save.coins || 0) + '</b><small>当前乌龟币 · 仅通过官方兑换码获得，不在局内结算</small><small style="color:#8df3ff">可用积分 ' + (save.points || 0) + ' · 今日轮换用积分购买</small></div>' +
         '<div class="sb-note">兑换码<br>每账号每种<br>每月限 1 次</div></div>' +
       dailyShopHTML() +
       '<div class="shop-redeem"><h3>官方兑换码</h3>' +
@@ -8181,8 +8194,8 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
     (rk && !rk.zero && rkA && rkB && rkA.name !== rkB.name
       ? '<div class="tmsg" style="margin-bottom:14px;border-left-color:' + (rk.delta >= 0 ? '#ffd76a' : '#ff9a8f') + '">' +
         (rk.delta >= 0 ? '🎉 晋级：' : '⚠️ 掉段：') + rkB.name + ' → ' + rkA.name + '</div>' : '') +
-    (loot ? '<div class="lootline">' + loot + '</div>' : '<div class="hintline">这局什么都没摸到。</div>') +
-    (empty && !daily && !weekly && !blitz && !endless ? '<div class="hintline">空手撤离：不计段位分，也不解锁下一张地图；带出有价值的货再走才算有效撤离。</div>' : '') +
+    (loot ? '<div class="lootline">' + loot + '</div>'
+      : '<div class="hintline">这局什么都没摸到；空手撤离不计段位分，也不解锁下一张地图，带出有价值的货再走才算有效撤离。</div>') +
     (blitz ? '<div class="hintline">闪击模式不结算 RP；90 秒到点会自动撤离，达标按本图首通发积分。</div>' : '') +
     (endless ? '<div class="hintline">无尽模式不结算 RP；撑过 60 秒后撤离点才解锁，箱子和压力会不断增援。</div>' : '') +
     (daily && !dailyPass && ok ? '<div class="hintline">今日挑战不结算 RP；达到目标分数才可领取首通奖励。</div>' : '') +
