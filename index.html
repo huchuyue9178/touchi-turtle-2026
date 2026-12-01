@@ -1308,6 +1308,21 @@ h1 span{transform:none!important;color:inherit!important;-webkit-text-fill-color
 .shop-code-hint b{color:var(--gold);font-weight:600}
 .shop-empty{border:1px dashed rgba(255,255,255,.1);border-radius:12px;color:#7f8b9e}
 
+/* 设备适配 */
+.fit-now{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.fit-now>div{padding:10px 12px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
+.fit-now small{display:block;font-size:9.5px;color:#7f8b9e;letter-spacing:.1em;margin-bottom:5px}
+.fit-now b{font-size:12.5px;color:#eaf1fb;font-weight:600}
+.fit-list{display:flex;flex-direction:column;gap:8px}
+.fit-row{display:grid;grid-template-columns:74px 62px minmax(0,1fr);gap:12px;align-items:center;
+  padding:11px 13px;border:1px solid rgba(255,255,255,.06);border-radius:12px;background:rgba(255,255,255,.018)}
+.fit-row.on{border-color:rgba(99,230,192,.26);background:rgba(99,230,192,.05)}
+.fit-tier b{display:block;font-size:12px;color:#e7ecf5;font-weight:600}
+.fit-tier small{font-size:9px;color:#7f8b9e}
+.fit-scale{font-size:11px;color:#9ee9d6;font-weight:500}
+.fit-dev b{display:block;font-size:11px;color:#c5cfdd;font-weight:500;line-height:1.55}
+.fit-dev small{display:block;margin-top:3px;font-size:9.5px;color:#6f7b8e}
+
 /* 小屏收口 */
 @media (max-width: 760px){
   .brand{gap:12px}
@@ -1319,6 +1334,9 @@ h1 span{transform:none!important;color:inherit!important;-webkit-text-fill-color
   .mc-name{font-size:14px}
   .mc-desc{-webkit-line-clamp:2;font-size:10.5px}
   .module{padding:13px 13px 11px;border-radius:16px}
+  .fit-now{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fit-row{grid-template-columns:66px minmax(0,1fr);gap:8px}
+  .fit-scale{display:none}
 }
 </style>
 </head>
@@ -7546,7 +7564,7 @@ function openPanel(kind, note, tab){
         '</div>' +
       '</div>' +
       '<div class="hintline" style="margin-top:12px">推荐：性能特别低的手机 / 平板选「安全」或「极简」；卡顿先降分辨率，再降帧率。极清 120 建议只在 120Hz 高刷屏 + 高配设备上开启。设置会自动保存到当前账号。</div>' +
-      '<div class="acts" style="margin-top:16px"><button class="btn" data-act="settingsReset">恢复自动</button><button class="btn prim" data-act="back">返回大厅</button></div>';
+      '<div class="acts" style="margin-top:16px"><button class="btn" data-act="fit">设备适配</button><button class="btn" data-act="settingsReset">恢复自动</button><button class="btn prim" data-act="back">返回大厅</button></div>';
     screen.innerHTML = '<div class="panel set-wide">' + body + '</div>';
     return;
   } else if (kind === 'tutorial'){
@@ -7661,6 +7679,34 @@ function openPanel(kind, note, tab){
       '<div class="hintline">危险等级只影响普通局；每日 / 周常 / 特殊玩法仍按各自规则结算。</div>' +
       '<div class="acts" style="margin-top:16px"><button class="btn" data-danger-run="0" data-danger-map="' + dangerMapIdx + '">普通模式</button>' +
       '<button class="btn prim" data-act="back">返回大厅</button></div>';
+  } else if (kind === 'fit'){
+    const cores = navigator.hardwareConcurrency || 4;
+    const mem = navigator.deviceMemory || 4;
+    const auto = detectPerfPreset();
+    const nm = { safe:'安全', ultra:'极简', low:'省电', balanced:'均衡', high:'高清', crystal:'极清' };
+    const TIERS = [
+      ['safe','20 帧','0.50×','骁龙 425 / 435（红米 7A、红米 9A）、麒麟 659、iPhone 6 / iOS 12','兜底档，画面明显发糊'],
+      ['ultra','24 帧','0.60×','骁龙 625 / 660（红米 Note 5、Note 7）、麒麟 710（荣耀 8X）、iPhone 6s / SE1','能玩，操作会略钝'],
+      ['low','30 帧','0.75×','骁龙 665 / 730G / 765G、麒麟 810 / 970、iPhone 8 / X、iPad 2019','低端机推荐'],
+      ['balanced','60 帧','0.90×','骁龙 778G / 870、天玑 8100、麒麟 990、iPhone XR / 11、iPad Air 4','日常推荐'],
+      ['high','60 帧','1.00×','骁龙 888 / 8 Gen1、天玑 9000、iPhone 12 起、iPad mini 6','开启地图细节'],
+      ['crystal','120 帧','1.00×','iPhone 13 Pro 起、iPad Pro 2018 起、小米 13 / 14、iQOO 11、红魔 8 / 9；PC 120Hz + GTX1650 级','需 120Hz 屏'],
+    ];
+    body = '<h2>设备适配</h2><div class="h2sub">按每帧渲染预算分档 · 本机自动识别为「' + nm[auto] + '」</div>' + noteHTML +
+      '<div class="fit-now">' +
+        '<div><small>核心 / 内存</small><b>' + cores + ' 核 · ' + mem + ' GB</b></div>' +
+        '<div><small>输入方式</small><b>' + (IS_TOUCH ? '触屏' : '键鼠') + '</b></div>' +
+        '<div><small>当前设置</small><b>' + (save.settings.quality === 'auto' ? '自动 · ' + nm[PERF.activePreset] : nm[PERF.activePreset]) + ' · ' + PERF.fps + ' FPS</b></div>' +
+        '<div><small>实际渲染</small><b>' + Math.round(PERF.res * PERF.autoScale * 100) + '%' + (PERF.autoScale < 0.999 ? ' · 自适应中' : '') + '</b></div>' +
+      '</div>' +
+      '<div class="fit-list">' + TIERS.map(t =>
+        '<div class="fit-row' + (PERF.activePreset === t[0] ? ' on' : '') + '">' +
+          '<div class="fit-tier"><b>' + nm[t[0]] + '</b><small>' + t[1] + '</small></div>' +
+          '<div class="fit-scale">' + t[2] + '</div>' +
+          '<div class="fit-dev"><b>' + t[3] + '</b><small>' + t[4] + '</small></div>' +
+        '</div>').join('') + '</div>' +
+      '<div class="hintline">极清 120 的真正瓶颈是散热与刷新率，不是峰值性能；手机建议停在均衡 / 高清。掉帧时自适应会先降渲染分辨率，最低 45%，再降档才需要手动切换。</div>' +
+      '<div class="acts" style="margin-top:16px"><button class="btn" data-act="fitAuto">切到自动识别</button><button class="btn prim" data-act="back">返回大厅</button></div>';
   } else if (kind === 'titles'){
     const cur = currentTitle().id;
     body = '<h2>称号</h2><div class="h2sub">用收藏、段位与特殊模式成绩解锁 · 当前：<b style="color:#ffd76a">' + escHtml(currentTitle().n) + '</b></div>' + noteHTML +
@@ -8283,6 +8329,8 @@ screen.addEventListener('click', e => {
   else if (act === 'skin') openPanel('skin');
   else if (act === 'account') openPanel('account');
   else if (act === 'titles') openPanel('titles');
+  else if (act === 'fit') openPanel('fit');
+  else if (act === 'fitAuto'){ save.settings.quality = 'auto'; persist(); applySettings(); openPanel('fit', '已切回自动识别档位'); }
   else if (act === 'switchacc'){ logoutAccount(); showLogin(); }
   else if (act === 'logout'){ logoutAccount(); showLogin(); }
   else if (act === 'toLogin'){ showLogin(); }
