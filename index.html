@@ -541,10 +541,8 @@ h1 span:nth-child(2){color:#8df3ff;transform:rotate(1.6deg)}
 .set-close:hover{color:#0a0d24;background:#8df3ff;border-color:#0a0d24}
 .set-grid{display:grid;gap:12px;margin-top:14px}
 @media(min-width:1000px){
-  .set-grid{grid-template-columns:1fr 1fr;align-items:start}
-  .set-grid .set-sec:nth-child(1){grid-column:1;grid-row:1}
-  .set-grid .set-sec:nth-child(2){grid-column:1;grid-row:2}
-  .set-grid .set-sec:nth-child(3){grid-column:2;grid-row:1 / span 2}
+  .set-grid{display:block;columns:2;column-gap:12px}
+  .set-grid .set-sec{break-inside:avoid;page-break-inside:avoid;margin:0 0 12px;display:inline-block;width:100%}
 }
 .set-sec{border:1.5px solid rgba(255,255,255,.10);border-radius:13px;padding:12px 13px;background:rgba(255,255,255,.025)}
 .set-sec h3{font-size:12px;letter-spacing:1px;color:#8df3ff;margin:0 0 8px}
@@ -1420,6 +1418,44 @@ h1 span{transform:none!important;color:inherit!important;-webkit-text-fill-color
   .fit-row{grid-template-columns:66px minmax(0,1fr);gap:8px}
   .fit-scale{display:none}
 }
+
+/* ---------- 设置扩展：辅助功能 / 触屏手感 ---------- */
+.fps-tag{display:none;font-size:10px;letter-spacing:.4px;color:#8fa8ab;margin-left:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.show-fps .fps-tag{display:inline-block}
+
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
+  animation-duration:.001s!important;animation-iteration-count:1!important;
+  transition-duration:.001s!important;scroll-behavior:auto!important}
+
+body.hi-contrast .alertbox,body.hi-contrast .card-mini,body.hi-contrast .mini-wrap,
+body.hi-contrast .ammo,body.hi-contrast #prompt,body.hi-contrast .hud-hero,
+body.hi-contrast .hud-weather,body.hi-contrast .hud-contract,body.hi-contrast .hud-mode,
+body.hi-contrast .hud-combo{background:rgba(4,8,14,.965)!important;border-color:rgba(255,255,255,.34)!important}
+body.hi-contrast .stat-line,body.hi-contrast .slots .k,body.hi-contrast .slot .nm,
+body.hi-contrast #hVal,body.hi-contrast #hPhase,body.hi-contrast .keyhint{color:#f2fbf7!important}
+body.hi-contrast .abar{background:rgba(255,255,255,.16)}
+
+body.hud-big .alert-head{font-size:13.5px}
+body.hud-big #hVal{font-size:13px}
+body.hud-big .card-mini{font-size:12.5px}
+body.hud-big .stat-big{font-size:21px}
+body.hud-big #prompt{font-size:14.5px}
+body.hud-big .slot{width:66px;height:66px}
+body.hud-big .ammo-num{font-size:24px}
+
+body.hud-lean .hud-hero,body.hud-lean .hud-weather,body.hud-lean .hud-combo{display:none!important}
+
+body.stick-sm #stick{width:104px;height:104px}
+body.stick-sm #knob{width:44px;height:44px;margin:-22px 0 0 -22px}
+body.stick-lg #stick{width:152px;height:152px}
+body.stick-lg #knob{width:64px;height:64px;margin:-32px 0 0 -32px}
+body.lefty #stick{left:auto;right:18px}
+body.lefty #touch .tbtns{right:auto;left:16px;align-items:flex-start}
+@media (max-width: 760px){
+  body.lefty #stick{left:auto;right:12px}
+  body.lefty #touch .tbtns{right:auto;left:10px;align-items:flex-start}
+  body.lefty #fpsTag{left:auto;right:14px}
+}
 </style>
 </head>
 <body>
@@ -1522,7 +1558,7 @@ h1 span{transform:none!important;color:inherit!important;-webkit-text-fill-color
       <div class="hud-combo" id="hCombo"></div>
     </div>
     <div class="alertbox">
-      <div class="alert-head"><span>警觉度</span><b id="hPhase">安静</b><span id="hVal">0 / 100</span></div>
+      <div class="alert-head"><span>警觉度</span><b id="hPhase">安静</b><span id="hVal">0 / 100</span><span id="fpsTag" class="fps-tag">--</span></div>
       <div class="abar" id="hBarWrap"><i id="hBar"></i></div>
     </div>
     <div class="card-mini mobonly"><span style="font-size:15px">🫧</span> <b id="hAmmo2" style="font-size:17px">8</b><span style="font-size:10px;color:#7f9698"> /12</span></div>
@@ -1761,6 +1797,15 @@ const DEFAULT_SETTINGS = {
   vibrate: true,
   uiScale: 100,
   autoRes: true,
+  reduceMotion: false,
+  floatTextOn: true,
+  showFps: false,
+  hiContrast: false,
+  bigHud: false,
+  hudTips: true,
+  aimAssist: false,
+  leftHand: false,
+  stickScale: 'md',
 };
 function defaultSave(){
   return {
@@ -4013,6 +4058,8 @@ function toast(msg, cls){
   if (elToast.children.length > (IS_TOUCH ? 2 : 3)) elToast.firstChild.remove();
 }
 function floatText(x, y, text, color){
+  if (save && save.settings && save.settings.floatTextOn === false) return;
+  if (!M) return;
   M.texts.push({ x, y, text, color, t: 1.1, vy: -32 });
 }
 
@@ -4254,12 +4301,25 @@ function useGadget(i){
 }
 
 /* ===================== 泡泡 ===================== */
+function assistAimAngle(ang){
+  if (!PERF.aimAssist || !M) return ang;
+  let best = null, bestD = 1e9;
+  const cands = [].concat(M.units || [], M.eyes || []);
+  for (const u of cands){
+    const d = dist(player.x, player.y, u.x, u.y);
+    if (d < 36 || d > 260) continue;
+    const a = Math.atan2(u.y - player.y, u.x - player.x);
+    if (Math.abs(angDiff(ang, a)) > 0.30) continue;
+    if (d < bestD){ bestD = d; best = a; }
+  }
+  return best == null ? ang : lerpAngle(ang, best, 0.8);
+}
 function fireBubble(){
   if (state !== 'play') return;
   if (player.cd > 0 || player.ammo <= 0) return;
   player.ammo--; player.cd = CFG.bubble.cd;
   run.bubbleShots = (run.bubbleShots || 0) + 1;
-  const ang = player.aim;
+  const ang = assistAimAngle(player.aim);
   bubbles.push({
     x: player.x + Math.cos(ang)*18, y: player.y + Math.sin(ang)*18,
     vx: Math.cos(ang)*CFG.bubble.speed, vy: Math.sin(ang)*CFG.bubble.speed,
@@ -5248,6 +5308,18 @@ function applySettings(){
   if (mw) mw.style.display = PERF.minimap ? '' : 'none';
   document.body.classList.toggle('perf-low', PERF.fps <= 30 || ['safe','ultra','low'].includes(PERF.activePreset));
   document.body.classList.toggle('is-touch', !!IS_TOUCH);
+  // 体验与辅助（与性能预设相互独立，不会被预设重置）
+  PERF.shake = st.shake !== false;
+  PERF.aimAssist = st.aimAssist === true;
+  const hc = document.body.classList;
+  hc.toggle('show-fps', st.showFps === true);
+  hc.toggle('reduce-motion', st.reduceMotion === true);
+  hc.toggle('hi-contrast', st.hiContrast === true);
+  hc.toggle('hud-big', st.bigHud === true);
+  hc.toggle('hud-lean', st.hudTips === false);
+  hc.toggle('lefty', st.leftHand === true);
+  hc.toggle('stick-sm', st.stickScale === 'sm');
+  hc.toggle('stick-lg', st.stickScale === 'lg');
   resize();
 }
 let DPR = 1;
@@ -6733,7 +6805,7 @@ function render(){
   ctx.fillStyle = M.theme.floor;
   ctx.fillRect(0,0,VW.w,VH_H());
 
-  const shake = PERF.shake === false ? 0 : Math.max(run.shake, 0) * 16;
+  const shake = (PERF.shake === false || (save.settings && save.settings.reduceMotion)) ? 0 : Math.max(run.shake, 0) * 16;
   const ox = shake ? (Math.random()*2-1)*shake : 0;
   const oy = shake ? (Math.random()*2-1)*shake : 0;
 
@@ -7646,9 +7718,11 @@ function renderPanel(kind, note, tab){
       let on;
       if (key === 'sound') on = !save.muted;
       else if (key === 'volume') on = false;
+      else if (['reduceMotion','showFps','hiContrast','bigHud','aimAssist','leftHand'].includes(key)) on = st[key] === true;
       else on = st[key] !== false;
       return '<button class="set-toggle' + (on ? ' on' : '') + '" data-set="' + key + '">' + (on ? '开启' : '关闭') + '</button>';
     };
+    const stickBtn = (v, lbl) => '<button class="set-opt' + ((st.stickScale || 'md') === v ? ' on' : '') + '" data-set="stickScale" data-val="' + v + '">' + lbl + '</button>';
     const presetBtn = (id, label, desc) => '<button class="set-preset' + (st.quality === id ? ' on' : '') + '" data-preset="' + id + '"><b>' + label + '</b><small>' + desc + '</small></button>';
     const opt = (key, val, label) => {
       const on = key === 'fps' ? st.fps === +val : st.resolution === +val;
@@ -7656,13 +7730,22 @@ function renderPanel(kind, note, tab){
     };
     const cores = navigator.hardwareConcurrency || 4;
     const mem = navigator.deviceMemory || 4;
-    body = '<button class="set-close" data-act="back" aria-label="关闭设置">×</button><h2>游戏设置</h2><div class="h2sub">基础体验与性能调节 · 低配设备优先保帧率</div>' + noteHTML +
+    body = '<button class="set-close" data-act="back" aria-label="关闭设置">×</button><h2>游戏设置</h2><div class="h2sub">基础体验、辅助功能与性能调节 · 低配设备优先保帧率</div>' + noteHTML +
       '<div class="set-grid">' +
         '<div class="set-sec"><h3>基础设置</h3>' +
           '<div class="set-row"><div class="set-lab"><b>游戏音效</b><small>开箱、警报、撤离提示音</small></div>' + toggle('sound','音效','🔊') + '</div>' +
           '<div class="set-row"><div class="set-lab"><b>音效音量</b><small>0 为静音；不影响游戏判定</small></div><div class="set-range"><input type="range" min="0" max="100" step="1" value="' + Math.round((st.volume == null ? .72 : st.volume)*100) + '" data-range="volume"><span id="volVal">' + Math.round((st.volume == null ? .72 : st.volume)*100) + '%</span></div></div>' +
           '<div class="set-row"><div class="set-lab"><b>受击震动</b><small>被抓时触发；部分浏览器不支持</small></div>' + toggle('vibrate','震动','📳') + '</div>' +
           '<div class="set-row"><div class="set-lab"><b>屏幕震动</b><small>被抓、爆炸时的镜头抖动</small></div>' + toggle('shake','震动','🎬') + '</div>' +
+        '</div>' +
+        '<div class="set-sec"><h3>体验与辅助</h3>' +
+          '<div class="set-row"><div class="set-lab"><b>减少动态效果</b><small>关闭镜头抖动、开屏与界面过渡动画</small></div>' + toggle('reduceMotion') + '</div>' +
+          '<div class="set-row"><div class="set-lab"><b>命中飘字</b><small>开箱、连击、拾取时的浮动文字</small></div>' + toggle('floatTextOn') + '</div>' +
+          '<div class="set-row"><div class="set-lab"><b>帧率显示</b><small>在警觉条右侧显示实时 FPS</small></div>' + toggle('showFps') + '</div>' +
+          '<div class="set-row"><div class="set-lab"><b>高对比 HUD</b><small>加深面板底色、提亮文字，强光下更清楚</small></div>' + toggle('hiContrast') + '</div>' +
+          '<div class="set-row"><div class="set-lab"><b>HUD 大字号</b><small>放大局内数值、提示与道具格</small></div>' + toggle('bigHud') + '</div>' +
+          '<div class="set-row"><div class="set-lab"><b>次要提示条</b><small>显示英雄、天气与连击横幅；关掉更清爽</small></div>' + toggle('hudTips') + '</div>' +
+          '<div class="set-row"><div class="set-lab"><b>辅助瞄准</b><small>泡泡自动向 17° 内最近目标微调</small></div>' + toggle('aimAssist') + '</div>' +
         '</div>' +
         '<div class="set-sec"><h3>性能预设</h3>' +
           '<div class="set-presets">' +
@@ -7677,6 +7760,11 @@ function renderPanel(kind, note, tab){
           KEY_ACTIONS.map(a => '<div class="set-row kb-row"><div class="set-lab"><b>' + a[1] + '</b><small>' + a[2] + '</small></div>' +
             '<button class="set-key' + (pendingBind === a[0] ? ' waiting' : '') + '" data-keybind="' + a[0] + '">' + (pendingBind === a[0] ? '按下按键…' : keyLabel((save.keys || DEFAULT_KEYS)[a[0]])) + '</button></div>').join('') +
           '<div class="set-row"><div class="set-lab"><b>界面缩放</b><small>主页 / 面板整体大小，80–100%</small></div><div class="set-range"><input type="range" min="80" max="100" step="1" value="' + (st.uiScale || 100) + '" data-range="uiScale"><span id="uiVal">' + (st.uiScale || 100) + '%</span></div></div>' +
+        '</div>' +
+        '<div class="set-sec"><h3>触屏手感</h3>' +
+          '<div class="set-row"><div class="set-lab"><b>摇杆大小</b><small>小 104 / 中 124 / 大 152 像素</small></div><div class="seg">' + stickBtn('sm','小') + stickBtn('md','中') + stickBtn('lg','大') + '</div></div>' +
+          '<div class="set-row"><div class="set-lab"><b>左手模式</b><small>摇杆与技能按钮左右互换；适合左撇子</small></div>' + toggle('leftHand') + '</div>' +
+          '<div class="hintline" style="margin:8px 0 2px;font-size:10.5px">触屏手感只在手机 / 平板上生效，桌面端仍用 WASD。</div>' +
         '</div>' +
         '<div class="set-sec"><h3>自定义性能</h3>' +
           '<div class="set-row"><div class="set-lab"><b>目标帧率</b><small>低端机建议 30；极简 24</small></div><div class="seg">' + opt('fps','120','120') + opt('fps','60','60') + opt('fps','30','30') + opt('fps','24','24') + '</div></div>' +
@@ -8291,9 +8379,12 @@ screen.addEventListener('click', e => {
     const key = el.dataset.set, val = el.dataset.val;
     if (key === 'sound'){ save.muted = !save.muted; }
     else if (key === 'volume'){ return; }
+    else if (key === 'stickScale'){
+      save.settings.stickScale = (val === 'sm' || val === 'lg') ? val : 'md';
+    }
     else {
       save.settings[key] = (val !== undefined) ? (key === 'fps' || key === 'resolution' ? +val : val === 'off' ? false : true) : !save.settings[key];
-      if (!['shake','vibrate','autoRes'].includes(key)) save.settings.quality = 'custom';
+      if (!['shake','vibrate','autoRes','reduceMotion','floatTextOn','showFps','hiContrast','bigHud','hudTips','aimAssist','leftHand'].includes(key)) save.settings.quality = 'custom';
     }
     persist(); applySettings(); openPanel('settings');
     return;
@@ -8527,6 +8618,7 @@ function perfAdapt(ts){
     perfUpCool = 0;
   }
 }
+let fpsAcc = 0, fpsMark = 0;
 function loop(ts){
   const interval = PERF.fps ? 1000 / PERF.fps : 0;
   if (!lastFrameTs){ lastFrameTs = ts; frameCredit = interval; }
@@ -8547,6 +8639,17 @@ function loop(ts){
   if (!isFinite(dt) || dt < 0) dt = 0.016;
   dt = Math.min(dt, 0.05);
   frameNo++;
+
+  fpsAcc++;
+  if (!fpsMark) fpsMark = ts;
+  if (ts - fpsMark >= 500){
+    const realFps = Math.round(fpsAcc * 1000 / Math.max(1, ts - fpsMark));
+    fpsAcc = 0; fpsMark = ts;
+    if (document.body.classList.contains('show-fps')){
+      const el = $('fpsTag');
+      if (el) el.textContent = realFps + ' FPS';
+    }
+  }
 
   if (state === 'play'){
     update(dt);
@@ -8584,7 +8687,8 @@ window.__TCG = {
   showLogin, showSplash, accountRegister, accountLogin, accountBind, findAccount, enterGuest, logoutAccount, hasSession,
   HEROES, heroById, selectHero, useAbility, useBreaker, ensureWeek, ensureDaily, openTutorial, exportSave, importSave, persist,
   isHeroOwned, isMapOwned, REDEEM_CODES, SHOP_CATALOG, shopItems, redeemCode, buyShopItem,
-  PERF, applySettings, PERF_PRESETS,
+  PERF, applySettings, PERF_PRESETS, assistAimAngle,
+  get bubbles(){ return bubbles; },
 };
 })();
 </script>
