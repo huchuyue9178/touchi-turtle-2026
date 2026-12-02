@@ -1826,6 +1826,9 @@ function defaultSave(){
     dailyExtra: { date:'', gadgets:[] },
     heroTrials: {},
     upg: { shell:0, scent:0, noise:0 },
+    parts: 0,
+    partUpg: { strap:0, pliers:0, rope:0 },
+    ghosts: [],
     skin: 'basic',
     hero: '',
     coins: 0,
@@ -1901,6 +1904,12 @@ function normalizeSave(s){
   });
   merged.onboarded = (s.onboarded !== undefined) ? !!s.onboarded : ((s.runs||0) > 0);
   merged.coins = Math.max(0, Math.floor(Number(s.coins) || 0));
+  merged.parts = Math.max(0, Math.floor(Number(s.parts) || 0));
+  const pu = (s.partUpg && typeof s.partUpg === 'object') ? s.partUpg : {};
+  merged.partUpg = {};
+  for (const k of Object.keys(PART_UPG)) merged.partUpg[k] = Math.max(0, Math.min(PART_UPG[k].max, Math.floor(Number(pu[k]) || 0)));
+  merged.ghosts = Array.isArray(s.ghosts) ? s.ghosts.filter(g => g && typeof g === 'object' && typeof g.name === 'string' && Number.isFinite(Number(g.val)))
+    .map(g => ({ name: String(g.name).slice(0,12), map: String(g.map||''), val: Math.max(0, Math.round(Number(g.val)||0)), boxes: Math.max(0, Math.round(Number(g.boxes)||0)), t: Math.max(0, Number(g.t)||0) })).slice(0,20) : [];
   merged.settings.uiScale = Math.max(80, Math.min(100, Math.round(Number(merged.settings.uiScale) || 100)));
   if (!s.total) merged.total = s.points || 0;
   return merged;
@@ -2601,6 +2610,172 @@ function trySpot(m, rnd, minFromStart){
     return { x, y };
   }
   return null;
+}
+
+/* ---------- 撤离点（随机 1 / 2 个） ---------- */
+function exitList(){ return (M && M.exits && M.exits.length) ? M.exits : (M && M.exit ? [M.exit] : []); }
+function nearestExitInfo(){
+  let best = M.exit, bd = Infinity;
+  for (const e of exitList()){
+    const d = dist(player.x, player.y, e.x, e.y);
+    if (d < bd){ bd = d; best = e; }
+  }
+  return { x: best.x, y: best.y, d: bd, alt: !!best.alt };
+}
+function setupExits(m, def, isPractice){
+  m.exits = [{ x: m.exit.x, y: m.exit.y }];
+  if (!def || isPractice || def.id === 'practice') return;
+  const rnd = mulberry32((((def.seed || 1) ^ 0x5f3a7) + Math.floor(Math.random() * 1000000)) >>> 0);
+  if (rnd() < 0.3) return; // 约三成局面只有一个撤离点
+  for (let i=0;i<500;i++){
+    const x = (2.4 + rnd()*(m.w-4.8)) * T;
+    const y = (2.4 + rnd()*(m.h-4.8)) * T;
+    const tx = Math.floor(x/T), ty = Math.floor(y/T);
+    const t = m.tiles[ty*m.w+tx];
+    if (t === 1 || t === 6 || t === 8 || t === 9) continue;
+    let cramped = false;
+    for (const [dx,dy] of [[48,0],[-48,0],[0,48],[0,-48],[34,34],[-34,34],[34,-34],[-34,-34]]){
+      const px = Math.floor((x+dx)/T), py = Math.floor((y+dy)/T);
+      if (px < 0 || py < 0 || px >= m.w || py >= m.h) { cramped = true; break; }
+      const tt = m.tiles[py*m.w+px];
+      if (tt === 1 || tt === 6 || tt === 8 || tt === 9){ cramped = true; break; }
+    }
+    if (cramped) continue;
+    if (dist(x,y,m.start.x,m.start.y) < 330) continue;
+    if (dist(x,y,m.exit.x,m.exit.y) < 430) continue;
+    if (m.boxes.some(b => dist(x,y,b.x,b.y) < 70)) continue;
+    m.exits.push({ x, y, alt:true });
+    break;
+  }
+}
+
+/* ---------- 最后一分钟增援 ---------- */
+function reinforceSpawns(){
+  if (run.reinforced || run.mode === 'practice') return;
+  run.reinforced = true;
+  const type = MAPS[run.mapIdx].diff >= 4 ? 'guard' : 'shrimp';
+  const exs = exitList();
+  const spots = exs.length > 1 ? exs.slice(0, 2) : [exs[0], exs[0]];
+  spots.forEach((e, i) => {
+    const ox = i ? 14 : -14, oy = i ? 12 : -12;
+    const wps = [
+      { x:e.x + ox, y:e.y + oy },
+      { x:e.x + ox, y:e.y - 40 },
+      { x:e.x - 40, y:e.y + oy },
+      { x:e.x + ox, y:e.y + 40 },
+      { x:e.x + 40, y:e.y + oy },
+    ];
+    addUnit(M, type, wps);
+  });
+  run.alert = Math.min(100, run.alert + 4);
+  run.lastThreat = '撤离点增援';
+  toast('🚨 增援抵达：撤离点附近出现巡逻，尽快撤离', 'bad');
+  sfx('alarm');
+}
+
+/* ---------- 异步 PVP：录像幽灵 ---------- */
+const GHOST_NAMES = ['慢半拍','缩头大师','壳里蹲','三点半摸鱼','老六龟','弹簧腿','冰糖甲','摸粮班长','夜班阿龟','半路截胡'];
+function boxAvg(kind){
+  const l = BOX[kind] && BOX[kind].loot;
+  if (!l) return 12;
+  let sum = 0, w = 0;
+  for (const it of l){ sum += (FOODS[it[0]] ? FOODS[it[0]].s : 0) * it[1]; w += it[1]; }
+  return Math.max(4, Math.round(sum / Math.max(1, w)));
+}
+function spawnGhost(){
+  if (!M || run.mode === 'practice') return;
+  const mapId = MAPS[run.mapIdx].id;
+  if (Math.random() > 0.42) return;
+  const pool = (save.ghosts || []).filter(g => g.map === mapId);
+  let name, val;
+  if (pool.length){
+    const rec = pool[Math.floor(Math.random()*pool.length)];
+    name = rec.name; val = rec.val;
+  } else {
+    name = GHOST_NAMES[Math.floor(Math.random()*GHOST_NAMES.length)];
+    val = Math.round((40 + Math.random()*60) * (1 + MAPS[run.mapIdx].diff * 0.12));
+  }
+  const rnd = Math.random();
+  const sx = (2.6 + rnd*(M.w-5.2)) * T;
+  const sy = (2.6 + Math.random()*(M.h-5.2)) * T;
+  const maxBox = 1 + (Math.random() < 0.4 ? 1 : 0);
+  const perBox = Math.max(10, Math.min(160, Math.round(Math.max(val, 30) / maxBox)));
+  M.ghosts = [{ name, x:sx, y:sy, state:'toBox', target:null, prog:0, value:0, stun:0, off:0,
+    plan: Math.max(val, 30), perBox, took: 0, maxBox }];
+  toast('👁 侦测到「' + name + '」的撤离录像残影，正在抢箱', 'gold');
+}
+function updateGhost(dt){
+  if (!M || !M.ghosts || !M.ghosts.length) return;
+  for (const g of M.ghosts){
+    if (g.stun > 0){ g.stun = Math.max(0, g.stun - dt); continue; }
+    if (g.state === 'toBox'){
+      if (!g.target || g.target.opened){
+        const cand = M.boxes.filter(b => !b.opened && !b.locked)
+          .sort((a,b) => dist(g.x,g.y,a.x,a.y) - dist(g.x,g.y,b.x,b.y));
+        g.target = cand[0] || null;
+        if (!g.target || g.took >= g.maxBox){ g.state = 'toExit'; g.target = null; }
+      }
+      if (g.state === 'toBox' && g.target){
+        const dx = g.target.x - g.x, dy = g.target.y - g.y, d = Math.hypot(dx,dy);
+        if (d > 22){ g.x += dx/d * 78 * dt; g.y += dy/d * 78 * dt; }
+        else {
+          g.prog += dt;
+          if (g.prog >= 1.15){
+            g.target.opened = true;
+            g.took++;
+            const gain = Math.round(g.perBox * (0.8 + Math.random()*0.4));
+            g.value += gain;
+            g.prog = 0; g.target = null;
+            floatText(g.x, g.y - 40, '幽灵抢先开箱', '#8fd8ff');
+            toast('👁 ' + g.name + ' 抢先开了一个箱子', 'bad');
+          }
+        }
+      }
+    } else if (g.state === 'toExit'){
+      const ex = exitList()[0] || M.exit;
+      const dx = ex.x - g.x, dy = ex.y - g.y, d = Math.hypot(dx,dy);
+      if (d > 20){ g.x += dx/d * 86 * dt; g.y += dy/d * 86 * dt; g.off += dt; }
+      else g.off += dt;
+      if (g.off > 14 || d <= 20){
+        toast('👁 ' + g.name + ' 带着 ' + g.value + ' 分从撤离点溜了', 'bad');
+        run.ghostSeen = g.name;
+        run.ghostValue = g.value;
+        g.state = 'gone';
+      }
+    }
+  }
+  M.ghosts = M.ghosts.filter(g => g.state !== 'gone');
+}
+function drawGhosts(){
+  if (!M || !M.ghosts) return;
+  const g0 = cam.zoom;
+  for (const g of M.ghosts){
+    const sx = SX(g.x), sy = SY(g.y);
+    if (sx < -60 || sy < -60 || sx > VW.w + 60 || sy > VH_H() + 60) continue;
+    const a = g.stun > 0 ? 0.28 : 0.55;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#7fe4ff';
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 15*g0, 12*g0, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#c9f4ff';
+    ctx.beginPath(); ctx.arc(sx + 8*g0, sy - 6*g0, 4*g0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,240,255,.7)';
+    ctx.lineWidth = 1.2*g0;
+    ctx.beginPath(); ctx.arc(sx, sy, 19*g0, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+    ctx.font = '600 ' + (10.5*g0) + 'px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(150,235,255,.95)';
+    ctx.fillText('幽灵 · ' + g.name, sx, sy - 26*g0);
+    if (g.state === 'toBox' && g.prog > 0){
+      ctx.fillStyle = 'rgba(255,255,255,.2)';
+      ctx.fillRect(sx - 14*g0, sy + 16*g0, 28*g0, 3*g0);
+      ctx.fillStyle = '#8fd8ff';
+      ctx.fillRect(sx - 14*g0, sy + 16*g0, 28*g0*Math.min(1, g.prog/1.15), 3*g0);
+    }
+  }
 }
 
 function buildHome(def){
@@ -3929,6 +4104,9 @@ function startRun(idx, opts){
   if (league) mapDef.seed = league.seed;
   M = mapDef.build(mapDef);
   M.empT = 0; M.hasCard = false;
+  M.exits = null;
+  M.ghosts = [];
+  setupExits(M, mapDef, !!opts.practice);
   bubbles = [];
 
   player.x = M.start.x; player.y = M.start.y;
@@ -3967,6 +4145,7 @@ function startRun(idx, opts){
   run.mods = Object.assign({}, HERO_MODS_DEFAULT, hero ? hero.mods : {});
   const field = chosen.field || {};
   run.extractTime = CFG.extract.time * run.mods.extract * (field.extract || 1) * (run.weather.extract || 1);
+  run.extractTime *= Math.max(0.55, 1 - 0.08 * ((save.partUpg && save.partUpg.rope) || 0));
   player.ammoMax = CFG.bubble.ammoMax + (run.mods.ammo || 0);
   player.ammo = Math.min(player.ammoMax, CFG.bubble.ammoStart + (run.mods.ammo || 0));
   run.lossRatio = Math.min(0.92, (SHELL_KEEP[save.upg.shell] || 0.5) + (run.mods.keep || 0));
@@ -3974,6 +4153,7 @@ function startRun(idx, opts){
   run.speedMul = (run.mods.speed || 1) * (field.speed || 1) * (run.weather.speed || 1);
   run.scent = (save.upg.scent || 0) > 0;
   run.mode = opts.practice ? 'practice' : (weekly ? 'weekly' : (daily ? 'daily' : (blitz ? 'blitz' : (endless ? 'endless' : 'normal'))));
+  spawnGhost();
   if (dangerLevel && run.mode === 'normal' && !daily && !weekly){
     run.dangerLevel = dangerLevel;
     run.danger = DANGER_LEVELS[dangerLevel - 1];
@@ -3983,6 +4163,7 @@ function startRun(idx, opts){
     run.speedMul *= run.danger.speed;
   }
   setupBounty();
+  run.parts = 0; run.partsKept = 0; run.reinforced = false; run.ghostSeen = ''; run.ghostValue = 0;
   run.daily = daily;
   run.weekly = weekly;
   run.contract = run.mode === 'normal' ? makeContract(MAPS[idx].diff) : null;
@@ -4041,6 +4222,7 @@ function startRun(idx, opts){
     if (hh) hh.innerHTML = '<i style="background:' + hero.color + '"></i>' + hero.name;
   }
   if (MAPS[idx].tip) toast(MAPS[idx].tip, 'gold');
+  if (exitList().length > 1) toast('🚪 本局有 2 个撤离点：主撤离点 + 1 个随机备用点', 'gold');
   hintTimer = 6;
   updateSlots();
   persist();
@@ -4218,6 +4400,14 @@ function openBox(b){
     else if (val === 0) toast('开出一堆废料… 警觉还是涨了', 'bad');
   }
 
+  // 龟壳零件：开箱产出，随箱子档位与地图难度提高
+  if (run.mode !== 'practice'){
+    const tier = def.loot ? Math.max.apply(null, def.loot.map(l => (FOODS[l[0]] || {}).t || 1)) : 1;
+    let dp = 1 + (tier >= 3 ? 1 : 0) + (tier >= 4 ? 1 : 0) + (MAPS[run.mapIdx].diff >= 5 ? 1 : 0);
+    run.parts = (run.parts || 0) + dp;
+    floatText(b.x, b.y - 4, '+' + dp + ' 龟壳零件', '#c9e8ff');
+  }
+
   // 警觉
   let gain = def.alert * run.alertMul * (1 + carryValue()/420);
   if (gain > 0) run.lastThreat = '开箱噪声';
@@ -4378,6 +4568,13 @@ function update(dt){
     }
   }
   if (run.mode === 'endless') updateEndless(dt);
+  // 最后一分钟增援
+  if (!run.reinforced && run.mode !== 'practice'){
+    if (run.mode === 'blitz'){ if (run.blitzLeft > 0 && run.blitzLeft <= 30) reinforceSpawns(); }
+    else if (run.mode === 'endless'){ if (run.t >= 120) reinforceSpawns(); }
+    else if (run.t >= 120) reinforceSpawns();
+  }
+  updateGhost(dt);
   if (M && M.flowOff > 0) M.flowOff = Math.max(0, M.flowOff - dt);
   if (run.speedBuffT > 0){ run.speedBuffT = Math.max(0, run.speedBuffT - dt); if (run.speedBuffT <= 0) run.speedBuff = 1; }
   if (run.shake > 0) run.shake -= dt;
@@ -4549,7 +4746,7 @@ function updatePlayer(dt){
     player.openIntent = 0.4;
   }
   if (wantOpen && player.openBox && player.speed < 40){
-    player.openBox.prog += dt * ((run.mods && run.mods.open) || 1);
+    player.openBox.prog += dt * ((run.mods && run.mods.open) || 1) * (1 + 0.08 * ((save.partUpg && save.partUpg.pliers) || 0));
     if (player.openBox.prog >= BOX[player.openBox.kind].openT){
       openBox(player.openBox);
       player.openBox = null;
@@ -4655,6 +4852,25 @@ function updateBubbles(dt){
         hit = true;
         run.bubbleHits++;
         floatText(u.x, u.y-24, stun > 1 ? '眩晕' : '减速', '#9fe6ff');
+        break;
+      }
+    }
+    if (!hit && M.ghosts){
+      for (const g of M.ghosts){
+        if (g.stun > 0 || dist(b.x,b.y,g.x,g.y) >= 26) continue;
+        g.stun = 2.4;
+        hit = true;
+        run.bubbleHits++;
+        if (g.value > 0){
+          const back = Math.max(6, Math.round(g.value * 0.6));
+          player.carry.push({ key:'junk', n:'幽灵赃物袋', s:back });
+          floatText(g.x, g.y - 26, '截回 +' + back, '#9fe6ff');
+          toast('💥 打断幽灵，抢回一袋赃物 +' + back, 'gold');
+          g.value = 0;
+        } else {
+          floatText(g.x, g.y - 26, '幽灵被眩晕', '#9fe6ff');
+        }
+        g.state = 'toExit'; g.target = null; g.prog = 0;
         break;
       }
     }
@@ -4779,7 +4995,8 @@ function updateDoors(){
 }
 
 function updateExtraction(dt){
-  const d = dist(player.x, player.y, M.exit.x, M.exit.y);
+  const exi = nearestExitInfo();
+  const d = exi.d;
   const endlessLocked = run.mode === 'endless' && run.t < (run.endlessUnlock || 60);
   if (d < CFG.extract.r){
     if (endlessLocked){
@@ -4822,6 +5039,11 @@ function endRun(kind){
   state = 'end';
   input.open = false; input.shoot = false; input.joy = {x:0,y:0};
   bubbles = [];
+  if (M && M.ghosts && !run.ghostSeen){
+    for (const g of M.ghosts){
+      if (g.value > 0){ run.ghostSeen = g.name; run.ghostValue = (run.ghostValue || 0) + g.value; }
+    }
+  }
 
   const sorted = player.carry.slice().sort((a,b)=> b.s - a.s);
   const totalGoods = sorted.reduce((a,f)=> a+f.s, 0);
@@ -4846,7 +5068,24 @@ function endRun(kind){
     sfx('win');
   }
   const goodsVal = kept.reduce((a,f)=> a+f.s, 0);
-  const keptVal = goodsVal + ((kind === 'extract' || kind === 'timeout') ? comboExtra : 0);
+  let keptVal = goodsVal + ((kind === 'extract' || kind === 'timeout') ? comboExtra : 0);
+  // 背包束带：带出的积分加成
+  const strapLv = (save.partUpg && save.partUpg.strap) || 0;
+  if (strapLv > 0 && keptVal > 0 && run.mode !== 'practice') keptVal = Math.round(keptVal * (1 + 0.04 * strapLv));
+  // 龟壳零件：撤离全额入账，被逮按比例损失
+  const partsRaw = run.parts || 0;
+  const partsKept = run.mode === 'practice' ? 0
+    : (kind === 'caught' ? Math.floor(partsRaw * Math.max(0.2, run.lossRatio || 0.5)) : partsRaw);
+  run.partsKept = partsKept;
+  if (partsKept > 0){ save.parts = (save.parts || 0) + partsKept; }
+  // 异步 PVP：撤离成功写下自己的「撤离录像」，供之后的局当幽灵
+  if ((kind === 'extract' || kind === 'timeout') && goodsVal > 0 && run.mode !== 'practice'){
+    const pool = GHOST_NAMES;
+    const who = currentAccount || pool[Math.floor(Math.random()*pool.length)];
+    if (!Array.isArray(save.ghosts)) save.ghosts = [];
+    save.ghosts.unshift({ name: String(who).slice(0,12), map: MAPS[run.mapIdx].id, val: keptVal, boxes: run.boxes || 0, t: run.t || 0 });
+    save.ghosts = save.ghosts.slice(0, 20);
+  }
 
   const isPractice = run.mode === 'practice';
   const isDaily = run.mode === 'daily';
@@ -5014,6 +5253,9 @@ function togglePause(){
     screen.innerHTML = '<div class="panel">' +
       '<h2>已暂停</h2><div class="h2sub">偷吃乌龟 2026 · 潜入 · 撬箱 · 摸粮 · 开溜</div>' +
       '<div class="row"><div class="l">携赃<small>本局已摸到的价值</small></div><div class="r">' + carryValue() + ' 分</div></div>' +
+      '<div class="row"><div class="l">龟壳零件<small>开箱产出 · 撤离全额带走</small></div><div class="r">' + (run.parts || 0) + ' 个</div></div>' +
+      '<div class="row"><div class="l">撤离点<small>' + (exitList().length > 1 ? '本局 2 个：主 + 随机备用' : '本局 1 个') + '</small></div><div class="r">' + (run.reinforced ? '已增援' : '未增援') + '</div></div>' +
+      (run.ghostSeen ? '<div class="row"><div class="l">幽灵对手<small>' + escHtml(run.ghostSeen) + ' 的撤离录像</small></div><div class="r">已溜走 · ' + (run.ghostValue || 0) + ' 分</div></div>' : '') +
       (run.mode === 'daily' ? '<div class="row"><div class="l">今日挑战<small>' + (run.daily ? run.daily.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.daily ? run.daily.goal : 0) + ' 分</div></div>' : '') +
       (run.mode === 'weekly' ? '<div class="row"><div class="l">周常行动<small>' + (run.weekly ? run.weekly.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.weekly ? run.weekly.goal : 0) + ' 分</div></div>' : '') +
       (run.mode === 'blitz' ? '<div class="row"><div class="l">限时闪击<small>时间到自动撤离</small></div><div class="r">' + fmtTime(run.blitzLeft) + ' · 目标 ' + run.blitzGoal + ' 分</div></div>' : '') +
@@ -5085,7 +5327,7 @@ function updateHUD(){
   const sig = player.gadgets.join('|');
   if (sig !== lastGadgetSig){ lastGadgetSig = sig; updateSlots(); }
   elLoot.textContent = carryValue() + (run.comboBonus || 0);
-  elBox.textContent = '开箱 ' + run.boxes;
+  elBox.textContent = '开箱 ' + run.boxes + ((run.parts || 0) > 0 ? ' · 零件 ' + run.parts : '');
   const a = clamp(run.alert, 0, 100);
   elBar.style.width = a + '%';
   elVal.textContent = Math.round(a) + ' / 100';
@@ -5161,7 +5403,7 @@ function updateHUD(){
           ' <span style="color:#8fa8ab">· 涨警觉 ' + def.alert + '</span>';
       }
       elPrompt.classList.add('on');
-    } else if (dist(player.x,player.y,M.exit.x,M.exit.y) < CFG.extract.r){
+    } else if (dist(player.x,player.y,nearestExitInfo().x,nearestExitInfo().y) < CFG.extract.r){
       if (run.mode === 'endless' && run.t < (run.endlessUnlock || 60)){
         elPrompt.innerHTML = uiIconInline('∞') + ' 撤离点还有 ' + Math.ceil((run.endlessUnlock || 60) - run.t) + ' 秒解锁';
       } else if (run.alert >= CFG.extract.lockAlert) elPrompt.innerHTML = uiIconInline('⛔') + ' 撤离点被封锁';
@@ -5219,7 +5461,9 @@ function drawMini(){
   }
   // 撤离
   mctx.strokeStyle = '#5ee0c0'; mctx.lineWidth = 1.4;
-  mctx.beginPath(); mctx.arc(ox+M.exit.x*s, oy+M.exit.y*s, 3.4, 0, Math.PI*2); mctx.stroke();
+  for (const e of exitList()){
+    mctx.beginPath(); mctx.arc(ox+e.x*s, oy+e.y*s, e.alt ? 2.6 : 3.4, 0, Math.PI*2); mctx.stroke();
+  }
   // 巡逻（只在近处显示，侦察蜂期间全图可见）
   for (const u of M.units){
     if (player.scoutT <= 0 && dist(player.x,player.y,u.x,u.y) > 620) continue;
@@ -6060,7 +6304,10 @@ function drawBoxes(){
 }
 
 function drawExit(){
-  const sx = SX(M.exit.x), sy = SY(M.exit.y), g = cam.zoom;
+  for (const e of exitList()) drawExitAt(e);
+}
+function drawExitAt(e){
+  const sx = SX(e.x), sy = SY(e.y), g = cam.zoom;
   const locked = run.alert >= CFG.extract.lockAlert;
   const pulse = 0.5 + Math.sin(performance.now()/430)*0.5;
   const rad = CFG.extract.r * g;
@@ -6083,15 +6330,16 @@ function drawExit(){
   ctx.lineWidth = 3*g;
   ctx.font = '700 ' + (14*g) + 'px system-ui';
   ctx.textAlign = 'center';
-  ctx.strokeText(locked ? '封锁' : '撤离点', sx, sy - 56*g);
-  ctx.fillText(locked ? '封锁' : '撤离点', sx, sy - 56*g);
+  const exName = locked ? '封锁' : (e.alt ? '备用撤离点' : '撤离点');
+  const lx = clamp(sx, 66, VW.w - 66);
+  ctx.strokeText(exName, lx, sy - 60*g);
+  ctx.fillText(exName, lx, sy - 60*g);
   ctx.font = (10.5*g) + 'px system-ui';
   ctx.fillStyle = 'rgba(230,252,248,.85)';
   const exT = (run && run.extractTime ? run.extractTime : CFG.extract.time).toFixed(1);
-  ctx.strokeText(locked ? '警觉降到 80 以下' : '站定 ' + exT + ' 秒带赃撤离', sx, sy - 34*g);
-  ctx.fillText(locked ? '警觉降到 80 以下' : '站定 ' + exT + ' 秒带赃撤离', sx, sy - 34*g);
-
-  if (player.extractP > 0){
+  ctx.strokeText(locked ? '警觉降到 80 以下' : '站定 ' + exT + ' 秒带赃撤离', lx, sy - 38*g);
+  ctx.fillText(locked ? '警觉降到 80 以下' : '站定 ' + exT + ' 秒带赃撤离', lx, sy - 38*g);
+  if (player.extractP > 0 && dist(player.x, player.y, e.x, e.y) < CFG.extract.r + 14){
     const p = clamp(player.extractP/(run.extractTime || CFG.extract.time), 0, 1);
     ctx.strokeStyle = 'rgba(255,255,255,.9)';
     ctx.lineWidth = 5*g;
@@ -6733,9 +6981,10 @@ function drawAimOverlay(){
 }
 
 function drawExitHint(){
-  const d = dist(player.x, player.y, M.exit.x, M.exit.y);
+  const exi = nearestExitInfo();
+  const d = exi.d;
   if (d < 320) return;
-  const ang = Math.atan2(M.exit.y - player.y, M.exit.x - player.x);
+  const ang = Math.atan2(exi.y - player.y, exi.x - player.x);
   const radius = Math.min(VW.w, VW.h) * 0.30;
   let px = SX(player.x) + Math.cos(ang)*radius;
   let py = SY(player.y) + Math.sin(ang)*radius;
@@ -6821,6 +7070,7 @@ function render(){
   drawLasers();
   drawCones();
   drawUnits();
+  drawGhosts();
   drawDarkness();
   drawBreakers();
   drawScoutMark();
@@ -6931,6 +7181,13 @@ function drawMenuBG(dt){
 }
 
 /* ===================== 强化 / 面板数据 ===================== */
+const PART_UPG = {
+  strap:  { n:'背包束带', sub:'带出的积分 +4% / 8% / 12%', max:3, cost:[40, 90, 160] },
+  pliers: { n:'开箱钳',   sub:'开箱速度 +8% / 16% / 24%',   max:3, cost:[35, 80, 150] },
+  rope:   { n:'撤离绳',   sub:'撤离读条 -8% / 16% / 24%',   max:3, cost:[45, 95, 170] },
+};
+const SAMPLE_COST = 30;
+
 const UPG = {
   shell: { n:'龟壳加固', sub:'被抓时少丢货：掉落 50% → 43% → 36% → 29% → 23%', max:4, cost:[300,600,1000,1500] },
   scent: { n:'嗅觉强化', sub:'高级箱在暗处发微光，方便定位稀有货', max:1, cost:[500] },
@@ -7485,6 +7742,7 @@ function menuHTML(){
       '<button class="btn" data-act="info">玩法说明</button>' +
       '<button class="btn" data-act="album">食物图鉴</button>' +
       '<button class="btn" data-act="upg">龟壳强化</button>' +
+      '<button class="btn" data-act="parts">零件工坊</button>' +
       '<button class="btn" data-act="skin">皮肤</button>' +
       '<button class="btn" data-act="ops">行动档案</button>' +
       '<div class="foot-note">先选英雄，再选地图；带一票货撤离才算有效。</div>' +
@@ -7832,8 +8090,11 @@ function renderPanel(kind, note, tab){
       '<div class="row"><div class="l">③ 控场<small>泡泡枪只让对方眩晕 / 减速 / 设备离线，不会击杀；开枪有声音会引来巡逻</small></div><div class="r">鼠标左键 / 空格 / 泡泡键</div></div>' +
       '<div class="row"><div class="l">④ 用道具<small>降噪、幸运草、隐身、逃逸、破壳锤、烟雾、EMP、诱饵、防滑钉鞋、侦察蜂，随身最多 3 件</small></div><div class="r">1 / 2 / 3</div></div>' +
       '<div class="row"><div class="l">⑤ 撤离<small>站定撤离点 1.8 秒带走全部；只有带出货的撤离才加 RP 并解锁下一张，空手撤离不计分</small></div><div class="r">见好就收</div></div>' +
-      '<div class="row"><div class="l">⑥ 特殊地形<small>极寒区的冰面会打滑、通风管能穿墙传送；轨道货站的传送带会推着人走；巡逻犬会循味道追人</small></div><div class="r">看脚下</div></div>' +
-      '<div class="row"><div class="l">⑦ 今日挑战<small>每天一张固定种子地图 + 两条规则变体；达标领首通积分，不影响 RP 与胜率</small></div><div class="r">行动档案</div></div>' +
+      '<div class="row"><div class="l">⑥ 撤离点随机<small>每局 1 或 2 个撤离点，备用点位置随机；开局满 2 分钟后撤离点附近会刷增援巡逻</small></div><div class="r">别贪最后一箱</div></div>' +
+      '<div class="row"><div class="l">⑦ 龟壳零件<small>开箱额外掉落零件，撤离全额带走、被抓按保货比例保留；在零件工坊升级束带 / 钳子 / 撤离绳，或用 30 个换未收集食物</small></div><div class="r">零件工坊</div></div>' +
+      '<div class="row"><div class="l">⑧ 幽灵对手<small>不联机也会遇到其他玩家留下的「撤离录像」残影，它会抢先开箱；泡泡命中可打断并截回赃物</small></div><div class="r">也会抢你的箱</div></div>' +
+      '<div class="row"><div class="l">⑨ 特殊地形<small>极寒区的冰面会打滑、通风管能穿墙传送；轨道货站的传送带会推着人走；巡逻犬会循味道追人</small></div><div class="r">看脚下</div></div>' +
+      '<div class="row"><div class="l">⑩ 今日挑战<small>每天一张固定种子地图 + 两条规则变体；达标领首通积分，不影响 RP 与胜率</small></div><div class="r">行动档案</div></div>' +
       '<div class="hintline" style="margin-top:14px">地图星级：每张图有「带货撤离 / 潜行无痕 / 高额带出」三颗星，首次达成每颗 +25 积分。</div>' +
       '<div class="hintline">声音也会暴露：开枪、开惊吓箱、踩到纸巾和积水都会引来巡逻。身上货越贵，警觉涨得越快。</div>' +
       backBtn();
@@ -7857,6 +8118,22 @@ function renderPanel(kind, note, tab){
             (claimed ? '<span class="pill">已领取</span>' : (can ? '<button class="btn" data-codex="' + r.n + '">领取</button>' : '<span class="pill off">未达成</span>')) + '</div>';
         }).join('') + '</div>' +
       '<div class="hintline" style="margin-top:14px">收集 8 种解锁称号「美食家」，全部收集解锁「全图鉴收藏家」；称号可在账号页更换。</div>' + backBtn();
+  } else if (kind === 'parts'){
+    const parts = save.parts || 0;
+    body = '<h2>零件工坊</h2><div class="h2sub">局内开箱产出「龟壳零件」· 撤离全额带走，被抓只保住一部分 · 当前 <b style="color:#9fe6ff">' + parts + '</b> 零件</div>' + noteHTML +
+      Object.keys(PART_UPG).map(k => {
+        const u = PART_UPG[k], lv = (save.partUpg && save.partUpg[k]) || 0;
+        const maxed = lv >= u.max;
+        const cost = maxed ? 0 : u.cost[lv];
+        return '<div class="row"><div class="l">' + u.n + ' <small>' + u.sub + '</small></div>' +
+          '<div class="r"><span class="pill' + (lv ? '' : ' off') + '">Lv ' + lv + ' / ' + u.max + '</span>' +
+          (maxed ? '<span class="pill">已满级</span>'
+            : '<button class="btn" data-partupg="' + k + '"' + (parts < cost ? ' style="opacity:.5"' : '') + '>' + cost + ' 零件</button>') +
+          '</div></div>';
+      }).join('') +
+      '<div class="row"><div class="l">实验室样本 <small>30 零件换 1 种未收集食物，直接进图鉴</small></div>' +
+        '<div class="r"><button class="btn" data-sample="1"' + (parts < SAMPLE_COST ? ' style="opacity:.5"' : '') + '>' + SAMPLE_COST + ' 零件</button></div></div>' +
+      '<div class="hintline" style="margin-top:14px">箱子越高级、地图越危险，掉落的零件越多（普通箱 1 个，稀有 / 传说箱 2–3 个，高难图再 +1）。零件不占携赃重量，被逮时只按保货比例保留。</div>' + backBtn();
   } else if (kind === 'upg'){
     body = '<h2>龟壳强化</h2><div class="h2sub">用带出的积分换长期能力 · 当前积分 <b style="color:#ffd76a">' + (save.points||0) + '</b></div>' + noteHTML +
       Object.keys(UPG).map(k => {
@@ -8176,6 +8453,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
   const weeklyPass = !!run.weeklyPass;
   const weeklyGoal = run.weekly ? run.weekly.goal : 0;
   const weeklyReward = run.weekly ? run.weekly.reward : 0;
+  const strapLv = (save.partUpg && save.partUpg.strap) || 0;
   const rkA = rk ? rankInfo(rk.after) : null;
   const rkB = rk ? rankInfo(rk.before) : null;
   const rankRow = rk ? ('<div class="rankbox">' +
@@ -8279,7 +8557,13 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       '<div class="res-cell"><div class="k">本局总摸到</div><div class="v">' + total + '</div></div>' +
       '<div class="res-cell"><div class="k">开箱数</div><div class="v">' + run.boxes + '</div></div>' +
       '<div class="res-cell"><div class="k">峰值警觉</div><div class="v">' + Math.round(run.peak) + '</div></div>' +
-    '</div>' + rankRow + resActs + dangerRes + starRes + dailyRes + weeklyRes + blitzRes + endlessRes + contractRes + bountyRes + eventRes + achRes +
+    '</div>' +
+    '<div class="hintline" style="margin-top:10px">龟壳零件 +' + (run.partsKept || 0) + ' · 累计 ' + (save.parts || 0) + ' 个' +
+      ((run.parts || 0) > (run.partsKept || 0) ? '（被逮损失 ' + ((run.parts || 0) - (run.partsKept || 0)) + '）' : '') +
+      (strapLv > 0 ? ' · 背包束带 +' + (strapLv * 4) + '% 积分' : '') +
+    '</div>' +
+    (run.ghostSeen ? '<div class="hintline" style="margin-top:4px">幽灵对手：「' + escHtml(run.ghostSeen) + '」的撤离录像抢先开箱，被带走 ' + (run.ghostValue || 0) + ' 分；用泡泡命中可从它身上截回赃物。</div>' : '') +
+    rankRow + resActs + dangerRes + starRes + dailyRes + weeklyRes + blitzRes + endlessRes + contractRes + bountyRes + eventRes + achRes +
     (!ok ? (()=>{
       const why = run.failCause || '警觉满格：被巡逻锁定';
       const tip = why.includes('激光') ? '下次先用泡泡打掉炮塔，或带 EMP / 激光总闸再穿过走廊。'
@@ -8357,7 +8641,7 @@ function importSave(){
 
 /* ===================== 交互绑定 ===================== */
 screen.addEventListener('click', e => {
-  const el = e.target.closest('[data-act],[data-map],[data-upg],[data-skin],[data-hero],[data-preset],[data-set],[data-gadget],[data-title],[data-codex],[data-danger],[data-danger-run],[data-keybind],[data-daily]');
+  const el = e.target.closest('[data-act],[data-map],[data-upg],[data-partupg],[data-sample],[data-skin],[data-hero],[data-preset],[data-set],[data-gadget],[data-title],[data-codex],[data-danger],[data-danger-run],[data-keybind],[data-daily]');
   if (!el) return;
 
   if (el.dataset.keybind !== undefined){
@@ -8458,6 +8742,29 @@ screen.addEventListener('click', e => {
       (newAch.length ? ' · 🏆 ' + newAch.map(a=>a.n).join('、') : ''));
     return;
   }
+  if (el.dataset.partupg){
+    const k = el.dataset.partupg, u = PART_UPG[k], lv = (save.partUpg && save.partUpg[k]) || 0;
+    if (lv >= u.max) return;
+    const cost = u.cost[lv];
+    if ((save.parts || 0) < cost){ openPanel('parts', '零件不够：还差 ' + (cost - (save.parts || 0)) + ' 个'); return; }
+    save.parts -= cost;
+    save.partUpg[k] = lv + 1;
+    persist();
+    openPanel('parts', '✅ ' + u.n + ' 升级到 Lv ' + (lv + 1));
+    return;
+  }
+  if (el.dataset.sample){
+    if ((save.parts || 0) < SAMPLE_COST){ openPanel('parts', '零件不够：还差 ' + (SAMPLE_COST - (save.parts || 0)) + ' 个'); return; }
+    const left = Object.keys(FOODS).filter(k => !(save.album[k] > 0));
+    if (!left.length){ openPanel('parts', '图鉴已全部收集，样本留着换别的吧'); return; }
+    const key = left[Math.floor(Math.random()*left.length)];
+    save.parts -= SAMPLE_COST;
+    save.album[key] = (save.album[key] || 0) + 1;
+    persist();
+    checkAchievements();
+    openPanel('parts', '🧪 样本培养成功：' + FOODS[key].n + ' 已录入图鉴');
+    return;
+  }
   if (el.dataset.skin){
     const s = SKINS.find(x => x.id === el.dataset.skin);
     if (!s || (save.total||0) < s.need) return;
@@ -8543,6 +8850,7 @@ screen.addEventListener('click', e => {
   else if (act === 'weeklyStart'){ const cfg = ensureWeekly(); startRun(cfg.mapIdx, { weekly:true }); }
   else if (act === 'lockedMap'){ toast('这张地图还没解锁：先通关上一张地图，或去商城查看通行证。', 'gold'); }
   else if (act === 'upg') openPanel('upg');
+  else if (act === 'parts') openPanel('parts');
   else if (act === 'skin') openPanel('skin');
   else if (act === 'account') openPanel('account');
   else if (act === 'titles') openPanel('titles');
@@ -8684,6 +8992,7 @@ window.__TCG = {
   player, MAPS, CFG, box: BOX, foods: FOODS, rankInfo, applyRank,
   get save(){ return save; },
   startRun, endRun, useGadget, openBox, fireBubble, showMenu, openPanel,
+  setupExits, nearestExitInfo, reinforceSpawns, spawnGhost, updateGhost, PART_UPG, SAMPLE_COST,
   showLogin, showSplash, accountRegister, accountLogin, accountBind, findAccount, enterGuest, logoutAccount, hasSession,
   HEROES, heroById, selectHero, useAbility, useBreaker, ensureWeek, ensureDaily, openTutorial, exportSave, importSave, persist,
   isHeroOwned, isMapOwned, REDEEM_CODES, SHOP_CATALOG, shopItems, redeemCode, buyShopItem,
