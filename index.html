@@ -1704,6 +1704,7 @@ const UNIT_TYPES = {
   elite:   { n:'精英守卫', speed:92,  range:240, fov:82*D2R,  pauseT:0.7, res:0.7, c:'#5d9d63' },
   drone:   { n:'无人机',   speed:132, range:180, fov:360*D2R, pauseT:0.3, res:0.4, air:true, c:'#58686f' },
   dog:     { n:'巡逻犬',   speed:118, range:240, fov:100*D2R, pauseT:0.5, res:0.5, nose:true, c:'#b08a5a' },
+  sheriff: { n:'龟警长',   speed:84,  range:270, fov:92*D2R,  pauseT:0.6, res:0.65, c:'#c9a24a' },
 };
 
 const THEMES = {
@@ -1829,6 +1830,11 @@ function defaultSave(){
     parts: 0,
     partUpg: { strap:0, pliers:0, rope:0 },
     ghosts: [],
+    nest: { display:0, hatch:0, alarm:0 },
+    seedRanks: { daily:{ date:'', scores:[] }, weekly:{ key:'', scores:[] } },
+    custom: { alert:false, loot:false, slow:false, map:0 },
+    shells: {},
+    shellClaimed: false,
     skin: 'basic',
     hero: '',
     coins: 0,
@@ -1908,6 +1914,20 @@ function normalizeSave(s){
   const pu = (s.partUpg && typeof s.partUpg === 'object') ? s.partUpg : {};
   merged.partUpg = {};
   for (const k of Object.keys(PART_UPG)) merged.partUpg[k] = Math.max(0, Math.min(PART_UPG[k].max, Math.floor(Number(pu[k]) || 0)));
+  const nst = (s.nest && typeof s.nest === 'object') ? s.nest : {};
+  merged.nest = {};
+  for (const k of Object.keys(NEST)) merged.nest[k] = Math.max(0, Math.min(NEST[k].max, Math.floor(Number(nst[k]) || 0)));
+  const sr = (s.seedRanks && typeof s.seedRanks === 'object') ? s.seedRanks : {};
+  const cleanRanks = (list) => Array.isArray(list) ? list.filter(r => r && Number.isFinite(Number(r.val)))
+    .map(r => ({ val: Math.max(0, Math.round(Number(r.val)||0)), name: String(r.name||'游客').slice(0,12), hero: String(r.hero||'').slice(0,8), date: String(r.date||'') })).slice(0,10) : [];
+  merged.seedRanks = {
+    daily: { date: String((sr.daily && sr.daily.date) || ''), scores: cleanRanks(sr.daily && sr.daily.scores) },
+    weekly: { key: String((sr.weekly && sr.weekly.key) || ''), scores: cleanRanks(sr.weekly && sr.weekly.scores) },
+  };
+  const cs = (s.custom && typeof s.custom === 'object') ? s.custom : {};
+  merged.custom = { alert: !!cs.alert, loot: !!cs.loot, slow: !!cs.slow, map: Math.max(0, Math.min(MAPS.length-1, Math.floor(Number(cs.map)||0))) };
+  merged.shells = (s.shells && typeof s.shells === 'object') ? Object.assign({}, s.shells) : {};
+  merged.shellClaimed = !!s.shellClaimed;
   merged.ghosts = Array.isArray(s.ghosts) ? s.ghosts.filter(g => g && typeof g === 'object' && typeof g.name === 'string' && Number.isFinite(Number(g.val)))
     .map(g => ({ name: String(g.name).slice(0,12), map: String(g.map||''), val: Math.max(0, Math.round(Number(g.val)||0)), boxes: Math.max(0, Math.round(Number(g.boxes)||0)), t: Math.max(0, Number(g.t)||0) })).slice(0,20) : [];
   merged.settings.uiScale = Math.max(80, Math.min(100, Math.round(Number(merged.settings.uiScale) || 100)));
@@ -2681,6 +2701,22 @@ function boxAvg(kind){
   let sum = 0, w = 0;
   for (const it of l){ sum += (FOODS[it[0]] ? FOODS[it[0]].s : 0) * it[1]; w += it[1]; }
   return Math.max(4, Math.round(sum / Math.max(1, w)));
+}
+function spawnSheriff(){
+  if (!M || run.mode === 'practice') return;
+  const diff = MAPS[run.mapIdx].diff;
+  if (diff < 2 || Math.random() > 0.55) return;
+  let best = null, bd = -1;
+  for (const b of M.boxes){
+    const d = dist(b.x, b.y, M.start.x, M.start.y);
+    if (d > bd){ bd = d; best = b; }
+  }
+  const sx = best ? best.x : (M.w*T/2), sy = best ? best.y : (M.h*T/2);
+  addUnit(M, 'sheriff', [{ x:sx, y:sy }, { x:M.exit.x, y:M.exit.y }, { x:M.start.x, y:M.start.y }]);
+  const u = M.units[M.units.length-1];
+  u.sheriff = true; u.sheriffTaken = false; u.callAt = 8;
+  run.sheriff = true;
+  toast('🚔 通缉：龟警长正在巡逻，泡泡打晕可拿零件', 'gold');
 }
 function spawnGhost(){
   if (!M || run.mode === 'practice') return;
@@ -4153,6 +4189,26 @@ function startRun(idx, opts){
   run.speedMul = (run.mods.speed || 1) * (field.speed || 1) * (run.weather.speed || 1);
   run.scent = (save.upg.scent || 0) > 0;
   run.mode = opts.practice ? 'practice' : (weekly ? 'weekly' : (daily ? 'daily' : (blitz ? 'blitz' : (endless ? 'endless' : 'normal'))));
+  // 龟巢：孵化池增加开局弹药
+  const hatchLv = (save.nest && save.nest.hatch) || 0;
+  if (hatchLv > 0){
+    player.ammoMax += hatchLv;
+    player.ammo = Math.min(player.ammoMax, player.ammo + hatchLv);
+  }
+  // 自定义合约
+  run.custom = null;
+  if (opts.custom){
+    const picked = CUSTOM_CLAUSES.filter(c => !!opts.custom[c.id]);
+    if (picked.length){
+      if (opts.custom.alert) run.alertMul *= 1.35;
+      if (opts.custom.loot) run.lootMul *= 1.25;
+      if (opts.custom.slow) run.extractTime *= 1.35;
+      run.custom = { ids: picked.map(c => c.id), n: picked.map(c => c.n), bonus: picked.reduce((a,c)=>a+c.bonus, 0) };
+      run.contract = null;
+      toast('📜 自定义合约：' + run.custom.n.join(' / ') + ' · 完成 +' + run.custom.bonus + ' 分', 'gold');
+    }
+  }
+  spawnSheriff();
   spawnGhost();
   if (dangerLevel && run.mode === 'normal' && !daily && !weekly){
     run.dangerLevel = dangerLevel;
@@ -4166,7 +4222,7 @@ function startRun(idx, opts){
   run.parts = 0; run.partsKept = 0; run.reinforced = false; run.ghostSeen = ''; run.ghostValue = 0;
   run.daily = daily;
   run.weekly = weekly;
-  run.contract = run.mode === 'normal' ? makeContract(MAPS[idx].diff) : null;
+  run.contract = (run.mode === 'normal' && !run.custom) ? makeContract(MAPS[idx].diff) : null;
   run.event = (run.mode === 'normal' || run.mode === 'blitz' || run.mode === 'endless') ? makeEvent() : null;
   run.eventDone = !run.event;
   run.eventAt = run.event ? 30 + Math.random()*32 : 0;
@@ -4404,6 +4460,7 @@ function openBox(b){
   if (run.mode !== 'practice'){
     const tier = def.loot ? Math.max.apply(null, def.loot.map(l => (FOODS[l[0]] || {}).t || 1)) : 1;
     let dp = 1 + (tier >= 3 ? 1 : 0) + (tier >= 4 ? 1 : 0) + (MAPS[run.mapIdx].diff >= 5 ? 1 : 0);
+    dp = Math.max(1, Math.round(dp * (1 + 0.15 * ((save.nest && save.nest.display) || 0))));
     run.parts = (run.parts || 0) + dp;
     floatText(b.x, b.y - 4, '+' + dp + ' 龟壳零件', '#c9e8ff');
   }
@@ -4613,7 +4670,7 @@ function update(dt){
     endRun('caught');
   } else if (!run.seen){
     const heavy = 1 - Math.min(0.6, carryValue()/520);
-    run.alert = Math.max(0, run.alert - CFG.alert.decay * heavy * dt * ((run.mods && run.mods.decay) || 1));
+    run.alert = Math.max(0, run.alert - CFG.alert.decay * heavy * dt * ((run.mods && run.mods.decay) || 1) * (1 + 0.2 * ((save.nest && save.nest.alarm) || 0)));
   }
   run.peak = Math.max(run.peak, run.alert);
 
@@ -4839,6 +4896,17 @@ function updateBubbles(dt){
     for (const u of M.units){
       if (dist(b.x,b.y,u.x,u.y) < 24){
         const stun = CFG.bubble.stun * (1 - (u.res||0));
+        if (u.sheriff && !u.sheriffTaken && stun > 0.35){
+          u.sheriffTaken = true;
+          const gp = 12 + MAPS[run.mapIdx].diff * 3;
+          run.parts = (run.parts || 0) + gp;
+          run.sheriffDown = true;
+          run.sheriffReward = gp;
+          save.stats.sheriff = (save.stats.sheriff || 0) + 1;
+          save.shells.star = 1;
+          toast('🚔 龟警长被泡泡打晕，缴获通缉令 +' + gp + ' 零件', 'gold');
+          floatText(u.x, u.y - 30, '通缉令 +' + gp, '#ffd76a');
+        }
         if (u.bounty && !u.bountyTaken && !run.bountyKey){
           u.bountyTaken = true;
           run.bountyKey = true;
@@ -4958,6 +5026,17 @@ function updateDetection(dt){
     const s = coneSees(u);
     u.seen = s;
     if (s) seen = true;
+    if (u.sheriff){
+      if (s && run.t > 4){
+        u.callAt = (u.callAt || 8) - dt;
+        if (u.callAt <= 0 && M.units.length < 16){
+          u.callAt = 14;
+          addUnit(M, 'shrimp', [{ x:u.x, y:u.y }, { x:player.x, y:player.y }]);
+          toast('🚔 警长呼叫增援：一名小虾守卫赶了过来', 'bad');
+          sfx('alarm');
+        }
+      }
+    }
   }
   for (const e of M.eyes){
     const s = eyeSees(e);
@@ -5078,6 +5157,21 @@ function endRun(kind){
     : (kind === 'caught' ? Math.floor(partsRaw * Math.max(0.2, run.lossRatio || 0.5)) : partsRaw);
   run.partsKept = partsKept;
   if (partsKept > 0){ save.parts = (save.parts || 0) + partsKept; }
+  // 自定义合约奖励
+  run.customBonus = 0;
+  if (run.custom && (kind === 'extract' || kind === 'timeout') && goodsVal > 0 && run.mode !== 'practice'){
+    run.customBonus = run.custom.bonus || 0;
+    save.points = (save.points || 0) + run.customBonus;
+    save.total = (save.total || 0) + run.customBonus;
+  }
+  // 赎货保险（被抓后可花零件赎回部分损失）
+  run.insurance = null;
+  if (kind === 'caught' && run.mode !== 'practice'){
+    const lost = Math.max(0, totalGoods - goodsVal);
+    if (lost >= 20){
+      run.insurance = { lost, cost: Math.max(10, Math.round(lost * 0.45)), gain: Math.round(lost * 0.4) };
+    }
+  }
   // 异步 PVP：撤离成功写下自己的「撤离录像」，供之后的局当幽灵
   if ((kind === 'extract' || kind === 'timeout') && goodsVal > 0 && run.mode !== 'practice'){
     const pool = GHOST_NAMES;
@@ -5170,6 +5264,18 @@ function endRun(kind){
     }
   }
 
+  // 本地种子榜（每日 / 周常同种子排名）
+  if (!isPractice && (isDaily || isWeekly) && keptVal > 0){
+    const type = isWeekly ? 'weekly' : 'daily';
+    const key = isWeekly ? (save.weekly.key || '') : (save.daily.date || '');
+    const box = save.seedRanks[type];
+    const field = isWeekly ? 'key' : 'date';
+    if (box[field] !== key){ box[field] = key; box.scores = []; }
+    box.scores.push({ val: keptVal, name: currentAccount || '游客', hero: run.hero ? run.hero.id : '', date: dayKey() });
+    box.scores.sort((a,b) => b.val - a.val);
+    box.scores = box.scores.slice(0, 10);
+  }
+
   let blitzPass = false, blitzBonus = 0, blitzFirst = false;
   if (isBlitz){
     blitzPass = (kind === 'extract' || kind === 'timeout') && goodsVal > 0 && keptVal >= (run.blitzGoal || 0);
@@ -5256,6 +5362,8 @@ function togglePause(){
       '<div class="row"><div class="l">龟壳零件<small>开箱产出 · 撤离全额带走</small></div><div class="r">' + (run.parts || 0) + ' 个</div></div>' +
       '<div class="row"><div class="l">撤离点<small>' + (exitList().length > 1 ? '本局 2 个：主 + 随机备用' : '本局 1 个') + '</small></div><div class="r">' + (run.reinforced ? '已增援' : '未增援') + '</div></div>' +
       (run.ghostSeen ? '<div class="row"><div class="l">幽灵对手<small>' + escHtml(run.ghostSeen) + ' 的撤离录像</small></div><div class="r">已溜走 · ' + (run.ghostValue || 0) + ' 分</div></div>' : '') +
+      (run.custom ? '<div class="row"><div class="l">自定义合约<small>' + run.custom.n.join(' / ') + '</small></div><div class="r">完成 +' + run.custom.bonus + ' 分</div></div>' : '') +
+      (run.sheriff ? '<div class="row"><div class="l">龟警长<small>泡泡打晕可缴获通缉令</small></div><div class="r">' + (run.sheriffDown ? '已缴械' : '巡逻中') + '</div></div>' : '') +
       (run.mode === 'daily' ? '<div class="row"><div class="l">今日挑战<small>' + (run.daily ? run.daily.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.daily ? run.daily.goal : 0) + ' 分</div></div>' : '') +
       (run.mode === 'weekly' ? '<div class="row"><div class="l">周常行动<small>' + (run.weekly ? run.weekly.mods.map(m=>m.n).join(' / ') : '') + '</small></div><div class="r">目标 ' + (run.weekly ? run.weekly.goal : 0) + ' 分</div></div>' : '') +
       (run.mode === 'blitz' ? '<div class="row"><div class="l">限时闪击<small>时间到自动撤离</small></div><div class="r">' + fmtTime(run.blitzLeft) + ' · 目标 ' + run.blitzGoal + ' 分</div></div>' : '') +
@@ -6327,18 +6435,20 @@ function drawExitAt(e){
 
   ctx.fillStyle = locked ? '#ffb3a8' : '#d8fff5';
   ctx.strokeStyle = 'rgba(4,20,20,.65)';
-  ctx.lineWidth = 3*g;
-  ctx.font = '700 ' + (14*g) + 'px system-ui';
+  ctx.lineWidth = 2.4*g;
+  ctx.font = '700 ' + (15*g) + 'px system-ui';
   ctx.textAlign = 'center';
   const exName = locked ? '封锁' : (e.alt ? '备用撤离点' : '撤离点');
   const lx = clamp(sx, 66, VW.w - 66);
-  ctx.strokeText(exName, lx, sy - 60*g);
-  ctx.fillText(exName, lx, sy - 60*g);
-  ctx.font = (10.5*g) + 'px system-ui';
-  ctx.fillStyle = 'rgba(230,252,248,.85)';
+  ctx.strokeText(exName, lx, sy - 66*g);
+  ctx.fillText(exName, lx, sy - 66*g);
   const exT = (run && run.extractTime ? run.extractTime : CFG.extract.time).toFixed(1);
-  ctx.strokeText(locked ? '警觉降到 80 以下' : '站定 ' + exT + ' 秒带赃撤离', lx, sy - 38*g);
-  ctx.fillText(locked ? '警觉降到 80 以下' : '站定 ' + exT + ' 秒带赃撤离', lx, sy - 38*g);
+  if (dist(player.x, player.y, e.x, e.y) < 300){
+    ctx.font = (11*g) + 'px system-ui';
+    ctx.fillStyle = 'rgba(230,252,248,.85)';
+    ctx.strokeText(locked ? '警觉降到 80 以下' : '站定 ' + exT + ' 秒带赃撤离', lx, sy - 36*g);
+    ctx.fillText(locked ? '警觉降到 80 以下' : '站定 ' + exT + ' 秒带赃撤离', lx, sy - 36*g);
+  }
   if (player.extractP > 0 && dist(player.x, player.y, e.x, e.y) < CFG.extract.r + 14){
     const p = clamp(player.extractP/(run.extractTime || CFG.extract.time), 0, 1);
     ctx.strokeStyle = 'rgba(255,255,255,.9)';
@@ -6669,6 +6779,16 @@ function drawUnits(){
       }
     }
 
+    if (u.sheriff){
+      const pulse = 0.5 + Math.sin(performance.now()/300)*0.5;
+      ctx.strokeStyle = 'rgba(255,211,106,' + (0.45 + pulse*0.35) + ')';
+      ctx.lineWidth = 1.6*g;
+      ctx.beginPath(); ctx.arc(0, 0, 20*g, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#ffd76a';
+      ctx.font = '700 ' + (9.5*g) + 'px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(u.sheriffTaken ? '已缴械' : '龟警长', 0, -26*g);
+    }
     if (u.bounty && !u.bountyTaken){
       ctx.fillStyle = 'rgba(255,215,106,.95)';
       ctx.font = (11*g) + 'px system-ui';
@@ -7187,6 +7307,27 @@ const PART_UPG = {
   rope:   { n:'撤离绳',   sub:'撤离读条 -8% / 16% / 24%',   max:3, cost:[45, 95, 170] },
 };
 const SAMPLE_COST = 30;
+
+const NEST = {
+  display: { n:'展示台', sub:'开箱零件 +15% / +30%', max:2, cost:[60, 140] },
+  hatch:   { n:'孵化池', sub:'开局泡泡弹药 +1 / +2', max:2, cost:[50, 120] },
+  alarm:   { n:'警报器', sub:'警觉自然回落 +20% / +40%', max:2, cost:[70, 150] },
+};
+
+const CUSTOM_CLAUSES = [
+  { id:'alert', n:'高危巡逻', d:'警觉增长 +35%，完成 +20 分', bonus:20 },
+  { id:'loot',  n:'肥羊货舱', d:'货值 +25%，完成 +15 分', bonus:15 },
+  { id:'slow',  n:'慢速撤离', d:'撤离读条 +35%，完成 +15 分', bonus:15 },
+];
+
+const SHELLS = [
+  { id:'plain',  n:'素甲',   d:'默认龟壳', c:'#8fae6c', cond:()=>true },
+  { id:'moss',   n:'苔纹甲', d:'累计开箱 50 个', c:'#6f9a5a', cond:()=> (save.stats.boxes||0) >= 50 },
+  { id:'copper', n:'赤铜甲', d:'成功撤离 10 次', c:'#b9793f', cond:()=> (save.stats.escapes||0) >= 10 },
+  { id:'star',   n:'星斑甲', d:'打晕龟警长 1 次', c:'#6f8fd8', cond:()=> (save.stats.sheriff||0) >= 1 },
+  { id:'amber',  n:'琥珀甲', d:'食物图鉴收集 10 种', c:'#d9a45a', cond:()=> Object.keys(FOODS).filter(k => (save.album[k]||0) > 0).length >= 10 },
+  { id:'dark',   n:'暗金甲', d:'历史段位峰值 ≥ 300 RP', c:'#8a7a3f', cond:()=> (save.rank.peak||0) >= 300 },
+];
 
 const UPG = {
   shell: { n:'龟壳加固', sub:'被抓时少丢货：掉落 50% → 43% → 36% → 29% → 23%', max:4, cost:[300,600,1000,1500] },
@@ -7743,6 +7884,10 @@ function menuHTML(){
       '<button class="btn" data-act="album">食物图鉴</button>' +
       '<button class="btn" data-act="upg">龟壳强化</button>' +
       '<button class="btn" data-act="parts">零件工坊</button>' +
+      '<button class="btn" data-act="nest">龟巢基地</button>' +
+      '<button class="btn" data-act="shells">龟壳图鉴</button>' +
+      '<button class="btn" data-act="ranks">种子榜</button>' +
+      '<button class="btn" data-act="custom">自定义合约</button>' +
       '<button class="btn" data-act="skin">皮肤</button>' +
       '<button class="btn" data-act="ops">行动档案</button>' +
       '<div class="foot-note">先选英雄，再选地图；带一票货撤离才算有效。</div>' +
@@ -8095,6 +8240,10 @@ function renderPanel(kind, note, tab){
       '<div class="row"><div class="l">⑧ 幽灵对手<small>不联机也会遇到其他玩家留下的「撤离录像」残影，它会抢先开箱；泡泡命中可打断并截回赃物</small></div><div class="r">也会抢你的箱</div></div>' +
       '<div class="row"><div class="l">⑨ 特殊地形<small>极寒区的冰面会打滑、通风管能穿墙传送；轨道货站的传送带会推着人走；巡逻犬会循味道追人</small></div><div class="r">看脚下</div></div>' +
       '<div class="row"><div class="l">⑩ 今日挑战<small>每天一张固定种子地图 + 两条规则变体；达标领首通积分，不影响 RP 与胜率</small></div><div class="r">行动档案</div></div>' +
+      '<div class="row"><div class="l">⑪ 龟巢基地<small>零件建展示台 / 孵化池 / 警报器，分别提升零件产出、开局弹药与警觉回落</small></div><div class="r">长期被动</div></div>' +
+      '<div class="row"><div class="l">⑫ 自定义合约<small>自选高危巡逻 / 肥羊货舱 / 慢速撤离条款，完成后额外结算积分</small></div><div class="r">自己加难度</div></div>' +
+      '<div class="row"><div class="l">⑬ 种子榜与图鉴<small>每日 / 周常同种子本机排名；龟壳图鉴按开箱、撤离、警长、图鉴等条件点亮</small></div><div class="r">收藏与对比</div></div>' +
+      '<div class="row"><div class="l">⑭ 赎货保险<small>被抓后花零件赎回四成损失货值，每局限一次，价格随丢失货值上涨</small></div><div class="r">结算页操作</div></div>' +
       '<div class="hintline" style="margin-top:14px">地图星级：每张图有「带货撤离 / 潜行无痕 / 高额带出」三颗星，首次达成每颗 +25 积分。</div>' +
       '<div class="hintline">声音也会暴露：开枪、开惊吓箱、踩到纸巾和积水都会引来巡逻。身上货越贵，警觉涨得越快。</div>' +
       backBtn();
@@ -8134,6 +8283,64 @@ function renderPanel(kind, note, tab){
       '<div class="row"><div class="l">实验室样本 <small>30 零件换 1 种未收集食物，直接进图鉴</small></div>' +
         '<div class="r"><button class="btn" data-sample="1"' + (parts < SAMPLE_COST ? ' style="opacity:.5"' : '') + '>' + SAMPLE_COST + ' 零件</button></div></div>' +
       '<div class="hintline" style="margin-top:14px">箱子越高级、地图越危险，掉落的零件越多（普通箱 1 个，稀有 / 传说箱 2–3 个，高难图再 +1）。零件不占携赃重量，被逮时只按保货比例保留。</div>' + backBtn();
+  } else if (kind === 'nest'){
+    const parts = save.parts || 0;
+    const lvSum = Object.keys(NEST).reduce((a,k)=>a+((save.nest&&save.nest[k])||0),0);
+    body = '<h2>龟巢基地</h2><div class="h2sub">零件换长期被动 · 当前 <b style="color:#9fe6ff">' + parts + '</b> 零件 · 已建 ' + lvSum + ' / 6 级</div>' + noteHTML +
+      Object.keys(NEST).map(k => {
+        const u = NEST[k], lv = (save.nest && save.nest[k]) || 0;
+        const maxed = lv >= u.max, cost = maxed ? 0 : u.cost[lv];
+        return '<div class="row"><div class="l">' + u.n + ' <small>' + u.sub + '</small></div>' +
+          '<div class="r"><span class="pill' + (lv ? '' : ' off') + '">Lv ' + lv + ' / ' + u.max + '</span>' +
+          (maxed ? '<span class="pill">已满级</span>'
+            : '<button class="btn" data-nest="' + k + '"' + (parts < cost ? ' style="opacity:.5"' : '') + '>' + cost + ' 零件</button>') +
+          '</div></div>';
+      }).join('') +
+      '<div class="hintline" style="margin-top:14px">基地被动每局生效、不占携赃：展示台放大零件产出，孵化池加开局弹药，警报器加快未被发现时的警觉回落。</div>' + backBtn();
+  } else if (kind === 'shells'){
+    const total = SHELLS.length;
+    const got = SHELLS.filter(sh => sh.cond()).length;
+    body = '<h2>龟壳图鉴</h2><div class="h2sub">已收集 ' + got + ' / ' + total + ' 种 · 达成条件自动点亮</div>' + noteHTML +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' +
+      SHELLS.map(sh => {
+        const on = sh.cond();
+        return '<div style="border:1px solid ' + (on ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.06)') + ';border-radius:12px;padding:12px;background:rgba(255,255,255,' + (on ? '.05' : '.02') + ');opacity:' + (on ? 1 : .55) + '">' +
+          '<div style="display:flex;align-items:center;gap:8px"><i style="width:26px;height:26px;border-radius:50%;background:' + sh.c + ';display:inline-block;border:1px solid rgba(0,0,0,.35)"></i>' +
+          '<b style="font-size:15px;color:' + (on ? '#eaf6f3' : '#8fa8ab') + '">' + (on ? sh.n : '未解锁') + '</b></div>' +
+          '<div style="font-size:11px;color:#8fa8ab;margin-top:8px">' + sh.d + '</div></div>';
+      }).join('') + '</div>' +
+      (got >= total ? (save.shellClaimed ? '<div class="hintline" style="margin-top:14px">全部龟壳已收集，收藏家奖励已领取。</div>'
+        : '<div class="acts" style="margin-top:14px"><button class="btn prim" data-claim-shell="1">领取全收集奖励 +80 积分</button></div>')
+        : '<div class="hintline" style="margin-top:14px">龟壳只做收藏展示，不影响数值；集齐 6 种可领一次 +80 积分。</div>') + backBtn();
+  } else if (kind === 'ranks'){
+    const dr = save.seedRanks.daily, wr = save.seedRanks.weekly;
+    const listHTML = (box, label, keyText) => {
+      const rows = (box.scores || []).map((r, i) =>
+        '<div class="row"><div class="l"><b>' + (i+1) + '. ' + escHtml(r.name) + '</b> <small>' + (heroById(r.hero) ? heroById(r.hero).name : '乌龟') + '</small></div><div class="r">' + r.val + ' 分</div></div>').join('');
+      return '<div class="h2sub" style="margin-top:16px">' + label + ' · ' + keyText + '</div>' +
+        (rows || '<div class="hintline">本周期还没有成绩，跑一局就会上榜。</div>');
+    };
+    body = '<h2>本地种子榜</h2><div class="h2sub">同一日期 / 同一周的地图种子，只在本机排名 · 取前 10</div>' + noteHTML +
+      listHTML(dr, '今日挑战种子', dr.date || dayKey()) +
+      listHTML(wr, '本周周常种子', wr.key || '本周') +
+      '<div class="hintline" style="margin-top:14px">换日或换周后榜单会自动重置；每日 / 周常地图与规则对所有人一致，成绩可直接对比。</div>' + backBtn();
+  } else if (kind === 'custom'){
+    const cs = save.custom || {};
+    const owned = MAPS.filter(m => !m.hidden && !m.shopOnly && isMapOwned(m.id));
+    const sel = owned.find(m => m.id === (MAPS[cs.map]||{}).id) ? cs.map : (owned[0] ? MAPS.indexOf(owned[0]) : 0);
+    body = '<h2>自定义合约</h2><div class="h2sub">自选条款，完成撤离后额外结算积分 · 条款可叠加</div>' + noteHTML +
+      CUSTOM_CLAUSES.map(c => {
+        const on = !!cs[c.id];
+        return '<div class="row"><div class="l">' + c.n + ' <small>' + c.d + '</small></div>' +
+          '<div class="r"><button class="btn' + (on ? ' prim' : '') + '" data-custom="' + c.id + '">' + (on ? '已选' : '加入') + '</button></div></div>';
+      }).join('') +
+      '<div class="row"><div class="l">挑战地图<small>只列出已解锁地图</small></div><div class="r">' +
+        '<select id="customMap" style="background:rgba(255,255,255,.06);color:#eaf6f3;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:8px 10px;font-size:13px">' +
+        owned.map(m => '<option value="' + MAPS.indexOf(m) + '"' + (MAPS.indexOf(m) === sel ? ' selected' : '') + '>' + m.name + '</option>').join('') +
+        '</select></div></div>' +
+      '<div class="acts" style="margin-top:16px"><button class="btn prim" data-act="customStart"' + (Object.keys(CUSTOM_CLAUSES).some(()=>false) ? '' : '') + '>开始合约</button>' +
+      '<button class="btn ghost" data-act="back">返回大厅</button></div>' +
+      '<div class="hintline" style="margin-top:10px">至少选 1 条条款才有额外奖励；合约局按普通局结算 RP，但不会再生成悬赏合同。</div>';
   } else if (kind === 'upg'){
     body = '<h2>龟壳强化</h2><div class="h2sub">用带出的积分换长期能力 · 当前积分 <b style="color:#ffd76a">' + (save.points||0) + '</b></div>' + noteHTML +
       Object.keys(UPG).map(k => {
@@ -8540,6 +8747,7 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       '<button class="btn" data-act="back">返回大厅</button>' +
       '<button class="btn" data-act="shareScore">生成成绩卡</button>' +
       '<button class="btn ghost" data-act="album2">看看图鉴</button>' +
+      (run.insurance && !run.redeemed ? '<button class="btn" data-act="redeemGoods">花 ' + run.insurance.cost + ' 零件赎回 +' + run.insurance.gain + ' 分</button>' : '') +
     '</div>';
   lastResult = {
     title: resTitle, map: m.name, hero: run.hero ? run.hero.name : '乌龟',
@@ -8563,6 +8771,8 @@ function showResult(kind, kept, dropped, keptVal, total, unlockedNew, rk){
       (strapLv > 0 ? ' · 背包束带 +' + (strapLv * 4) + '% 积分' : '') +
     '</div>' +
     (run.ghostSeen ? '<div class="hintline" style="margin-top:4px">幽灵对手：「' + escHtml(run.ghostSeen) + '」的撤离录像抢先开箱，被带走 ' + (run.ghostValue || 0) + ' 分；用泡泡命中可从它身上截回赃物。</div>' : '') +
+    (run.custom ? '<div class="hintline" style="margin-top:4px">自定义合约：' + run.custom.n.join(' / ') + ' · 完成奖励 +' + (run.customBonus || 0) + ' 分</div>' : '') +
+    (run.sheriffDown ? '<div class="hintline" style="margin-top:4px">龟警长：缴获通缉令 +' + (run.sheriffReward || 0) + ' 零件，已计入本局零件。</div>' : '') +
     rankRow + resActs + dangerRes + starRes + dailyRes + weeklyRes + blitzRes + endlessRes + contractRes + bountyRes + eventRes + achRes +
     (!ok ? (()=>{
       const why = run.failCause || '警觉满格：被巡逻锁定';
@@ -8641,7 +8851,7 @@ function importSave(){
 
 /* ===================== 交互绑定 ===================== */
 screen.addEventListener('click', e => {
-  const el = e.target.closest('[data-act],[data-map],[data-upg],[data-partupg],[data-sample],[data-skin],[data-hero],[data-preset],[data-set],[data-gadget],[data-title],[data-codex],[data-danger],[data-danger-run],[data-keybind],[data-daily]');
+  const el = e.target.closest('[data-act],[data-map],[data-upg],[data-partupg],[data-sample],[data-nest],[data-custom],[data-claim-shell],[data-skin],[data-hero],[data-preset],[data-set],[data-gadget],[data-title],[data-codex],[data-danger],[data-danger-run],[data-keybind],[data-daily]');
   if (!el) return;
 
   if (el.dataset.keybind !== undefined){
@@ -8740,6 +8950,35 @@ screen.addEventListener('click', e => {
     const newAch = checkAchievements();
     openPanel('upg', '✅ ' + u.n + ' 升级到 Lv ' + (lv+1) +
       (newAch.length ? ' · 🏆 ' + newAch.map(a=>a.n).join('、') : ''));
+    return;
+  }
+  if (el.dataset.nest){
+    const k = el.dataset.nest, u = NEST[k], lv = (save.nest && save.nest[k]) || 0;
+    if (lv >= u.max) return;
+    const cost = u.cost[lv];
+    if ((save.parts || 0) < cost){ openPanel('nest', '零件不够：还差 ' + (cost - (save.parts || 0)) + ' 个'); return; }
+    save.parts -= cost;
+    save.nest[k] = lv + 1;
+    persist();
+    openPanel('nest', '✅ ' + u.n + ' 建成 Lv ' + (lv + 1));
+    return;
+  }
+  if (el.dataset.custom !== undefined){
+    const k = el.dataset.custom;
+    if (!CUSTOM_CLAUSES.some(c => c.id === k)) return;
+    save.custom[k] = !save.custom[k];
+    persist();
+    openPanel('custom');
+    return;
+  }
+  if (el.dataset.claimShell){
+    if (save.shellClaimed) return;
+    if (!SHELLS.every(sh => sh.cond())){ openPanel('shells', '还有龟壳没收集齐'); return; }
+    save.shellClaimed = true;
+    save.points = (save.points || 0) + 80;
+    save.total = (save.total || 0) + 80;
+    persist();
+    openPanel('shells', '✅ 全龟壳收集奖励 +80 积分已入账');
     return;
   }
   if (el.dataset.partupg){
@@ -8851,6 +9090,19 @@ screen.addEventListener('click', e => {
   else if (act === 'lockedMap'){ toast('这张地图还没解锁：先通关上一张地图，或去商城查看通行证。', 'gold'); }
   else if (act === 'upg') openPanel('upg');
   else if (act === 'parts') openPanel('parts');
+  else if (act === 'nest') openPanel('nest');
+  else if (act === 'shells') openPanel('shells');
+  else if (act === 'ranks') openPanel('ranks');
+  else if (act === 'custom') openPanel('custom');
+  else if (act === 'customStart'){
+    const mapEl = $('customMap');
+    const sel = mapEl ? +mapEl.value : (save.custom.map || 0);
+    save.custom.map = sel;
+    const cs = save.custom;
+    if (!CUSTOM_CLAUSES.some(c => cs[c.id])){ openPanel('custom', '先选至少 1 条条款再开始'); return; }
+    persist();
+    startRun(sel, { custom: { alert: cs.alert, loot: cs.loot, slow: cs.slow } });
+  }
   else if (act === 'skin') openPanel('skin');
   else if (act === 'account') openPanel('account');
   else if (act === 'titles') openPanel('titles');
@@ -8861,6 +9113,22 @@ screen.addEventListener('click', e => {
   else if (act === 'toLogin'){ showLogin(); }
   else if (act === 'bindAcc'){ showLogin('bind'); }
   else if (act === 'back') showMenu();
+  else if (act === 'redeemGoods'){
+    const ins = run.insurance;
+    if (!ins || run.redeemed) return;
+    if ((save.parts || 0) < ins.cost){ toast('零件不够：还差 ' + (ins.cost - (save.parts || 0)) + ' 个', 'bad'); return; }
+    save.parts -= ins.cost;
+    save.points = (save.points || 0) + ins.gain;
+    save.total = (save.total || 0) + ins.gain;
+    run.redeemed = true;
+    persist();
+    toast('✅ 赎货成功：+' + ins.gain + ' 分已入账', 'gold');
+    const btn = document.querySelector('[data-act="redeemGoods"]');
+    if (btn){ btn.textContent = '已赎回 +' + ins.gain + ' 分'; btn.disabled = true; btn.style.opacity = .55; }
+    const cell = document.querySelector('#screen .res-cell .v.gold');
+    if (cell){ const cur = parseInt(String(cell.textContent).replace(/[^0-9]/g, ''), 10) || 0; cell.textContent = '+' + (cur + ins.gain); }
+    return;
+  }
   else if (act === 'again') startRun(run.mapIdx, run.mode === 'daily' ? { daily:true } : (run.mode === 'weekly' ? { weekly:true } : (run.mode === 'practice' ? { practice:true } : (run.mode === 'blitz' ? { blitz:true } : (run.mode === 'endless' ? { endless:true } : null)))));
   else if (act === 'mute'){
     save.muted = !save.muted;
@@ -8869,6 +9137,12 @@ screen.addEventListener('click', e => {
   }
 });
 
+screen.addEventListener('change', e => {
+  const el = e.target.closest('#customMap');
+  if (!el) return;
+  save.custom.map = Math.max(0, Math.min(MAPS.length - 1, +el.value || 0));
+  persist();
+});
 screen.addEventListener('input', e => {
   const el = e.target.closest('[data-range]');
   if (!el) return;
