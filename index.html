@@ -3550,16 +3550,7 @@ function isHeroOwned(id){
 /* ---------- 乌龟币商城 ---------- */
 // 官方码只保留哈希键，不在界面与源码中展示明文。
 function codeKey(raw){
-  const s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++){
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  h ^= h >>> 13;
-  h = Math.imul(h, 0x5bd1e995);
-  h ^= h >>> 15;
-  return (h >>> 0).toString(36).toUpperCase();
+  return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 function oneMonthAfter(ts){
   const d = new Date(ts);
